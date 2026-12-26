@@ -75,10 +75,6 @@ namespace Fransawi
             pRect.offsetMin = Vector2.zero; pRect.offsetMax = Vector2.zero;
 
             // 3. Managers his scripts look up through their static I.
-            // Statics his scripts assume exist (each sets I in its own Awake).
-            new GameObject("HassanState").AddComponent<HassanState>();
-            new GameObject("WorldState").AddComponent<WorldState>();
-
             var cut = new GameObject("CutscenePlayer").AddComponent<CutscenePlayer>();
             cut.panel = cutPanel;
             cut.speakerText = speaker;
@@ -94,8 +90,8 @@ namespace Fransawi
             var markerUi = MakeImage(canvasGo.transform, "ObjectiveMarker", new Color(1f, 0.85f, 0.3f, 0.9f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             markerUi.rectTransform.sizeDelta = new Vector2(18, 18);
-            var marker = markerUi.gameObject.AddComponent<WorldMarker>();
-            marker.ui = markerUi.rectTransform;
+            markerUi.gameObject.SetActive(false);
+            var marker = new WorldMarker { ui = markerUi.rectTransform, label = "" };
 
             var chapters = new GameObject("HassanChapterManager").AddComponent<HassanChapterManager>();
             chapters.player = player.transform;
@@ -119,8 +115,8 @@ namespace Fransawi
             dictionary.SetActive(false);
 
             // 5. World text: the tableau inside, the golden word outside.
-            var tableau = MakeWorldText("Tableau", new Vector3(-4.35f, 1.7f, 0f), Quaternion.Euler(0, 90, 0),
-                "Une langue ne vit pas dans les livres, elle vit...", 0.32f, new Color(0.95f, 0.93f, 0.85f));
+            var tableau = MakeWorldCanvasText("Tableau", new Vector3(-4.3f, 1.7f, 0f), Quaternion.Euler(0, 90, 0),
+                "Une langue ne vit pas dans les livres, elle vit...", 42, new Color(0.95f, 0.93f, 0.85f));
             var golden = MakeWorldText("GoldenBonjour", new Vector3(0f, 1.7f, -4.36f), Quaternion.identity,
                 "bonjour", 0.75f, new Color(1f, 0.86f, 0.32f));
             var wall = golden.gameObject.AddComponent<GoldenWordWall>();
@@ -213,7 +209,30 @@ namespace Fransawi
             t.fontSize = size;
             t.alignment = align;
             t.color = new Color(0.96f, 0.95f, 0.9f);
-            t.enableWordWrapping = true;
+            return t;
+        }
+
+        static TextMeshProUGUI MakeWorldCanvasText(string name, Vector3 pos, Quaternion rot, string content, float size, Color color)
+        {
+            var go = new GameObject(name, typeof(Canvas));
+            go.transform.position = pos;
+            go.transform.rotation = rot;
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var rt = go.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(4.5f, 1.4f);
+            go.transform.localScale = Vector3.one * 0.01f;
+
+            var textGo = new GameObject("Text", typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(go.transform, false);
+            var t = textGo.GetComponent<TextMeshProUGUI>();
+            t.text = content;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = TextAlignmentOptions.Center;
+            var trt = t.rectTransform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
             return t;
         }
 
