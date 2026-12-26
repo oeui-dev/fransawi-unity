@@ -50,11 +50,13 @@ public class IntroSequence:MonoBehaviour{
   if(deskOpen)return;deskOpen=true;
   if(deskAnimator)deskAnimator.SetBool("Open",true);
   if(dictionaryObject)dictionaryObject.SetActive(true);
+   CutscenePlayer.I.Say("Nta",
    "Dictionnaire... walakin saf7at na9sin. Chi kalimat herbou mno.");
   HassanChapterManager.I.Notify("open_desk");
  }
  public void ReadTableau(){
   if(tableauText)tableauText.text=LegacyManager.I.PhraseDisplay();
+   CutscenePlayer.I.Say("Nta",
    "Une langue ne vit pas dans les livres, elle vit...");
   HassanChapterManager.I.Notify("read_tableau");
  }
