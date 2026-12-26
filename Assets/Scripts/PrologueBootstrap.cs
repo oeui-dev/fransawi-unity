@@ -75,6 +75,10 @@ namespace Fransawi
             pRect.offsetMin = Vector2.zero; pRect.offsetMax = Vector2.zero;
 
             // 3. Managers his scripts look up through their static I.
+            // Statics his scripts assume exist (each sets I in its own Awake).
+            new GameObject("HassanState").AddComponent<HassanState>();
+            new GameObject("WorldState").AddComponent<WorldState>();
+
             var cut = new GameObject("CutscenePlayer").AddComponent<CutscenePlayer>();
             cut.panel = cutPanel;
             cut.speakerText = speaker;
