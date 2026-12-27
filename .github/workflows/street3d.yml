@@ -132,9 +132,9 @@ jobs:
           (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
           sleep 3
           npm init -y >/dev/null 2>&1 || true
-          echo "--- install playwright ---"
+          echo "--- install playwright (driver only, the runner already has Chrome) ---"
           npm i --no-audit --no-fund playwright@1.49.0 || true
-          npx playwright install --with-deps chromium || npx playwright install chromium || true
+          google-chrome --version || true
           echo "--- run capture ---"
           node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
           ls -l shots || true
@@ -157,6 +157,25 @@ jobs:
             rm -f shots/play.mp4.b64
           fi
           ls -l shots
+
+      - name: Publish the build to builds/oued
+        if: always()
+        continue-on-error: true
+        run: |
+          ls -la build/WebGL | head -20 || true
+          if [ ! -d build/WebGL ]; then echo "no WebGL output"; exit 0; fi
+          (cd build/WebGL && zip -qr /tmp/oued-webgl.zip .) || true
+          ls -l /tmp/oued-webgl.zip || true
+          git config user.name "street3d-bot" || true
+          git config user.email "actions@users.noreply.github.com" || true
+          git checkout -B builds/oued || true
+          mkdir -p builds || true
+          cp /tmp/oued-webgl.zip builds/oued-webgl.zip || true
+          git add -f builds/oued-webgl.zip || true
+          git commit -m "WebGL build from run ${{ github.run_number }}" || echo "nothing to commit"
+          git push -f origin builds/oued || echo "push failed"
+          echo "RAW ZIP: https://github.com/${{ github.repository }}/raw/builds/oued/builds/oued-webgl.zip"
+          du -h builds/oued-webgl.zip || true
 
       - name: Keep shots on a branch
         if: always()
