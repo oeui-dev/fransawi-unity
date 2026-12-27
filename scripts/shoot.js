@@ -78,10 +78,54 @@ async function main() {
   await send('Page.enable');
   await send('Runtime.enable');
 
-  const shot = async (name) => {
+  // The capture is the viewport, so the viewport has to be the frame: 1280x720 exactly, with a
+  // black page behind the canvas. Without this the window is 1280x720 but the viewport is
+  // shorter, and the strip below the canvas shows page furniture in every frame.
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1280, height: 720, deviceScaleFactor: 1, mobile: false,
+  });
+  await send('Emulation.setDefaultBackgroundColorOverride', {
+    color: { r: 0, g: 0, b: 0, a: 255 },
+  });
+
+  // page furniture off, and the canvas told to fill the viewport it was given
+  const cleanPage = async () => {
+    try {
+      await send('Runtime.evaluate', {
+        expression: '(function(){var st=document.getElementById("l7it-clean");' +
+          'if(!st){st=document.createElement("style");st.id="l7it-clean";document.head.appendChild(st);}' +
+          'st.textContent="html,body{margin:0!important;padding:0!important;background:#000!important;' +
+          'overflow:hidden!important}canvas{display:block!important}";' +
+          'window.dispatchEvent(new Event("resize"));return true;})()',
+        returnByValue: true,
+      });
+    } catch (e) { console.error('cleanPage: ' + e.message); }
+  };
+
+  const failed = [];
+  const shot = async (name, minBytes) => {
+    // every frame gets the clean page, so a reload cannot bring the furniture back
+    await cleanPage();
+    await sleep(400);
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
-    fs.writeFileSync(path.join(out, name + '.jpg'), Buffer.from(r.data, 'base64'));
-    console.log('shot ' + name);
+    const buf = Buffer.from(r.data, 'base64');
+    fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+    if (minBytes && buf.length < minBytes) {
+      failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
+      console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);
+      return false;
+    }
+    console.log('shot ' + name + ' ' + buf.length + ' bytes');
+    return true;
+  };
+
+  // A page with no canvas is not a frame: say so instead of writing a black rectangle.
+  const canvasUp = async () => {
+    const r = await send('Runtime.evaluate', {
+      expression: 'JSON.stringify({c: !!document.querySelector("canvas"), w: (document.querySelector("canvas")||{}).width || 0})',
+      returnByValue: true
+    });
+    try { return JSON.parse(r.result.value); } catch (e) { return { c: false, w: 0 }; }
   };
 
   const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '9': 57, Escape: 27, Shift: 16 };
@@ -145,10 +189,35 @@ async function main() {
   await press('1'); await sleep(2500); await shot('21-phone-matin');
   await press('f'); await sleep(1800); await shot('22-phone-photo');
 
+
+  // the 2D art: signs, posters, the cafe television and the HUD, taken from the real build
+  await send('Emulation.clearDeviceMetricsOverride');
+  await send('Page.reload');
+  await sleep(26000);
+  await clickCentre();
+  await sleep(1200);
+  for (const a of ['boulangerie', 'pharmacie', 'posters', 'cafe']) {
+    await send('Page.navigate', { url: url + (url.indexOf('?') >= 0 ? '&' : '?') + 'artshot=' + a });
+    await sleep(26000);
+    await clickCentre();
+    await sleep(1500);
+    const cv = await canvasUp();
+    if (!cv.c || cv.w < 320) {
+      failed.push('art-' + a + ' (no canvas: ' + JSON.stringify(cv) + ')');
+      console.error('SHOT FAILED art-' + a + ': no canvas ' + JSON.stringify(cv));
+      continue;
+    }
+    await shot('art-' + a, 30000);
+  }
+
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }
-  console.log('done');
   try { ws.close(); } catch (e) {}
   proc.kill('SIGKILL');
+  if (failed.length) {
+    console.error('CAPTURE INCOMPLETE: ' + failed.length + ' shot(s) failed: ' + failed.join('; '));
+    process.exit(1);
+  }
+  console.log('done');
 }
 
 main().catch(e => { console.error('CAPTURE FAILED: ' + (e && e.stack ? e.stack : e)); process.exit(1); });

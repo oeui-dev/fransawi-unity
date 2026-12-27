@@ -350,6 +350,11 @@ namespace L7it
         static bool Met(string requires)
         {
             if (string.IsNullOrEmpty(requires)) return true;
+            // Trace, flag, used-word, relation and day conditions are answered by StoryBridge.
+            // Anything it does not recognise falls through to the old word rule below.
+            bool known;
+            bool met = StoryBridge.Met(requires, out known);
+            if (known) return met;
             var p = LearningProfile.I;
             if (p != null && p.HasWord(requires)) return true;
             return FrenchDB.ById(requires) != null;
@@ -436,6 +441,14 @@ namespace L7it
                             var p = LearningProfile.I;
                             if (p != null) p.AddCollected(parts[1]);
                         }
+                        break;
+                    // [TRACE:id:kind:what:from:eventId] and [USE:mot] come from StoryBridge, so the
+                    // writing can leave a trace and move the word counter without touching code.
+                    case "TRACE":
+                        StoryBridge.Trace(parts);
+                        break;
+                    case "USE":
+                        StoryBridge.Use(parts.Length >= 2 ? parts[1] : null);
                         break;
                     default:
                         {

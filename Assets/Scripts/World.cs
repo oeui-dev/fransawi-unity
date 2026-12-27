@@ -245,20 +245,30 @@ namespace L7it
             DynamicGI.UpdateEnvironment();
         }
 
+        // The world is built from B.Box, which strips the primitive's collider. That left the whole
+        // street without a surface to hit: FootIK's rays found nothing, so both feet planted at a
+        // fixed height and every clip floated one foot and buried the other on a slope.
+        GameObject Solid(Transform parent, Material mat, Vector3 pos, Vector3 size)
+        {
+            var go = B.Box(parent, mat, pos, size);
+            go.AddComponent<BoxCollider>();   // local size 1 x scale = the box that was drawn
+            return go;
+        }
+
         void BuildGround()
         {
             float len = ZMax - ZMin;
             float midZ = (ZMax + ZMin) * 0.5f;
 
-            B.Box(Root, _road, new Vector3(0f, -0.05f, midZ), new Vector3(RoadHalf * 2f, 0.1f, len));
+            Solid(Root, _road, new Vector3(0f, -0.05f, midZ), new Vector3(RoadHalf * 2f, 0.1f, len));
 
             for (int s = -1; s <= 1; s += 2)
             {
                 float w = FacadeX - RoadHalf;
-                B.Box(Root, _walk, new Vector3(s * (RoadHalf + w * 0.5f), SidewalkY * 0.5f, midZ),
+                Solid(Root, _walk, new Vector3(s * (RoadHalf + w * 0.5f), SidewalkY * 0.5f, midZ),
                     new Vector3(w, SidewalkY, len));
                 // kerb edge
-                B.Box(Root, _kerb, new Vector3(s * (RoadHalf + 0.09f), SidewalkY * 0.5f + 0.005f, midZ),
+                Solid(Root, _kerb, new Vector3(s * (RoadHalf + 0.09f), SidewalkY * 0.5f + 0.005f, midZ),
                     new Vector3(0.18f, SidewalkY + 0.03f, len));
             }
 
@@ -316,7 +326,28 @@ namespace L7it
             else if (landmark == "boulangerie") BuildBoulangerie(side, z0, w, groundH, wall);
             else if (landmark == "cafe") BuildCafe(side, z0, w, groundH, wall);
             else if (landmark == "centre") BuildCentre(side, z0, w, groundH, wall);
-            else if (opening == null) BuildGroundFloor(side, z0, w, groundH, wall);
+            else if (opening == null)
+            {
+                // Two or three narrow bays per building, with a pier between them, instead of one
+                // shopfront the full width. The photographs give bays of 2.5 to 3.5 m and two or
+                // three per building; a 9 m shopfront is why the street read as a wall with holes.
+                // Same code path, invoked more than once, with a pier - and the filled-bay system
+                // can only fill the bays the world builds, so this is what gives it real shopfronts.
+                int bays = w >= 8.6f ? 3 : 2;
+                float bayW = w / bays;
+                const float pier = 0.55f;
+                for (int b = 0; b < bays; b++)
+                {
+                    float bz0 = z0 + b * bayW + pier * 0.5f;
+                    float bw = bayW - pier;
+                    BuildGroundFloor(side, bz0, bw, groundH, wall);
+                    if (b < bays - 1)
+                        B.Box(Root, wall, new Vector3(fx, groundH * 0.5f, z0 + (b + 1) * bayW),
+                            new Vector3(reveal, groundH, pier));
+                }
+                Debug.Log("[L7it] bays side=" + side + " z=" + z0.ToString("F1") + " w=" + w.ToString("F1")
+                    + " bays=" + bays + " bayW=" + bayW.ToString("F2"));
+            }
 
             // Upper floors with openings
             int slots = Mathf.Max(1, Mathf.FloorToInt(w / 3.1f));
@@ -349,8 +380,25 @@ namespace L7it
                             new Vector3(reveal, winH, a - cursor));
                     cursor = b;
 
-                    // window: dark interior, glass, frame, sill, shutters
-                    var glassPos = new Vector3(side * (FacadeX + 0.34f), wy0 + winH * 0.5f, zc);
+                    // window: a reveal, then the glass at the BACK of it. A proud frame catches
+                    // raking light on four faces; a reveal gives a deep shadow inside the opening
+                    // that a frame cannot, because the sun never reaches it. A flat facade has
+                    // uniform irradiance by construction, which is why the wall's tonal spread has
+                    // not moved from 0.088 across every lighting experiment.
+                    const float revD = 0.30f;                      // 30 cm deep, in the 40 cm the spec allows
+                    float revX = side * (FacadeX + reveal + revD * 0.5f);
+                    // two jambs, each catching a different amount of sky - this is the point
+                    B.Box(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc - winW * 0.5f - 0.04f),
+                        new Vector3(revD, winH, 0.08f));
+                    B.Box(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc + winW * 0.5f + 0.04f),
+                        new Vector3(revD, winH, 0.08f));
+                    // the head, in shadow all day
+                    B.Box(Root, wall, new Vector3(revX, wy1 + 0.04f, zc), new Vector3(revD, 0.08f, winW + 0.16f));
+                    // the sill, catching the sky and throwing it back up at the head
+                    B.Box(Root, _concrete, new Vector3(revX, wy0 - 0.03f, zc), new Vector3(revD, 0.07f, winW + 0.16f));
+
+                    // glass at the back of the reveal, not in the wall plane
+                    var glassPos = new Vector3(side * (FacadeX + reveal + revD - 0.03f), wy0 + winH * 0.5f, zc);
                     B.Box(Root, _glass, glassPos, new Vector3(0.04f, winH, winW));
 
                     float fxp = side * (FacadeX + 0.02f);
@@ -606,6 +654,19 @@ namespace L7it
             gw.Word = word.GetComponentInChildren<UnityEngine.UI.Text>();
             gw.WallZ = wz;
             gw.Side = side;
+
+            // The lower layer: the whole clause, painted in the wall's own value so it reads at
+            // nothing until readability 4, and then in gold at dawn. The words are the writer's;
+            // StreetWallClause.ClauseText carries them and an empty string is logged, not left silent.
+            // Four lines at 0.152 m on the artist's 2048 x 608 panel: 3.2 m by 0.95 m at 640 px/m,
+            // band top 1.60 m, line pitch 152 px, line centres 76, 228, 380 and 532 px from the top.
+            var clause = Sign.Text(Root, StreetWallClause.Sentence, new Vector3(side * (FacadeX - 0.10f), 0.65f, wz),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.152f,
+                new Color(0.56f, 0.49f, 0.43f, 1f), 3.2f, 26);
+            var wc = glow.AddComponent<StreetWallClause>();
+            wc.text = clause.GetComponentInChildren<UnityEngine.UI.Text>();
+            wc.SetLevel(0);
+            wc.Verify();
 
             var inter = glow.AddComponent<Interactable>();
             inter.Title = Scenes.Bonjour.Title;
@@ -1008,8 +1069,18 @@ namespace L7it
             float x = -(FacadeX - 1.0f);
             float z = -24f;
 
+            // NOT under Root: Root is combined into one static batch at the end of Build(), and a
+            // mesh baked into that batch keeps drawing after its object is destroyed - which is why
+            // the silhouette stayed on the wall after the trace fired.
+            var dyn = transform.Find("Dynamic");
+            if (dyn == null)
+            {
+                var holder = new GameObject("Dynamic");
+                holder.transform.SetParent(transform, false);
+                dyn = holder.transform;
+            }
             var fig = new GameObject("ShadowWriter");
-            fig.transform.SetParent(Root, false);
+            fig.transform.SetParent(dyn, false);
             fig.transform.localPosition = new Vector3(x, SidewalkY, z);
             var dark = Mats.Flat("ShadowDark", new Color(0.02f, 0.02f, 0.03f), 0.05f, 0f);
             B.Box(fig.transform, dark, new Vector3(0f, 1.0f, 0f), new Vector3(0.62f, 2.0f, 0.4f));

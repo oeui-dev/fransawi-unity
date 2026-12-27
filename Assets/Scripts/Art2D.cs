@@ -38,6 +38,20 @@ namespace L7it
             }
             if (transparent)
             {
+                // A Standard material built at runtime loses its transparent variant in a built
+                // player: the texture's transparent pixels then draw as a solid black box, which
+                // is exactly what the poster wall showed. The decal shader ships in Resources, so
+                // the build always has it, and it clips instead of trusting the blend mode.
+                var decal = Resources.Load<Shader>("Art2D/Art2DDecal");
+                if (decal != null)
+                {
+                    m.shader = decal;
+                    m.SetTexture("_MainTex", tex);
+                    m.SetFloat("_Cutoff", 0.03f);
+                    m.SetFloat("_AmbientFloor", 0.35f);
+                    m.renderQueue = 3000;
+                    return m;
+                }
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.SetFloat("_Mode", 3f);
                 m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);

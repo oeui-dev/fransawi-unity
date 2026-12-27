@@ -74,6 +74,8 @@ namespace L7it
             catch (System.Exception e) { Debug.LogWarning("[Art2D] signs: " + e.Message); }
             try { PosterWall(); }
             catch (System.Exception e) { Debug.LogWarning("[Art2D] posters: " + e.Message); }
+            try { FacadeRow(); }
+            catch (System.Exception e) { Debug.LogWarning("[Art2D] facade posters: " + e.Message); }
             try { CafePosters(); }
             catch (System.Exception e) { Debug.LogWarning("[Art2D] cafe posters: " + e.Message); }
             try
@@ -110,6 +112,7 @@ namespace L7it
                 Vector3 p = t.position;
                 if (n.IndexOf("BOULANGERIE") >= 0) _boulangerie = p;
                 if (n.IndexOf("CAFE") >= 0) { _cafe = p; _cafeSide = p.x >= 0f ? 1f : -1f; }
+                if (n.IndexOf("PHARMACIE") >= 0) _pharmacie = p;
                 t.gameObject.SetActive(false);
             }
 
@@ -216,6 +219,29 @@ namespace L7it
             }
             var cinema = Art2D.SignMat("Signs/sign_cinema_1");
             Art2D.Quad(_placed, cinema, new Vector3(0.5f, 4.35f, z), 180f, 2.2f, 0.37f);
+        }
+
+        // ---------------------------------------------------------------- pasted row
+        void FacadeRow()
+        {
+            // Fourteen pasted film posters on the two side facades at head height, seven a side.
+            // A pasted poster is 0.44 m by 0.62 m - the same sheet the environment pass pastes -
+            // so this is a row of paper on a wall, not a gallery. Heights vary a little and the
+            // tilts are hand-set, because a row of perfect rectangles reads as a texture atlas.
+            float[] zs = { -31.5f, -24.2f, -17.6f, -11.1f, -3.4f, 5.2f, 12.8f, 19.5f, 26.4f, 33.1f,
+                           -36.4f, 1.6f, 15.9f, 29.8f };
+            float[] ys = { 1.62f, 1.78f, 1.55f, 1.86f, 1.66f, 1.72f, 1.58f, 1.80f, 1.64f, 1.70f,
+                           1.74f, 1.60f, 1.84f, 1.68f };
+            for (int i = 0; i < zs.Length; i++)
+            {
+                var mat = Art2D.Make(Art2D.Tex("Posters/env_poster_" + i), 0.06f, false, false, false);
+                if (mat == null) continue;
+                int side = (i % 2 == 0) ? -1 : 1;
+                float x = side * (World.FacadeX - 0.07f);
+                var q = Art2D.Quad(_placed, mat, new Vector3(x, ys[i], zs[i]), Art2D.StreetYaw(x), 0.44f, 0.62f);
+                if (q != null)
+                    q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(x), (i % 3 == 0) ? 1.4f : -1.1f);
+            }
         }
 
         void CafePosters()

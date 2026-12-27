@@ -6,6 +6,11 @@ namespace L7it
     // a cambered road, so without this the cast walks through the kerb and floats over the flat.
     // Two-bone humanoid IK per foot, plus a pelvis drop so a lower foot can actually reach: that
     // drop is what gives the walk its weight.
+    //
+    // The log line is the diagnostic for every foot problem in the game, so it carries more than the
+    // IK state: it also reports where the two feet actually are in the body's own frame. That is what
+    // tells a crossed-leg pose apart from a slide, and it is the number that used to take a zoomed
+    // frame and a guess.
     [RequireComponent(typeof(Animator))]
     public class FootIK : MonoBehaviour
     {
@@ -15,6 +20,10 @@ namespace L7it
         public LayerMask GroundMask = ~0;
         public float FallbackGroundY = float.NaN;   // set from the spawner's ground; NaN means "use the root"
         public int LastHitCount;
+        public bool LastCrossed;
+
+        public float LogFirstFrame = 60f;           // one early line per character
+        public float LogEveryFrames = 300f;         // then one every ~5 s, so a late capture still has it
 
         static Camera _cam;
 
@@ -23,6 +32,7 @@ namespace L7it
         float _hips;
         float _weight;
         int _frames;
+        bool _saidUnavailable;
 
         void Awake()
         {
@@ -51,15 +61,30 @@ namespace L7it
 
         void OnAnimatorIK(int layerIndex)
         {
+            _frames++;
+
             if (!Ready())
             {
                 _weight = 0f;
                 _hips = 0f;
+                // Say it once, so a missing footik line means "FootIK is not on this body" rather than
+                // "it is here and culled", which are two very different repairs.
+                if (!_saidUnavailable)
+                {
+                    _saidUnavailable = true;
+                    string why = _anim == null ? "no-animator"
+                               : (!_anim.isHuman ? "not-humanoid"
+                               : (_lFoot == null || _rFoot == null ? "no-foot-bones" : "culled"));
+                    Debug.Log("[L7it] footik " + name + " state=unavailable reason=" + why);
+                }
                 return;
             }
 
             _weight = Mathf.MoveTowards(_weight, 1f, Time.deltaTime * 5f);
 
+            // Hits are counted for this frame only, so 0 means "no collider under either sole now",
+            // not "no collider since the scene loaded".
+            LastHitCount = 0;
             float left, right;
             Solve(AvatarIKGoal.LeftFoot, _lFoot, out left);
             Solve(AvatarIKGoal.RightFoot, _rFoot, out right);
@@ -74,11 +99,28 @@ namespace L7it
             body.y += _hips;
             _anim.bodyPosition = body;
 
-            if (++_frames == 60)
-                Debug.Log("[L7it] footik " + name + " hips=" + _hips.ToString("0.000")
-                          + " left=" + left.ToString("0.000") + " right=" + right.ToString("0.000")
-                          + " weight=" + _weight.ToString("0.00")
-                          + " rayhits=" + LastHitCount + " fallbackY=" + FallbackGroundY.ToString("0.000"));
+            if (_frames == (int)LogFirstFrame || (_frames > (int)LogFirstFrame && (_frames % (int)LogEveryFrames) == 0))
+                LogFeet(left, right);
+        }
+
+        void LogFeet(float left, float right)
+        {
+            // Body-local, so the sign means something: on a humanoid facing +Z the left foot sits at a
+            // negative X. Left at a greater X than right means the legs are crossed at the ankles.
+            var lp = transform.InverseTransformPoint(_lFoot.position);
+            var rp = transform.InverseTransformPoint(_rFoot.position);
+            LastCrossed = lp.x > rp.x;
+
+            Debug.Log("[L7it] footik " + name
+                      + " hips=" + _hips.ToString("0.000")
+                      + " left=" + left.ToString("0.000") + " right=" + right.ToString("0.000")
+                      + " weight=" + _weight.ToString("0.00")
+                      + " rayhits=" + LastHitCount + " fallbackY=" + FallbackGroundY.ToString("0.000")
+                      + " feetLX=" + lp.x.ToString("0.000") + " feetRX=" + rp.x.ToString("0.000")
+                      + " feetLY=" + lp.y.ToString("0.000") + " feetRY=" + rp.y.ToString("0.000")
+                      + " sepX=" + Mathf.Abs(lp.x - rp.x).ToString("0.000")
+                      + " crossed=" + LastCrossed
+                      + " state=run");
         }
 
         void Solve(AvatarIKGoal goal, Transform foot, out float delta)

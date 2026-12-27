@@ -78,7 +78,11 @@ namespace L7it
             else if (key == "boulangerie" && boulangerie != Vector3.zero) target = boulangerie;
             else if (key == "pharmacie" && pharmacie != Vector3.zero) target = pharmacie;
             else if (key == "posters" && posterWall != Vector3.zero) target = posterWall;
-            else return;
+            else
+            {
+                Debug.LogWarning("[Art2D] artshot " + key + ": no target in the scene, skipping");
+                return;
+            }
 
             var p = Game.Player;
             if (p == null) return;
@@ -86,11 +90,13 @@ namespace L7it
             if (p.Body != null) p.Body.gameObject.SetActive(false);
 
             Vector3 stand;
-            if (key == "posters") stand = new Vector3(0.4f, 0.2f, World.ZMin + 5.6f);
+            if (key == "posters") stand = new Vector3(0.4f, 1.55f, World.ZMin + 5.6f);
             else
             {
+                // eye height, and far enough back that the whole board is in frame: a shot that
+                // cannot see the thing it is named after is worse than no shot
                 float side = target.x >= 0f ? 1f : -1f;
-                stand = new Vector3(side * (World.FacadeX - 4.6f), 0.2f, target.z + 2.4f);
+                stand = new Vector3(side * (World.FacadeX - 4.2f), 1.55f, target.z + 3.2f);
             }
 
             Vector3 aim = target;

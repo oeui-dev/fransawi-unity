@@ -119,10 +119,12 @@ namespace L7it
 
         static void WallMarks(Transform root, float z, float yaw, int seed)
         {
-            // a pasted, painted, sprayed wall at hand height: five marks, never a pattern
-            float[] xs = { -4.4f, -2.3f, 0.9f, 3.2f, 5.6f };
-            float[] ys = { 1.55f, 2.35f, 1.30f, 2.05f, 1.70f };
-            float[] ws = { 2.30f, 1.60f, 1.90f, 1.35f, 2.10f };
+            // a pasted, painted, sprayed wall at hand height: eight marks, never a pattern, and
+            // none of them a plate. A pasted notice is 0.3 to 0.6 m; the largest thing on a wall
+            // like this is a painted word under a metre. Anything wider reads as a board.
+            float[] xs = { -4.6f, -3.5f, -2.2f, -0.6f, 0.9f, 2.4f, 3.3f, 4.9f };
+            float[] ys = { 1.45f, 2.15f, 1.30f, 2.55f, 1.62f, 1.28f, 2.30f, 1.50f };
+            float[] ws = { 0.62f, 0.34f, 0.95f, 0.40f, 0.52f, 0.30f, 0.72f, 0.46f };
             for (int i = 0; i < xs.Length; i++)
             {
                 string path = Tags[(i + seed + 7) % Tags.Length];
@@ -130,7 +132,7 @@ namespace L7it
                 if (tex == null) continue;
                 bool alpha = true;
                 var mat = Art2D.Make(tex, 0.08f, false, alpha, false);
-                float h = ws[i] * 0.55f;
+                float h = ws[i] * 0.62f;
                 var q = Art2D.Quad(root, mat, new Vector3(xs[i], ys[i], z), yaw, ws[i], h);
                 if (q != null) q.transform.localRotation = Quaternion.Euler(0f, yaw, (i % 2 == 0) ? 1.5f : -2.0f);
             }
