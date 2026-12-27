@@ -2,7 +2,7 @@ name: Street3D
 
 on:
   push:
-    branches: [ street3d ]
+    branches: [ street3d, env-art, char-art, art2d ]
   workflow_dispatch:
 
 permissions:
@@ -158,7 +158,7 @@ jobs:
           ls -l shots || true
 
       - name: Publish the build to builds/oued
-        if: always()
+        if: always() && github.ref_name == 'street3d'
         continue-on-error: true
         run: |
           if [ ! -d build/WebGL ]; then echo "no WebGL output"; exit 0; fi
@@ -178,11 +178,12 @@ jobs:
         run: |
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
+          SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
           if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
-            git checkout -B street3d-shots
+            git checkout -B "$SHOTS"
             git add -f shots
             git commit -m "shots ${GITHUB_SHA::7}" || true
-            git push -f origin street3d-shots || true
+            git push -f origin "$SHOTS" || true
           else
             echo "::warning::no shots were produced"
           fi
@@ -192,3 +193,33 @@ jobs:
           name: oued-webgl
           path: build/WebGL
           if-no-files-found: error
+
+  publish:
+    name: Publish playable build
+    runs-on: ubuntu-22.04
+    needs: [apk, webgl]
+    if: always() && github.ref_name == 'street3d'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the builds
+        uses: actions/download-artifact@v4
+        with:
+          path: collect
+
+      - name: Publish to the l7it-pages branch
+        continue-on-error: true
+        run: |
+          ls -R collect | head -40
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan l7it-pages || true
+          git rm -rf --cached . -q || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
+          if [ -d collect/oued-webgl ]; then cp -r collect/oued-webgl/. . || true; fi
+          if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk || true; fi
+          touch .nojekyll
+          ls -la | head -30
+          git add -A
+          git commit -m "playable build from run ${{ github.run_number }}" || echo "nothing to commit"
+          git push -f origin l7it-pages || echo "push failed"
