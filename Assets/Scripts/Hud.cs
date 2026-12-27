@@ -391,6 +391,10 @@ namespace L7it
             _dialogueOpen = true;
             _promptGroup.SetActive(false);
             Time.timeScale = 0f;
+
+            // One camera for every scene: frame whoever is speaking. It runs on unscaled time
+            // because the world is paused while a line is on screen.
+            if (Game.Player != null && _near != null) Game.Player.Focus(_near.transform);
         }
 
         public void CloseDialogue()
@@ -398,6 +402,7 @@ namespace L7it
             _dialoguePanel.SetActive(false);
             _dialogueOpen = false;
             Time.timeScale = 1f;
+            if (Game.Player != null) Game.Player.Clear();
         }
 
         public void TogglePhoto()

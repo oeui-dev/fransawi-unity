@@ -19,6 +19,12 @@ namespace L7it
             // the menu. Apply at boot, before anything is built.
             Settings.Apply();
 
+            // Prove the shadow state from the log instead of trusting the code: QA reads this line.
+            Debug.Log("[L7it] quality shadows=" + QualitySettings.shadows
+                      + " distance=" + QualitySettings.shadowDistance
+                      + " cascades=" + QualitySettings.shadowCascades
+                      + " level=" + QualitySettings.GetQualityLevel());
+
             // camera first, so PlayerRig can find it
             var camGo = new GameObject("MainCamera");
             camGo.tag = "MainCamera";
