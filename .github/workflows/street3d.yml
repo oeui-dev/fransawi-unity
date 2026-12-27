@@ -128,15 +128,16 @@ jobs:
 
       - name: Headless capture
         run: |
-          set -e
+          mkdir -p shots
           (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
           sleep 3
-          npm init -y >/dev/null 2>&1
-          npm i --no-audit --no-fund playwright@1.49.0 >/dev/null 2>&1
-          npx playwright install --with-deps chromium >/dev/null 2>&1
-          mkdir -p shots
+          npm init -y >/dev/null 2>&1 || true
+          echo "--- install playwright ---"
+          npm i --no-audit --no-fund playwright@1.49.0 || true
+          npx playwright install --with-deps chromium || npx playwright install chromium || true
+          echo "--- run capture ---"
           node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
-          ls -l shots
+          ls -l shots || true
 
       - name: Encode the recording
         if: always()
