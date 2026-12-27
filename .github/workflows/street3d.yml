@@ -277,3 +277,31 @@ jobs:
           git add -A
           git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
           git push -f origin l7it-pages || echo "push failed"
+
+  docs:
+    name: Sync the agent docs
+    runs-on: ubuntu-22.04
+    needs: [apk]
+    if: always() && github.ref_name == 'street3d'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+          fetch-depth: 0
+
+      - name: Add any agent doc that is not on the branch yet
+        continue-on-error: true
+        run: |
+          ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1)
+          if [ -z "$ZIP" ]; then echo "no project zip"; exit 0; fi
+          rm -rf /tmp/docs && mkdir -p /tmp/docs
+          unzip -o "$ZIP" 'Agents/*' 'AGENTS.md' -d /tmp/docs >/dev/null || true
+          if [ ! -d /tmp/docs/Agents ]; then echo "no Agents folder in the zip"; exit 0; fi
+          mkdir -p Agents
+          cp -rn /tmp/docs/Agents/. Agents/ 2>/dev/null || true
+          if [ -f /tmp/docs/AGENTS.md ] && [ ! -f AGENTS.md ]; then cp /tmp/docs/AGENTS.md ./AGENTS.md; fi
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add Agents AGENTS.md
+          git commit -m "agent docs [skip ci]" || echo "nothing to add"
+          git push origin street3d || echo "push failed"
