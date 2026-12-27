@@ -44,7 +44,7 @@ namespace L7it
         public static readonly Dictionary<string, string[]> SlotFiles = new Dictionary<string, string[]>
         {
             { "wall_plaster",  new[] { "env_plaster", "wall_plaster" } },
-            { "wall_painted",  new[] { "env_brick", "env_plaster", "wall_painted" } },
+            { "wall_painted",  new[] { "env_plaster", "wall_painted", "env_brick" } },   // plaster first: brick at 0.38 saturation turned every painted wall red
             { "door_wood",     new[] { "env_wood", "door_wood" } },
             { "shutter_metal", new[] { "env_steel", "env_metal", "shutter_metal" } },
             { "kerb_paint",    new[] { "env_concrete", "kerb_paint" } },
@@ -220,7 +220,10 @@ namespace L7it
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = mat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
+            // A quad is a single-sided flat panel, and every awning, board, sign and painted word in
+            // the street is one. Off meant no flat panel could cast anything; On would be culled the
+            // moment the sun went behind it, so TwoSided is the only setting that actually casts.
+            r.shadowCastingMode = ShadowCastingMode.TwoSided;
             r.receiveShadows = true;
             return go;
         }

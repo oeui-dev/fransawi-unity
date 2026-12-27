@@ -2,19 +2,21 @@ using UnityEngine;
 
 namespace L7it
 {
-    // The CC0 animation pack has no standing idle: its only clip with "idle" in the name is a swim
-    // tread, so at rest the cast holds a swimmer's arms out to the sides. Until there is a real idle
-    // clip, this puts the arms and legs down by aiming the bones themselves, and lets go the moment
-    // the character moves so the walk clip owns the skeleton again.
+    // Last resort, and nothing more.
     //
-    // Bones are reached through the humanoid avatar rather than by name, because the naming differs
-    // between the body pack and the animation pack.
+    // While the pack's real standing idle was not reaching the build, the only clip whose name
+    // contained "idle_loop" was a swim tread, so this forced the arms and legs down by aiming the
+    // bones. Against a real Idle_Loop that same code is what made the cast look like it was
+    // squatting, so it now switches itself off the moment the controller holds a real standing
+    // idle, and it never touches the legs again.
     public class IdlePose : MonoBehaviour
     {
         public bool Applied;
+        public bool Disabled;
 
         Animator _anim;
         bool _hasSpeed;
+        bool _checked;
         int _frames;
 
         void LateUpdate()
@@ -27,6 +29,9 @@ namespace L7it
                 for (int i = 0; i < ps.Length; i++)
                     if (ps[i].name == "speed") { _hasSpeed = true; break; }
             }
+
+            if (!_checked) { _checked = true; Disabled = HasRealIdle(_anim); }
+            if (Disabled) { Applied = false; return; }
 
             if (++_frames < 6) return;
 
@@ -41,17 +46,50 @@ namespace L7it
             Applied = true;
         }
 
+        static bool HasRealIdle(Animator a)
+        {
+            if (a == null || a.runtimeAnimatorController == null) return false;
+            var clips = a.runtimeAnimatorController.animationClips;
+            if (clips == null) return false;
+            for (int i = 0; i < clips.Length; i++)
+            {
+                var c = clips[i];
+                if (c == null) continue;
+                string n = c.name.ToLowerInvariant();
+                if (n.Contains("idle") && !n.Contains("swim") && !n.Contains("crouch")
+                    && !n.Contains("sitting") && !n.Contains("pistol") && c.length > 0.3f)
+                    return true;
+            }
+            return false;
+        }
+
         public void Apply()
         {
             if (_anim == null) return;
             if (!_anim.isHuman) return;
 
-            Aim(HumanBodyBones.LeftUpperArm, new Vector3(0.30f, -0.94f, 0.10f));
-            Aim(HumanBodyBones.RightUpperArm, new Vector3(-0.30f, -0.94f, 0.10f));
-            Aim(HumanBodyBones.LeftLowerArm, new Vector3(0.18f, -0.90f, 0.38f));
-            Aim(HumanBodyBones.RightLowerArm, new Vector3(-0.18f, -0.90f, 0.38f));
-            Aim(HumanBodyBones.LeftUpperLeg, new Vector3(0.06f, -0.99f, 0.05f));
-            Aim(HumanBodyBones.RightUpperLeg, new Vector3(-0.06f, -0.99f, 0.05f));
+            // Arms hang. The old targets pointed both forearms forward and inward, which brought the two
+            // hands together in front of the pelvis where they read as one lump and interpenetrated.
+            Aim(HumanBodyBones.LeftUpperArm, new Vector3(0.16f, -0.98f, 0.04f));
+            Aim(HumanBodyBones.RightUpperArm, new Vector3(-0.16f, -0.98f, 0.04f));
+            Aim(HumanBodyBones.LeftLowerArm, new Vector3(0.10f, -0.97f, 0.10f));
+            Aim(HumanBodyBones.RightLowerArm, new Vector3(-0.10f, -0.97f, 0.10f));
+
+            // A bind-pose hand is a spread hand. Close the fingers so the hand reads relaxed.
+            CurlFingers(25f);
+        }
+
+        // Three joints on each finger, found by name so it works on any rig that names them the usual way.
+        void CurlFingers(float degrees)
+        {
+            var all = GetComponentsInChildren<Transform>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                string n = all[i].name.ToLowerInvariant();
+                if (!(n.Contains("index") || n.Contains("middle") || n.Contains("ring")
+                      || n.Contains("pinky") || n.Contains("thumb"))) continue;
+                all[i].rotation = all[i].rotation * Quaternion.Euler(degrees, 0f, 0f);
+            }
         }
 
         // Rotate a bone in world space so the direction toward its child points at a target.
