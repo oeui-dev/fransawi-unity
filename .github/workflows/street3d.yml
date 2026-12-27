@@ -65,27 +65,18 @@ jobs:
           versioning: None
           customParameters: -logFile /github/workspace/unity-build.log
 
-      # The compiler's own line, as an annotation. Job logs on this repo are only readable by
-      # an admin, but a ::error line on stdout becomes an annotation we can always read - so a
-      # build that fails says which file, which line and which error, without a log at all.
+      # A failing build has to say something true. The editor log cannot be parsed from here: it is
+      # written inside game-ci's build container, not on the runner, so this points at where it can
+      # be read instead of claiming Unity never wrote one.
       - name: Report compiler errors as annotations
         if: failure()
         run: |
           set +e
-          LOG="$GITHUB_WORKSPACE/unity-build.log"
-          if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
-          if [ ! -f "$LOG" ]; then
-            LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
-          fi
-          if [ -n "$LOG" ] && [ -f "$LOG" ]; then
-            n=$(grep -c "error CS" "$LOG")
-            echo "::warning::editor log $LOG has $n compiler error line(s)"
-            grep "error CS" "$LOG" | head -40 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-          else
-            echo "::error::no Editor.log found, so the build failed before Unity wrote one"
-          fi
+          # The editor log is written inside game-ci's build container, not on the runner, so no
+          # path here can read it. Searching for one printed "the build failed before Unity wrote
+          # one", which was false on every red build. game-ci echoes that log into the job output,
+          # and that is the only place it can be read - so point there instead of guessing.
+          echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
 
       - name: Stage APK
         run: |
@@ -153,27 +144,18 @@ jobs:
           versioning: None
           customParameters: -logFile /github/workspace/unity-build.log
 
-      # The compiler's own line, as an annotation. Job logs on this repo are only readable by
-      # an admin, but a ::error line on stdout becomes an annotation we can always read - so a
-      # build that fails says which file, which line and which error, without a log at all.
+      # A failing build has to say something true. The editor log cannot be parsed from here: it is
+      # written inside game-ci's build container, not on the runner, so this points at where it can
+      # be read instead of claiming Unity never wrote one.
       - name: Report compiler errors as annotations
         if: failure()
         run: |
           set +e
-          LOG="$GITHUB_WORKSPACE/unity-build.log"
-          if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
-          if [ ! -f "$LOG" ]; then
-            LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
-          fi
-          if [ -n "$LOG" ] && [ -f "$LOG" ]; then
-            n=$(grep -c "error CS" "$LOG")
-            echo "::warning::editor log $LOG has $n compiler error line(s)"
-            grep "error CS" "$LOG" | head -40 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-          else
-            echo "::error::no Editor.log found, so the build failed before Unity wrote one"
-          fi
+          # The editor log is written inside game-ci's build container, not on the runner, so no
+          # path here can read it. Searching for one printed "the build failed before Unity wrote
+          # one", which was false on every red build. game-ci echoes that log into the job output,
+          # and that is the only place it can be read - so point there instead of guessing.
+          echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
 
       - name: Headless capture
         run: |
