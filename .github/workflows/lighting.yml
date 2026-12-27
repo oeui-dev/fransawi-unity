@@ -66,23 +66,36 @@ jobs:
           buildName: oued
           versioning: None
 
+      - name: Locate the WebGL build
+        if: always()
+        run: |
+          IDX=$(find build -name index.html -not -path '*/TemplateData/*' 2>/dev/null | head -1)
+          echo "index: $IDX"
+          if [ -z "$IDX" ]; then echo "::error::no index.html under build - the WebGL build produced nothing"; exit 1; fi
+          echo "WEBROOT=$(dirname "$IDX")" >> "$GITHUB_ENV"
+
       - name: Headless capture
         run: |
           mkdir -p shots
-          (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
+          (python3 -m http.server 8080 --directory "$WEBROOT" >/dev/null 2>&1 &)
           sleep 3
           google-chrome --version || true
+          curl -s -o /dev/null -w "index http %{http_code}\n" http://127.0.0.1:8080/index.html
           echo "--- run capture (CDP, no npm) ---"
-          node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
+          node scripts/capture.js http://127.0.0.1:8080/index.html shots
           ls -l shots || true
+          SZ=$(stat -c%s shots/01-spawn.jpg 2>/dev/null || echo 0)
+          echo "01-spawn.jpg = $SZ bytes"
+          if [ "$SZ" -lt 30000 ]; then echo "::error::the capture is not the game ($SZ bytes) - failing instead of publishing it"; exit 1; fi
 
       - name: Lighting frames
         if: always()
         run: |
           mkdir -p shots
-          (python3 -m http.server 8081 --directory build/WebGL >/dev/null 2>&1 &)
+          if [ -z "$WEBROOT" ]; then echo "::error::no WEBROOT - the build step did not produce a player"; exit 1; fi
+          (python3 -m http.server 8081 --directory "$WEBROOT" >/dev/null 2>&1 &)
           sleep 3
-          node scripts/look.js http://127.0.0.1:8081/index.html shots || echo "::warning::look capture reported an error"
+          node scripts/look.js http://127.0.0.1:8081/index.html shots
           ls -l shots || true
 
       - name: Encode the recording
