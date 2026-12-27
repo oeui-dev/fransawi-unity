@@ -336,7 +336,13 @@ jobs:
           if [ -z "$FILES" ]; then FILES=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
           if [ -z "$FILES" ]; then echo "no project zip"; exit 0; fi
           rm -rf /tmp/proj && mkdir -p /tmp/proj
-          for z in $FILES; do echo "materialising from $z"; unzip -o "$z" -d /tmp/proj >/dev/null; done
+          # Filenames can contain spaces (GitHub renames a duplicate upload to "name (2).zip"), and
+          # an unquoted $FILES splits on them, which silently skipped every part after the space.
+          while IFS= read -r z; do
+            [ -n "$z" ] || continue
+            echo "materialising from $z"
+            unzip -o "$z" -d /tmp/proj >/dev/null || echo "!! unzip failed: $z"
+          done <<< "$FILES"
           mkdir -p LegacyStory
           moved=0
           for f in Assets/Scripts/*.cs; do
@@ -365,7 +371,8 @@ jobs:
           for f in project*.zip; do
             [ -e "$f" ] || continue
             case "$f" in
-              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9]*) kept=$((kept+1)) ;;
+              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9].zip) kept=$((kept+1)) ;;
+              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9][0-9].zip) kept=$((kept+1)) ;;
               *) git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f" ;;
             esac
           done
