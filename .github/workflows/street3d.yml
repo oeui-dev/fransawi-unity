@@ -36,11 +36,13 @@ jobs:
 
       - name: Fetch CC0 assets
         run: |
-          for i in 1 2 3; do
-            if python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
-            echo "attempt $i failed, retrying in 20s"; sleep 20
+          # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
+          # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
+          for i in 1 2 3 4; do
+            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 60s"; sleep 60
           done
-          echo "asset fetch failed three times"; exit 1
+          echo "asset fetch failed four times"; exit 1
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -100,11 +102,13 @@ jobs:
 
       - name: Fetch CC0 assets
         run: |
-          for i in 1 2 3; do
-            if python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
-            echo "attempt $i failed, retrying in 20s"; sleep 20
+          # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
+          # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
+          for i in 1 2 3 4; do
+            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 60s"; sleep 60
           done
-          echo "asset fetch failed three times"; exit 1
+          echo "asset fetch failed four times"; exit 1
 
       - name: Cache Unity Library
         uses: actions/cache@v4
