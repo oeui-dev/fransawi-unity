@@ -1,0 +1,112 @@
+name: Anim
+
+# Animation branch: builds the WebGL player, captures the frames, and keeps them on shots-anim.
+# The APK stays on street3d - this branch exists to judge the animation on frames.
+
+on:
+  push:
+    branches: [ anim ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: anim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  webgl:
+    name: WebGL preview and capture
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Unpack project
+        run: |
+          if [ -f project.zip ]; then ZIP=project.zip; else ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
+          if [ -z "$ZIP" ]; then echo "no project zip found"; exit 1; fi
+          echo "using $ZIP"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
+          unzip -o "$ZIP" -d .
+          echo "--- tree ---"
+          ls -1
+          echo "--- animation files in the unpacked project ---"
+          ls -1 Assets/Editor Assets/Scripts | grep -i anim || true
+          ls -1 Assets/Resources | grep -i anim || true
+
+      - name: Fetch CC0 assets
+        run: python3 scripts/fetch-assets.py
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Lib-Anim-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Lib-Anim-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
+          buildName: oued
+          versioning: None
+
+      - name: Headless capture
+        run: |
+          mkdir -p shots
+          (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
+          sleep 3
+          google-chrome --version || true
+          echo "--- run capture (CDP, no npm) ---"
+          node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
+          ls -l shots || true
+          echo "--- console ---"
+          cat shots/console.txt 2>/dev/null | tail -120 || true
+
+      - name: Encode the recording
+        if: always()
+        run: |
+          if [ -f shots/video/capture.webm ]; then
+            ffmpeg -y -i shots/video/capture.webm -vf scale=1280:720 -c:v libx264 -crf 30 \
+              -preset veryfast -pix_fmt yuv420p -movflags +faststart shots/play.mp4 || true
+          fi
+          ls -l shots || true
+
+      - name: Keep shots on a branch
+        if: always()
+        run: |
+          git config user.email "ci@l7it.local"
+          git config user.name "l7it-ci"
+          SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
+          if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
+            git checkout -B "$SHOTS"
+            git add -f shots
+            git commit -m "shots ${GITHUB_SHA::7}" || true
+            git push -f origin "$SHOTS" || true
+          else
+            echo "::warning::no shots were produced"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oued-webgl
+          path: build/WebGL
+          if-no-files-found: error
