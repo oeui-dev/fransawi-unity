@@ -14,6 +14,10 @@ namespace L7it
         // end, white Art Deco centre in the middle, the corniche and the sea at the south end.
         public const float MedinaEnd = -20f;
         public const float CentreStart = 40f;
+
+        // The derb mouth, on the left-hand frontage between the medina end and Dar Hassan.
+        public const float DerbZ0 = -61f;
+        public const float DerbZ1 = -55f;
         public static Palette.Zone ZoneAt(float z)
         {
             if (z < MedinaEnd) return Palette.Zone.Medina;
@@ -70,6 +74,13 @@ namespace L7it
 
             BuildLighting();
             BuildGround();
+
+            // Openings are declared by position and size before the street is built: BuildPlot
+            // then builds the mass around the hole and leaves a room volume behind it.
+            Openings.Reset();
+            // The derb mouth: a covered passage into the lane, on the left, clear of the landmarks.
+            Openings.Declare(-1, DerbZ0, DerbZ1, 3.6f, 13f, "derb", true);
+
             BuildSide(-1);
             BuildSide(1);
             BuildEnds();
@@ -291,8 +302,12 @@ namespace L7it
 
             // Back mass behind the facade layer (the facade itself is built with real window openings).
             const float reveal = 0.42f;
-            B.Box(Root, wall, new Vector3(side * (FacadeX + reveal + (depth - reveal) * 0.5f), h * 0.5f, z0 + w * 0.5f),
-                new Vector3(depth - reveal, h, w));
+            var opening = Openings.Overlapping(side, z0, z0 + w);
+            if (opening == null)
+                B.Box(Root, wall, new Vector3(side * (FacadeX + reveal + (depth - reveal) * 0.5f), h * 0.5f, z0 + w * 0.5f),
+                    new Vector3(depth - reveal, h, w));
+            else
+                Openings.BuildMassAround(Root, wall, side, z0, z0 + w, h, depth, reveal, opening);
 
             float fx = side * (FacadeX + reveal * 0.5f);   // centre of the 0.42 m facade layer
 
@@ -301,7 +316,7 @@ namespace L7it
             else if (landmark == "boulangerie") BuildBoulangerie(side, z0, w, groundH, wall);
             else if (landmark == "cafe") BuildCafe(side, z0, w, groundH, wall);
             else if (landmark == "centre") BuildCentre(side, z0, w, groundH, wall);
-            else BuildGroundFloor(side, z0, w, groundH, wall);
+            else if (opening == null) BuildGroundFloor(side, z0, w, groundH, wall);
 
             // Upper floors with openings
             int slots = Mathf.Max(1, Mathf.FloorToInt(w / 3.1f));
@@ -408,6 +423,9 @@ namespace L7it
                 dish.transform.localScale = new Vector3(0.12f, 0.66f, 0.66f);
                 dish.transform.localRotation = Quaternion.Euler(0f, 0f, side * -28f);
             }
+
+            // The volume behind the hole: floor, ceiling, three walls and the warm light.
+            if (opening != null) Openings.BuildRoom(Root, wall, side, opening, depth, reveal);
         }
 
         void BuildGroundFloor(int side, float z0, float w, float groundH, Material wall)
