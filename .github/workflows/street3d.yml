@@ -72,7 +72,7 @@ jobs:
         if: failure()
         run: |
           set +e
-          LOG="/github/workspace/unity-build.log"
+          LOG="$GITHUB_WORKSPACE/unity-build.log"
           if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
           if [ ! -f "$LOG" ]; then
             LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
@@ -160,7 +160,7 @@ jobs:
         if: failure()
         run: |
           set +e
-          LOG="/github/workspace/unity-build.log"
+          LOG="$GITHUB_WORKSPACE/unity-build.log"
           if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
           if [ ! -f "$LOG" ]; then
             LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
