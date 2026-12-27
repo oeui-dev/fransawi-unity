@@ -136,6 +136,16 @@ jobs:
           fi
           ls -l shots
 
+      - name: Base64 chunks of the recording
+        if: always()
+        run: |
+          if [ -f shots/play.mp4 ]; then
+            base64 -w0 shots/play.mp4 > shots/play.mp4.b64
+            split -b 700000 -d -a 2 shots/play.mp4.b64 shots/play.part
+            rm -f shots/play.mp4.b64
+          fi
+          ls -l shots
+
       - name: Keep shots on a branch
         if: always()
         run: |
