@@ -33,9 +33,12 @@ jobs:
 
       - name: Unpack project
         run: |
-          if [ -f project.zip ]; then ZIP=project.zip; else ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
+          # GitHub renames a repeated upload of the same name to "project (2).zip", so the
+          # file name is not a reliable key. The full-project zip is always the largest file
+          # on this branch (the older partial zips are under 0.5 MB), so take the biggest.
+          ZIP=$(ls -1S project*.zip 2>/dev/null | head -1)
           if [ -z "$ZIP" ]; then echo "no project zip found"; exit 1; fi
-          echo "using $ZIP"
+          echo "using $ZIP ($(stat -c%s "$ZIP") bytes)"
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
           unzip -o "$ZIP" -d .
 
