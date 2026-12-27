@@ -131,9 +131,27 @@ jobs:
           (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
           sleep 3
           google-chrome --version || true
+          if ! curl -sf -o /dev/null http://127.0.0.1:8080/index.html; then
+            echo "::error::the web build is not being served at 8080"; exit 1
+          fi
           echo "--- run capture (CDP, no npm) ---"
-          node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
+          node scripts/capture.js http://127.0.0.1:8080/index.html shots
+          echo "--- what we got ---"
           ls -l shots || true
+          # A run that cannot produce proof must be red, not green with junk in it.
+          if [ ! -s shots/console.txt ]; then
+            echo "::error::shots/console.txt is empty - the capture never talked to the player"; exit 1
+          fi
+          n=$(ls shots/*.jpg 2>/dev/null | wc -l)
+          echo "frames: $n"
+          if [ "$n" -lt 10 ]; then echo "::error::only $n frames were captured"; exit 1; fi
+          bad=0
+          for f in shots/*.jpg; do
+            sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
+            if [ "$sz" -lt 30000 ]; then echo "::error::$f is $sz bytes - that is not a frame"; bad=1; fi
+          done
+          if [ "$bad" -ne 0 ]; then exit 1; fi
+          echo "capture proof ok: $n frames, console $(stat -c%s shots/console.txt) bytes"
 
       - name: Encode the recording
         if: always()
