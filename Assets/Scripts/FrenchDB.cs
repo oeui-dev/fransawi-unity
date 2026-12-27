@@ -110,6 +110,34 @@ namespace L7it
             return _byId.TryGetValue(id, out w) ? w : null;
         }
 
+        public static List<WordData> All
+        {
+            get
+            {
+                if (_all == null) Load();
+                return _all;
+            }
+        }
+
+        // The pool a question draws its wrong answers from: same level, same category when that
+        // still leaves enough words to fill three options, the whole list as a last resort.
+        public static List<WordData> Pool(string level, string category)
+        {
+            if (_all == null) Load();
+            var outp = new List<WordData>();
+            if (_all == null) return outp;
+            for (int i = 0; i < _all.Count; i++)
+            {
+                var w = _all[i];
+                if (w == null) continue;
+                if (!string.IsNullOrEmpty(level) && w.level != level) continue;
+                if (!string.IsNullOrEmpty(category) && w.category != category) continue;
+                outp.Add(w);
+            }
+            if (outp.Count < 4 && !string.IsNullOrEmpty(category)) return Pool(level, null);
+            return outp;
+        }
+
         // Never null, never the same word twice in a row, and falls back to A2 when the level is
         // unknown - a missing level must not stop a scene.
         public static WordData RandomWord(string level)

@@ -162,7 +162,7 @@ namespace L7it
             _dayText.rectTransform.offsetMin = new Vector2(30f, -100f);
             _dayText.rectTransform.offsetMax = new Vector2(0f, -70f);
 
-            var t = Label(p, (Game.State != null ? Game.State.flous : 20) + " DH", 30, new Color(0.97f, 0.97f, 0.95f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            var t = Label(p, (Game.State != null ? Game.State.flous : 20f).ToString("0.##") + " DH", 30, new Color(0.97f, 0.97f, 0.95f), TextAnchor.MiddleLeft, FontStyle.Bold);
             t.rectTransform.offsetMin = new Vector2(58f, 0f);
             _moneyText = t;
         }

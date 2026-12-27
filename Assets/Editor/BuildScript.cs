@@ -128,7 +128,7 @@ namespace L7it.EditorTools
             ti.sRGBTexture = false;
             ti.mipmapEnabled = false;
             ti.wrapMode = TextureWrapMode.Clamp;
-            ti.maxTextureSize = 2048;
+            ti.maxTextureSize = 4096;   // the sky is 4K HDR; 2048 halved it silently
             ti.SaveAndReimport();
         }
 

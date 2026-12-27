@@ -37,6 +37,23 @@ namespace L7it
 
         static readonly Dictionary<string, Material> PhotoCache = new Dictionary<string, Material>();
 
+        // The build-time fetch writes the surface photographs under its own names (env_plaster,
+        // env_asphalt, env_steel...). A slot asks for the surfaces that suit it, in order, and takes
+        // the first file that exists. Without this the 4K sets land in the build and nothing loads
+        // them, which looks exactly like no textures at all.
+        public static readonly Dictionary<string, string[]> SlotFiles = new Dictionary<string, string[]>
+        {
+            { "wall_plaster",  new[] { "env_plaster", "wall_plaster" } },
+            { "wall_painted",  new[] { "env_brick", "env_plaster", "wall_painted" } },
+            { "door_wood",     new[] { "env_wood", "door_wood" } },
+            { "shutter_metal", new[] { "env_steel", "env_metal", "shutter_metal" } },
+            { "kerb_paint",    new[] { "env_concrete", "kerb_paint" } },
+            { "paving",        new[] { "env_paving", "env_cobble", "paving" } },
+            { "zellige_tiles", new[] { "env_tiles", "zellige_tiles" } },
+            { "road",          new[] { "env_asphalt", "road" } },
+            { "awning_cloth",  new[] { "env_cloth", "awning_cloth" } },
+        };
+
         // Which material name belongs to which slot. Prefix rules keep this short.
         public static string SlotFor(string materialName)
         {
@@ -58,7 +75,20 @@ namespace L7it
             if (slot == null) return null;
             if (PhotoCache.TryGetValue(slot, out var cached)) return cached;
 
-            var tex = Resources.Load<Texture2D>("Textures/Slots/" + slot);
+            string[] names;
+            if (!SlotFiles.TryGetValue(slot, out names)) names = new[] { slot };
+            Texture2D tex = null;
+            string file = slot;
+            for (int i = 0; i < names.Length && tex == null; i++)
+            {
+                file = names[i];
+                tex = Resources.Load<Texture2D>("Textures/Slots/" + file);
+                if (tex == null)
+                {
+                    file = "env_" + names[i];
+                    tex = Resources.Load<Texture2D>("Textures/Slots/" + file);
+                }
+            }
             if (tex == null)
             {
                 PhotoCache[slot] = null;
@@ -74,14 +104,15 @@ namespace L7it
             mat.SetFloat("_Glossiness", cfg[2]);
             mat.SetFloat("_Metallic", slot == "shutter_metal" ? 0.45f : 0f);
             mat.EnableKeyword("_NORMALMAP");
-            var bump = Resources.Load<Texture2D>("Textures/Slots/" + slot + "_n");
+            var bump = Resources.Load<Texture2D>("Textures/Slots/" + file + "_n");
             if (bump != null)
             {
                 mat.SetTexture("_BumpMap", bump);
                 mat.SetFloat("_BumpScale", cfg[1]);
             }
             PhotoCache[slot] = mat;
-            Debug.Log("[L7it] photo slot " + slot + " <- " + tex.name + " " + tex.width + "x" + tex.height);
+            Debug.Log("[L7it] photo slot " + slot + " <- " + file + " " + tex.width + "x" + tex.height
+                      + (bump != null ? " +normal" : " no normal"));
             return mat;
         }
 

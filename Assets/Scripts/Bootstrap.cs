@@ -71,6 +71,18 @@ namespace L7it
             SpawnPigeons(world);
 
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
+
+            // Read the shadow state again, at the end, after World, the options and the player have all
+            // run: a shadow that is enabled and then overridden looks exactly like no shadow at all.
+            var lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            int casting = 0;
+            for (int i = 0; i < lights.Length; i++) if (lights[i].shadows != LightShadows.None) casting++;
+            Debug.Log("[L7it] shadow state at the end of boot: shadows=" + QualitySettings.shadows
+                      + " distance=" + QualitySettings.shadowDistance
+                      + " cascades=" + QualitySettings.shadowCascades
+                      + " level=" + QualitySettings.GetQualityLevel()
+                      + " lights=" + lights.Length + " casting=" + casting
+                      + " ambient=" + RenderSettings.ambientIntensity.ToString("0.00"));
         }
 
         static void SpawnResidents(World world)

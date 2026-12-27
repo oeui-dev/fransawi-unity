@@ -20,6 +20,7 @@ under `Assets/Resources/` or it will not be in the build.
 | Animations | `Assets/Art/Models/Anim/anim.fbx` | Quaternius Universal Animation Library | CC0 | 120+ takes: Idle_Loop, Walk_Loop, Walk_Formal_Loop, Jog_Fwd_Loop, Sprint_Loop, Sitting_*, Idle_Talking_Loop, Crouch_*, Swim_*, Jump_*, Push_Loop, Dance_Loop, Driving_Loop | 05 |
 | Cars | `Assets/Art/Models/Cars/NormalCar1/2, Taxi, SUV, SportsCar` | Quaternius | CC0 | Stylised; recognisable as vehicles, not as models | 13 |
 | Font | `Assets/Resources/Fonts/Main.ttf` | bundled | — | **2,592 glyphs, zero Arabic codepoints** — Arabic must be painted, not typed | 14 |
+| Photo slots | `Assets/Resources/Textures/Slots/<slot>.jpg` | the 2D artist's photographs | own work, free | One file per slot, the slot names are in `Mats.SlotSettings`. **This folder belongs to art2d alone.** No other role writes or renames a file in it | art2d |
 
 ## Queued, free and CC0
 

@@ -71,7 +71,7 @@ namespace L7it
         public int hozn = 10;   // sadness
         public int amal = 25;   // hope
         public int confiance = 25;
-        public int flous = 20;
+        public float flous = 20f;   // centimes exist: a flower costs 2.50 DH
 
         // The three-beat day the whole game hangs on.
         // phase: 0 = matin au centre, 1 = apres-midi dans la rue, 2 = nuit au biro
@@ -103,6 +103,25 @@ namespace L7it
         public List<string> askedPhotos = new List<string>();
         public List<string> photosWithoutAsking = new List<string>();
         public List<Relation> relations = new List<Relation>();
+
+        // Flags the writing sets, one string each: met_fatima, bonjour_said, larbi_threat.
+        // Saved with the rest of the player, so a scene does not forget what was said.
+        public List<string> flags = new List<string>();
+
+        public bool HasFlag(string flag)
+        {
+            if (string.IsNullOrEmpty(flag) || flags == null) return false;
+            return flags.Contains(flag);
+        }
+
+        public void SetFlag(string flag)
+        {
+            if (string.IsNullOrEmpty(flag)) return;
+            if (flags == null) flags = new List<string>();
+            if (flags.Contains(flag)) return;
+            flags.Add(flag);
+            Debug.Log("[L7it] flag set: " + flag);
+        }
 
         const string Key = "l7it.save.v1";
 

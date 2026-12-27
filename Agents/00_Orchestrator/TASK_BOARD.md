@@ -56,3 +56,29 @@ the failing area.
 - Every branch builds itself; frames land on `shots-<branch>`.
 - New assets go under `Assets/Resources` or they are not in the build. `Assets/Art` is fetched.
 - Report a task as done only with a frame or a video from the actual build.
+
+## How to read a failed step log (read this before blaming your own code)
+
+The Actions page shows only the annotations: "Build failed with exit code 1", "no WEBROOT",
+"no index.html". Those are the symptoms of the failure, never the cause. Do not guess from them
+and do not spend a run on a hunch.
+
+**What does not work.** `api.github.com/repos/<owner>/<repo>/actions/jobs/<job_id>/logs` returns
+403 to our HTTP fetch. Do not retry it.
+
+**What works, signed in, in the browser.** Take the job page
+`https://github.com/<owner>/<repo>/actions/runs/<run_id>/job/<job_id>`, then follow the check-run
+link on it: `https://github.com/<owner>/<repo>/commit/<sha>/checks/<job_id>/logs`. That redirects
+to a signed blob URL serving the whole job log as plain text, thousands of lines. Search it.
+
+- Unity compile failure: the line `Scripts have compiler errors.` is followed within a second by
+  `Assets/....cs(<line>,<column>): error CSxxxx: <message>`. That one line is the whole answer.
+- Runtime failure: the log carries the console output the game printed, `[L7it] ...` lines
+  included, in order. A missing frame is usually a line above the error.
+
+**Reading the run list without truncation.** `.../runs?per_page=5` comes back cut at 50 000
+characters and will not parse. Ask for one run at a time: `?per_page=1&page=2`, `page=3`.
+
+**Before you rebase.** Only a green sha is a base. Get it from
+`.../actions/workflows/469769087/runs?branch=street3d&status=success&per_page=1`. A cancelled run
+(#62, #63, #64) says nothing about the tree; it means someone pushed while it was building.

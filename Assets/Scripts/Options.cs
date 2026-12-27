@@ -65,8 +65,8 @@ namespace L7it
             {
                 case 0: QualitySettings.shadows = ShadowQuality.Disable; break;
                 case 1: QualitySettings.shadows = ShadowQuality.HardOnly; QualitySettings.shadowDistance = 18f; break;
-                case 2: QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 40f; break;
-                default: QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 80f; break;
+                case 2: QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 90f; break;   // 90 = the number BuildScript sets
+                default: QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 140f; break;
             }
             if (Game.Player != null)
             {
