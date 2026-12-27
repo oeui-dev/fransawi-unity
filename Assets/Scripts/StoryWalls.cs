@@ -19,7 +19,7 @@ namespace L7it
     public static class StoryWalls
     {
         // 0 blank plate, 1 lettered plate, 2 the plate has fallen and the 1974 paint shows.
-        public static int CafeSign(GameState g)
+        public static int CafeSign(PlayerState g)
         {
             if (g != null && g.HasFlag("enseigne-tombee")) return 2;
             if (g != null && g.HasFlag("al-amal-ouvert")) return 1;   // scene 8 has opened
@@ -27,13 +27,13 @@ namespace L7it
         }
 
         // false: a nail and a paler rectangle. true: the page, pinned, with « ensemble » circled.
-        public static bool ClassroomPage(GameState g)
+        public static bool ClassroomPage(PlayerState g)
         {
             return g != null && g.HasFlag("bennis-defendu");
         }
 
         // Idempotent, and safe to call at load and again after any scene.
-        public static void ApplyAll(GameState g)
+        public static void ApplyAll(PlayerState g)
         {
             int sign = CafeSign(g);
             bool page = ClassroomPage(g);

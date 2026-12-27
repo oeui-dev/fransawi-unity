@@ -21,6 +21,7 @@ namespace L7it
             WallMarks(root, World.ZMin + 0.03f, 180f, 1);
             WallMarks(root, World.ZMax - 0.03f, 0f, -1);
             Volume(root);
+            Paper(root);
         }
 
         // The paper and paint that make the derb talk: notices pasted at head height, ardoises
@@ -60,12 +61,92 @@ namespace L7it
             Place(root, "Plain/plate_pharmacie", -1, -16f, 3.30f, 0.64f, 0.24f, 0f);
             Place(root, "Plain/plate_medina", 1, 31f, 3.20f, 0.60f, 0.22f, 0f);
 
+            // the blue enamel street plate: on the corner of every street in the medina, at
+            // about 3 m, small and repeated. Three variants, placed apart so no two of the same
+            // name can be seen at once from the pavement.
+            Place(root, "Plain/plate_street_0", -1, 8.0f, 3.15f, 0.55f, 0.183f, 0f);
+            Place(root, "Plain/plate_street_1", 1, -14.0f, 3.20f, 0.55f, 0.183f, 0f);
+            Place(root, "Plain/plate_street_2", -1, 22.5f, 3.10f, 0.55f, 0.183f, 0f);
+
+            // repairs and repaints, cut from the film, laid on top of the wall as shapes with
+            // an edge. A patch is not a surface: it has a boundary, and the boundary is what
+            // the eye reads as somebody having fixed something twenty years ago.
+            PlaceA(root, "Decals/film_patch_repair", -1, 12.0f, 1.85f, 0.95f, 0.95f, 0f);
+            PlaceA(root, "Decals/film_patch_flake", 1, -3.5f, 2.10f, 1.05f, 1.05f, 0f);
+            PlaceA(root, "Decals/film_patch_repaint", -1, -20.0f, 2.35f, 1.20f, 1.20f, 0f);
+            PlaceA(root, "Decals/film_patch_repair", 1, 27.0f, 1.70f, 0.80f, 0.80f, 0f);
+            PlaceA(root, "Decals/film_patch_flake", -1, 30.5f, 1.55f, 0.70f, 0.70f, 0f);
+            PlaceA(root, "Decals/film_patch_repair_b", 1, 8.5f, 2.45f, 1.10f, 1.10f, 0f);
+            PlaceA(root, "Decals/film_patch_flake_b", -1, -9.0f, 1.42f, 0.85f, 0.85f, 0f);
+            PlaceA(root, "Decals/film_patch_repaint_b", 1, 24.0f, 2.60f, 1.15f, 1.15f, 0f);
+
             // door height: the small plates nobody designs and everybody walks past
             Place(root, "Plain/door_rue", -1, 3.2f, 2.10f, 0.34f, 0.085f, 0f);
             Place(root, "Plain/door_eau", 1, 7.6f, 1.62f, 0.30f, 0.075f, 0f);
             Place(root, "Plain/door_sonnette", -1, 15.5f, 1.55f, 0.22f, 0.055f, 0f);
             Place(root, "Plain/door_rue", 1, -21f, 2.05f, 0.32f, 0.080f, 0f);
             Place(root, "Plain/door_eau", -1, -33f, 1.66f, 0.28f, 0.070f, 0f);
+        }
+
+        // The dictionary page that is still up, and the pale rectangle of the page that hung
+        // there before it. One nail holds both: the old sheet lifted and left its pale plaster
+        // and its pin hole, the sheet up now hangs on that same nail, so the hole is behind the
+        // paper and the paper carries the pin. The ghost is wider and taller than the sheet, so
+        // its pale field shows as a band above and a strip down one side.
+        static void Paper(Transform root)
+        {
+            // site A, left facade. Ghost 0.36 x 0.45 at 1.5825, hole 5.3 cm below its top edge
+            // at 1.7545; the sheet is 0.30 x 0.4245 with its pin 1.2 cm below its top edge, so
+            // the pin sits exactly on the nail. Shadow between the two, wider at the bottom.
+            Decal(root, "Decals/film_page_ghost", -1, 13.60f, 1.5825f, 0.36f, 0.45f, 0.8f, 0.010f);
+            Decal(root, "Decals/film_page_shadow", -1, 13.620f, 1.5478f, 0.3647f, 0.5294f, 1.6f, 0.015f);
+            PlacePage(root, "Plain/page_ensemble_circled", -1, 13.620f, 1.5883f, 0.30f, 0.4245f, 1.6f, 0.020f);
+
+            // site B, right facade: the same nail, the other page
+            Decal(root, "Decals/film_page_ghost", 1, -11.00f, 1.5225f, 0.36f, 0.45f, -1.1f, 0.010f);
+            Decal(root, "Decals/film_page_shadow", 1, -10.980f, 1.4878f, 0.3647f, 0.5294f, -2.2f, 0.015f);
+            PlacePage(root, "Plain/page_ensemble_plain", 1, -10.980f, 1.5283f, 0.30f, 0.4245f, -2.2f, 0.020f);
+        }
+
+        // an opaque sheet of paper: no alpha, so it takes the ordinary wall material
+        static void PlacePage(Transform root, string tex, int side, float z, float y,
+            float w, float h, float tilt, float outM)
+        {
+            var t = Art2D.Tex(tex);
+            if (t == null) return;
+            var mat = Art2D.Make(t, 0.10f, false, false, false);
+            if (mat == null) return;
+            float x = side * (World.FacadeX - outM);
+            var q = Art2D.Quad(root, mat, new Vector3(x, y, z), Art2D.StreetYaw(x), w, h);
+            if (q != null) q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(x), tilt);
+        }
+
+        // the same placement as PlaceA, with the distance off the facade given in metres, so
+        // two decals can share a wall without z-fighting
+        static void Decal(Transform root, string tex, int side, float z, float y,
+            float w, float h, float tilt, float outM)
+        {
+            var t = Art2D.Tex(tex);
+            if (t == null) return;
+            var mat = Art2D.Make(t, 0.10f, false, true, false);
+            if (mat == null) return;
+            float x = side * (World.FacadeX - outM);
+            var q = Art2D.Quad(root, mat, new Vector3(x, y, z), Art2D.StreetYaw(x), w, h);
+            if (q != null) q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(x), tilt);
+        }
+
+        // a patch has transparent edges, so it needs the alpha material - the opaque path
+        // would draw its cut-away corners as black, which is the bug the decal shader fixed
+        static void PlaceA(Transform root, string tex, int side, float z, float y,
+            float w, float h, float tilt)
+        {
+            var t = Art2D.Tex(tex);
+            if (t == null) return;
+            var mat = Art2D.Make(t, 0.10f, false, true, false);
+            if (mat == null) return;
+            float x = side * (World.FacadeX - 0.055f);
+            var q = Art2D.Quad(root, mat, new Vector3(x, y, z), Art2D.StreetYaw(x), w, h);
+            if (q != null) q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(x), tilt);
         }
 
         static void Place(Transform root, string tex, int side, float z, float y,
