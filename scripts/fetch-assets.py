@@ -71,7 +71,7 @@ def materials():
         if os.path.isdir(dest) and any(f.endswith(".jpg") for f in os.listdir(dest)):
             log("  material cached " + mid)
             continue
-        url = "https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid
+        url = "https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid
         blob = fetch(url)
         z = zipfile.ZipFile(__import__("io").BytesIO(blob))
         os.makedirs(dest, exist_ok=True)
@@ -109,7 +109,7 @@ def slots():
             log("  slot cached " + slot)
             continue
         try:
-            blob = fetch("https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid)
+            blob = fetch("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             color = None
             normal = None
@@ -132,6 +132,100 @@ def slots():
             log("  !! slot %s failed: %s" % (slot, e))
 
 
+
+# The environment artist's own surfaces: 4K, colour + normal, loaded by EnvArt.Surfaces()
+# through Resources. Same CC0 sources, fetched at build time so the zip stays small.
+ENV_SLOTS = [
+    ("plaster",  "Plaster007"),
+    ("tiles",    "Tiles007"),
+    ("asphalt",  "Asphalt033"),
+    ("paving",   "PavingStones152"),
+    ("cobble",   "PavingStones131"),
+    ("brick",    "Bricks097"),
+    ("wood",     "Wood099"),
+    ("steel",    "CorrugatedSteel009"),
+    ("cloth",    "Fabric087"),
+    ("concrete", "Concrete046"),
+    ("metal",    "Metal063"),
+]
+
+
+def env_slots():
+    os.makedirs(SLOT_DIR, exist_ok=True)
+    for slot, mid in ENV_SLOTS:
+        out = os.path.join(SLOT_DIR, "env_" + slot + ".jpg")
+        if os.path.exists(out):
+            log("  env slot cached " + slot)
+            continue
+        try:
+            blob = fetch("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
+            z = zipfile.ZipFile(__import__("io").BytesIO(blob))
+            color = normal = rough = None
+            for n in z.namelist():
+                low = n.lower()
+                if low.endswith(("_color.jpg", "_color.png")) and color is None:
+                    color = n
+                elif ("normalgl" in low) and normal is None:
+                    normal = n
+                elif low.endswith("_roughness.jpg") and rough is None:
+                    rough = n
+            if color is None:
+                log("  !! env slot %s has no colour map" % slot)
+                continue
+            with open(out, "wb") as f:
+                f.write(z.read(color))
+            if normal is not None:
+                with open(os.path.join(SLOT_DIR, "env_" + slot + "_n.jpg"), "wb") as f:
+                    f.write(z.read(normal))
+            notes.append("surface %s: ambientCG '%s' 4K (CC0, https://ambientcg.com/view?id=%s)" % (slot, mid, mid))
+            log("  env slot %s <- %s 4K (%d KB)" % (slot, mid, len(blob) // 1024))
+        except Exception as e:
+            log("  !! env slot %s failed: %s" % (slot, e))
+
+
+
+PROPS = os.path.join(ROOT, "Assets/Resources/Props")
+
+# Poly Haven props, CC0. Real scans, real scale: a chair is a chair. Fetched at 2K because
+# the camera never gets closer than a metre to these.
+PROP_IDS = [
+    "WoodenChair_01", "WoodenTable_01", "folding_wooden_stool", "brass_pot_01",
+    "brass_pot_02", "ceramic_pot", "Lantern_01", "brass_diya_lantern",
+    "cardboard_box_01", "CheeseBox_01", "Shelf_01", "CoffeeTable_01",
+]
+
+
+def props():
+    os.makedirs(PROPS, exist_ok=True)
+    got = 0
+    for pid in PROP_IDS:
+        dest = os.path.join(PROPS, pid)
+        fbx = os.path.join(dest, pid + ".fbx")
+        if os.path.exists(fbx):
+            log("  prop cached " + pid)
+            got += 1
+            continue
+        try:
+            meta = json.loads(fetch("https://api.polyhaven.com/files/" + pid).decode())
+            fb = meta.get("fbx", {})
+            res = "2k" if "2k" in fb else ("1k" if "1k" in fb else None)
+            if res is None:
+                log("  !! no fbx for " + pid)
+                continue
+            node = fb[res]["fbx"]
+            write(fbx, fetch(node["url"]))
+            for rel, info in (fb[res].get("include") or {}).items():
+                if rel.lower().endswith(".exr"):
+                    continue
+                write(os.path.join(dest, rel), fetch(info["url"]))
+            notes.append("prop %s: Poly Haven, CC0 (https://polyhaven.com/a/%s)" % (pid, pid))
+            got += 1
+            log("  prop %s ok" % pid)
+        except Exception as e:
+            log("  !! prop %s failed: %s" % (pid, e))
+    log("  props: %d/%d" % (got, len(PROP_IDS)))
+
+
 def sky():
     os.makedirs(SKY, exist_ok=True)
     out = os.path.join(SKY, "sky.hdr")
@@ -140,9 +234,9 @@ def sky():
         return
     asset = "kloofendal_48d_partly_cloudy_puresky"
     meta = json.loads(fetch("https://api.polyhaven.com/files/" + asset).decode())
-    url = meta["hdri"]["2k"]["hdr"]["url"]
+    url = meta["hdri"]["4k"]["hdr"]["url"]
     write(out, fetch(url))
-    notes.append("HDRI sky: Poly Haven '%s' 2k HDR, CC0 (https://polyhaven.com/a/%s)" % (asset, asset))
+    notes.append("HDRI sky: Poly Haven '%s' 4K HDR, CC0 (https://polyhaven.com/a/%s)" % (asset, asset))
     log("  sky ok")
 
 
@@ -260,6 +354,8 @@ def main():
     materials()
     log("[assets] slots")
     slots()
+    env_slots()
+    props()
     log("[assets] sky")
     sky()
     log("[assets] character")
