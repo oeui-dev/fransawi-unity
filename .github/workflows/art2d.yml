@@ -1,0 +1,92 @@
+name: Art2D
+
+on:
+  push:
+    branches: [art2d]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: art2d-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  webgl:
+    name: WebGL preview and capture
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Unpack project
+        run: |
+          if [ -f project.zip ]; then ZIP=project.zip; else ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
+          if [ -z "$ZIP" ]; then echo "no project zip found"; exit 1; fi
+          echo "using $ZIP"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
+          unzip -o "$ZIP" -d .
+          ls -1
+
+      - name: Fetch CC0 assets
+        run: python3 scripts/fetch-assets.py
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Art2D-Lib-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Art2D-Lib-WebGL-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
+          buildName: oued
+          versioning: None
+
+      - name: Headless capture
+        run: |
+          mkdir -p shots
+          (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
+          sleep 3
+          node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
+          ls -l shots || true
+
+      - name: Keep shots
+        if: always()
+        run: |
+          git config user.email "ci@l7it.local"
+          git config user.name "l7it-ci"
+          if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
+            git checkout -B shots-art2d
+            git add -f shots
+            git commit -m "art2d shots ${GITHUB_SHA::7}" || true
+            git push -f origin shots-art2d || true
+          else
+            echo "::warning::no shots were produced"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        name: Upload the WebGL build
+        with:
+          name: art2d-webgl
+          path: build/WebGL
+          if-no-files-found: error
