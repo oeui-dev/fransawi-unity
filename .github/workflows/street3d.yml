@@ -17,8 +17,11 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    needs: [materialize]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: street3d
 
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
@@ -30,18 +33,6 @@ jobs:
           large-packages: false
           docker-images: false
           swap-storage: false
-
-      - name: Unpack project
-        run: |
-          # project.zip is what the upload flow overwrites; a numbered copy only appears
-          # when the browser renames it. Prefer project.zip, else the highest number.
-          if [ -f project.zip ]; then ZIP=project.zip; else ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
-          if [ -z "$ZIP" ]; then echo "no project zip found"; exit 1; fi
-          echo "using $ZIP"
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
-          unzip -o "$ZIP" -d .
-          echo "--- tree ---"
-          ls -1
 
       - name: Fetch CC0 assets
         run: |
@@ -89,8 +80,11 @@ jobs:
     name: WebGL preview and capture
     runs-on: ubuntu-22.04
     timeout-minutes: 120
+    needs: [materialize]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: street3d
 
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
@@ -103,13 +97,6 @@ jobs:
           docker-images: false
           swap-storage: false
 
-      - name: Unpack project
-        run: |
-          if [ -f project.zip ]; then ZIP=project.zip; else ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
-          if [ -z "$ZIP" ]; then echo "no project zip found"; exit 1; fi
-          echo "using $ZIP"
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
-          unzip -o "$ZIP" -d .
 
       - name: Fetch CC0 assets
         run: |
@@ -304,4 +291,39 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add Agents AGENTS.md
           git commit -m "agent docs [skip ci]" || echo "nothing to add"
+          git push origin street3d || echo "push failed"
+
+  materialize:
+    name: Materialize the project into the tree
+    runs-on: ubuntu-22.04
+    if: github.ref_name == 'street3d'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+          fetch-depth: 0
+
+      - name: Unpack the project over the tree
+        continue-on-error: true
+        run: |
+          ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1)
+          if [ -z "$ZIP" ]; then echo "no project zip"; exit 0; fi
+          echo "materialising from $ZIP"
+          rm -rf /tmp/proj && mkdir -p /tmp/proj
+          unzip -o "$ZIP" -d /tmp/proj >/dev/null
+          mkdir -p LegacyStory
+          moved=0
+          for f in Assets/Scripts/*.cs; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f")
+            if [ ! -f "/tmp/proj/Assets/Scripts/$b" ]; then
+              git mv "$f" "LegacyStory/$b" && moved=$((moved+1)) || true
+            fi
+          done
+          echo "moved $moved legacy scripts out of the compile path"
+          cp -r /tmp/proj/. .
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "materialize the project into the tree [skip ci]" || echo "nothing to commit"
           git push origin street3d || echo "push failed"
