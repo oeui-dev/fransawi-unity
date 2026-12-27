@@ -128,8 +128,9 @@ namespace L7it
             _rb.isKinematic = false;
             _rb.useGravity = true;
             _rb.mass = 2.5f;
-            _rb.drag = 0.05f;
-            _rb.angularDrag = 0.1f;
+            // Unity 6 renamed these: drag and angularDrag are gone, linear and angular damping.
+            _rb.linearDamping = 0.05f;
+            _rb.angularDamping = 0.1f;
             // Four screws let go at once: a small outward push, so it leaves the wall instead of
             // sliding down it.
             var away = transform.forward;
