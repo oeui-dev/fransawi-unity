@@ -33,8 +33,11 @@ jobs:
 
       - name: Unpack project
         run: |
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name project.zip ! -name scripts -exec rm -rf {} +
-          unzip -o project.zip -d .
+          ZIP=$(ls -1 project*.zip 2>/dev/null | grep -v '^project\.zip$' | sort -V | tail -1)
+          if [ -z "$ZIP" ]; then ZIP=project.zip; fi
+          echo "using $ZIP"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
+          unzip -o "$ZIP" -d .
           echo "--- tree ---"
           ls -1
 
@@ -95,8 +98,11 @@ jobs:
 
       - name: Unpack project
         run: |
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name project.zip ! -name scripts -exec rm -rf {} +
-          unzip -o project.zip -d .
+          ZIP=$(ls -1 project*.zip 2>/dev/null | grep -v '^project\.zip$' | sort -V | tail -1)
+          if [ -z "$ZIP" ]; then ZIP=project.zip; fi
+          echo "using $ZIP"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name 'project*.zip' ! -name scripts -exec rm -rf {} +
+          unzip -o "$ZIP" -d .
 
       - name: Fetch CC0 assets
         run: python3 scripts/fetch-assets.py
