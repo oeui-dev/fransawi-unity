@@ -1,0 +1,62 @@
+{
+  "id": "fatima_door",
+  "place": "Le muret, devant Dar Hassan",
+  "speaker": "Fatima",
+  "register": "poli",
+  "timer": 15,
+  "lines": [
+    "Fatima|Bonjour.",
+    "Fatima|Bonjour, Oued."
+  ],
+  "choices": [
+    {
+      "text": "Bonjour.",
+      "register": "poli",
+      "requires": "",
+      "effect": "[FLAG:met_fatima][FLAG:bonjour_said][PEUR:-3]",
+      "reply": [
+        "Fatima|Voilà. Une fois. C'est tout ce que je te demande.",
+        "Fatima|Maintenant, assieds-toi, et on parle comme on veut."
+      ],
+      "next": "suite"
+    },
+    {
+      "text": "Salam, 7amti.",
+      "register": "neutre",
+      "requires": "",
+      "effect": "[FLAG:met_fatima][FLAG:bonjour_said]",
+      "reply": [
+        "Fatima|Salam, wla 3lik. Mais réponds-moi une fois en français. Une fois, et après on parle comme on veut."
+      ],
+      "next": "suite"
+    }
+  ],
+  "silence": {
+    "text": "...",
+    "register": "vide",
+    "effect": "[FLAG:met_fatima][PEUR:2]",
+    "reply": [
+      "Fatima|Hassan faisait pareil. Il se taisait quand il ne trouvait pas le mot.",
+      "Fatima|Sers-toi. Le thé est froid."
+    ],
+    "next": "suite"
+  },
+  "stages": [
+    {
+      "id": "suite",
+      "lines": [
+        "Fatima|Tu as vu la lettre.",
+        "Oued|...",
+        "Fatima|Il te parlait en darija. Toute sa vie. Pas un mot de français.",
+        "Oued|3lach ?",
+        "Fatima|Il avait ses raisons.",
+        "Fatima|Mange. Après, tu vas chercher le pain.",
+        "Fatima|L'argent, ça se gagne dehors. Ici, tu manges.",
+        "Oued|Ana ma 3reftch fin...",
+        "Fatima|La boulangerie, c'est au bout du derb. Tu la sens avant de la voir.",
+        "Fatima|Et tu la prends avec la main droite, le pain. Pas la gauche. Ta main gauche, elle sert à tenir ton courage."
+      ]
+    }
+  ],
+  "exit": { "effect": "" }
+}

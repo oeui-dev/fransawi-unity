@@ -211,6 +211,13 @@ namespace L7it
                     r.shadowCastingMode = ShadowCastingMode.On;
                     r.receiveShadows = true;
                 }
+                // Name the material and its texture once per character: a wrong texture here is
+                // invisible in code and obvious in a frame, so the log has to say which one it took.
+                var tex = mat.HasProperty("_MainTex") ? mat.GetTexture("_MainTex") : null;
+                Debug.Log("[L7it] castmat " + look.id + " mat=" + mat.name
+                          + " shader=" + (mat.shader != null ? mat.shader.name : "NULL")
+                          + " tex=" + (tex != null ? tex.name : "none")
+                          + " renderers=" + go.GetComponentsInChildren<Renderer>().Length);
             }
 
             go.transform.position = pos + Vector3.up * FootOffset;

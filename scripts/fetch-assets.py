@@ -50,12 +50,24 @@ def log(msg):
     print(msg, flush=True)
 
 
-def fetch(url, headers=None, data=None):
+def fetch_soft(url, headers=None, data=None, tries=2):
+    """Network hiccups must not kill a build: retry once, longer, then give up quietly."""
+    last = None
+    for i in range(tries):
+        try:
+            return fetch(url, headers, data, timeout=180 if i == 0 else 420)
+        except Exception as e:
+            last = e
+            log("    retry %d/%d after %s" % (i + 1, tries, e))
+    raise last
+
+
+def fetch(url, headers=None, data=None, timeout=180):
     req = urllib.request.Request(url, data=data)
     req.add_header("User-Agent", UA)
     for k, v in (headers or {}).items():
         req.add_header(k, v)
-    with OPENER.open(req, timeout=180) as r:
+    with OPENER.open(req, timeout=timeout) as r:
         return r.read()
 
 
@@ -66,20 +78,28 @@ def write(path, blob):
 
 
 def materials():
+    missing = []
     for mid in MATERIAL_IDS:
         dest = os.path.join(MATERIALS, mid)
         if os.path.isdir(dest) and any(f.endswith(".jpg") for f in os.listdir(dest)):
             log("  material cached " + mid)
             continue
-        url = "https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid
-        blob = fetch(url)
-        z = zipfile.ZipFile(__import__("io").BytesIO(blob))
-        os.makedirs(dest, exist_ok=True)
-        for n in z.namelist():
-            if n.endswith((".jpg", ".png")):
-                with open(os.path.join(dest, os.path.basename(n)), "wb") as f:
-                    f.write(z.read(n))
-        log("  material %s (%d KB)" % (mid, len(blob) // 1024))
+        try:
+            url = "https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid
+            blob = fetch_soft(url)
+            z = zipfile.ZipFile(__import__("io").BytesIO(blob))
+            os.makedirs(dest, exist_ok=True)
+            for n in z.namelist():
+                if n.endswith((".jpg", ".png")):
+                    with open(os.path.join(dest, os.path.basename(n)), "wb") as f:
+                        f.write(z.read(n))
+            log("  material %s (%d KB)" % (mid, len(blob) // 1024))
+        except Exception as e:
+            log("  !! material %s skipped: %s" % (mid, e))
+            missing.append(mid)
+    if missing:
+        log("  !! %d of %d material sets did not arrive: %s" % (len(missing), len(MATERIAL_IDS), ", ".join(missing)))
+        log("  !! the build continues; BuildScript warns per material and the world uses what it has")
 
 
 # Named photo slots. A CC0 set is fetched as the placeholder for each slot, and the slot
@@ -109,7 +129,7 @@ def slots():
             log("  slot cached " + slot)
             continue
         try:
-            blob = fetch("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
+            blob = fetch_soft("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             color = None
             normal = None
@@ -158,7 +178,7 @@ def env_slots():
             log("  env slot cached " + slot)
             continue
         try:
-            blob = fetch("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
+            blob = fetch_soft("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             color = normal = rough = None
             for n in z.namelist():
@@ -192,6 +212,9 @@ PROP_IDS = [
     "WoodenChair_01", "WoodenTable_01", "folding_wooden_stool", "brass_pot_01",
     "brass_pot_02", "ceramic_pot", "Lantern_01", "brass_diya_lantern",
     "cardboard_box_01", "CheeseBox_01", "Shelf_01", "CoffeeTable_01",
+    "SchoolChair_01", "GreenChair_01", "dining_chair_02", "dining_table",
+    "drawer_cabinet", "carved_wooden_plate", "bleach_bottle", "binder_notebook",
+    "crystalline_iceplant", "boombox", "WoodenTable_02", "WoodenTable_03",
 ]
 
 
@@ -206,18 +229,18 @@ def props():
             got += 1
             continue
         try:
-            meta = json.loads(fetch("https://api.polyhaven.com/files/" + pid).decode())
+            meta = json.loads(fetch_soft("https://api.polyhaven.com/files/" + pid).decode())
             fb = meta.get("fbx", {})
             res = "2k" if "2k" in fb else ("1k" if "1k" in fb else None)
             if res is None:
                 log("  !! no fbx for " + pid)
                 continue
             node = fb[res]["fbx"]
-            write(fbx, fetch(node["url"]))
+            write(fbx, fetch_soft(node["url"]))
             for rel, info in (fb[res].get("include") or {}).items():
                 if rel.lower().endswith(".exr"):
                     continue
-                write(os.path.join(dest, rel), fetch(info["url"]))
+                write(os.path.join(dest, rel), fetch_soft(info["url"]))
             notes.append("prop %s: Poly Haven, CC0 (https://polyhaven.com/a/%s)" % (pid, pid))
             got += 1
             log("  prop %s ok" % pid)
@@ -233,9 +256,9 @@ def sky():
         log("  sky cached")
         return
     asset = "kloofendal_48d_partly_cloudy_puresky"
-    meta = json.loads(fetch("https://api.polyhaven.com/files/" + asset).decode())
+    meta = json.loads(fetch_soft("https://api.polyhaven.com/files/" + asset).decode())
     url = meta["hdri"]["4k"]["hdr"]["url"]
-    write(out, fetch(url))
+    write(out, fetch_soft(url))
     notes.append("HDRI sky: Poly Haven '%s' 4K HDR, CC0 (https://polyhaven.com/a/%s)" % (asset, asset))
     log("  sky ok")
 
@@ -351,21 +374,48 @@ def font():
 
 def main():
     log("[assets] materials")
-    materials()
+    try:
+        materials()
+    except Exception as e:
+        log("  !! materials phase failed, continuing: %s" % e)
     log("[assets] slots")
-    slots()
-    env_slots()
-    props()
+    try:
+        slots()
+    except Exception as e:
+        log("  !! slots phase failed, continuing: %s" % e)
+    try:
+        env_slots()
+    except Exception as e:
+        log("  !! env_slots phase failed, continuing: %s" % e)
+    try:
+        props()
+    except Exception as e:
+        log("  !! props phase failed, continuing: %s" % e)
     log("[assets] sky")
-    sky()
+    try:
+        sky()
+    except Exception as e:
+        log("  !! sky phase failed, continuing: %s" % e)
     log("[assets] character")
-    character()
+    try:
+        character()
+    except Exception as e:
+        log("  !! character phase failed, continuing: %s" % e)
     log("[assets] animation")
-    animation()
+    try:
+        animation()
+    except Exception as e:
+        log("  !! animation phase failed, continuing: %s" % e)
     log("[assets] cars")
-    cars()
+    try:
+        cars()
+    except Exception as e:
+        log("  !! cars phase failed, continuing: %s" % e)
     log("[assets] font")
-    font()
+    try:
+        font()
+    except Exception as e:
+        log("  !! font phase failed, continuing: %s" % e)
 
     os.makedirs(os.path.dirname(CREDITS), exist_ok=True)
     with open(CREDITS, "w", encoding="utf-8") as f:

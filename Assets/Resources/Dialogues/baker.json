@@ -1,0 +1,65 @@
+{
+  "id": "baker",
+  "place": "La boulangerie, au bout du derb",
+  "speaker": "Boulanger",
+  "register": "poli",
+  "timer": 18,
+  "lines": [
+    "Boulanger|Oui ?"
+  ],
+  "choices": [
+    {
+      "text": "Je voudrais un pain, s'il vous plaît.",
+      "register": "poli",
+      "requires": "",
+      "effect": "[FLAG:bought_bread][FLAG:said_je_voudrais][ARGENT:-1.2][WORD:je_voudrais]",
+      "reply": [
+        "Boulanger|Un pain. Voilà. Un dirham vingt.",
+        "Boulanger|Tu es le petit de Hassan ?",
+        "Oued|...",
+        "Boulanger|Il venait tous les matins. Il disait toujours « un pain et deux baguettes ». Toujours. Et il ne mangeait jamais les baguettes.",
+        "Boulanger|C'était pour les gamins du centre.",
+        "Boulanger|Attends. Tu as bien parlé. Un dirham.",
+        "Boulanger|Demain matin, tu me réécris les prix à la craie. Trois dirhams."
+      ],
+      "next": ""
+    },
+    {
+      "text": "Je veux le pain.",
+      "register": "neutre",
+      "requires": "",
+      "effect": "[FLAG:bought_bread][ARGENT:-4]",
+      "reply": [
+        "Boulanger|Quatre dirhams.",
+        "Femme|C'est pas le pain qu'il veut, celui-là.",
+        "Boulanger|« Je voudrais », mon fils. On dit « je voudrais ».",
+        "Boulanger|Un dirham vingt."
+      ],
+      "next": ""
+    },
+    {
+      "text": "C'est combien ?",
+      "register": "poli",
+      "requires": "",
+      "effect": "[FLAG:bought_bread][FLAG:said_je_voudrais][FLAG:asked_price][ARGENT:-1]",
+      "reply": [
+        "Boulanger|Un dirham vingt. Et pour toi, un dirham, parce que tu as demandé le prix avant.",
+        "Boulanger|Celui qui demande le prix, c'est un homme sérieux."
+      ],
+      "next": ""
+    }
+  ],
+  "silence": {
+    "text": "...",
+    "register": "vide",
+    "effect": "[FLAG:bought_bread][PEUR:2]",
+    "reply": [
+      "Femme|Un pain pour le fils de Hassan.",
+      "Boulanger|...",
+      "Oued|Ma 9dertch."
+    ],
+    "next": ""
+  },
+  "stages": [],
+  "exit": { "effect": "" }
+}

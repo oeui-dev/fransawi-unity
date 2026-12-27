@@ -58,7 +58,7 @@ namespace L7it
 
         public static void Apply()
         {
-            RenderSettings.ambientIntensity = Mathf.Clamp(brightness * 0.9f, 0.1f, 2.4f);
+            RenderSettings.ambientIntensity = Mathf.Clamp(brightness * 0.14f, 0.02f, 0.5f);   // 1.0 brightness = 0.14 ambient
             var cam = Camera.main;
             if (cam != null) cam.farClipPlane = Mathf.Clamp(viewDistance, 40f, 900f);
             switch (shadowQuality)

@@ -1,0 +1,84 @@
+{
+  "id": "larbi_threat",
+  "place": "Le Centre, la salle aux chaises vides",
+  "speaker": "Larbi",
+  "register": "soutenu",
+  "timer": 6,
+  "lines": [
+    "Larbi|Bonjour. Bennis.",
+    "Bennis|Monsieur le directeur.",
+    "Larbi|Douze chaises. Neuf vides.",
+    "Bennis|Nous sommes en mars.",
+    "Larbi|Nous sommes en mars depuis huit ans, Bennis.",
+    "Larbi|J'ai reçu une offre. Un promoteur. Il veut le bâtiment, et la maison à côté.",
+    "Bennis|La maison, ce n'est pas à vous.",
+    "Larbi|Tout est à quelqu'un, Bennis. La question, c'est qui signe.",
+    "Larbi|Et vous êtes qui, vous ?"
+  ],
+  "choices": [
+    {
+      "text": "Je m'appelle Oued. Hassan était mon grand-père.",
+      "register": "poli",
+      "requires": "",
+      "effect": "[FLAG:larbi_threat][FLAG:first_word_proud]",
+      "reply": [
+        "Larbi|Hassan. D'accord.",
+        "Larbi|Votre grand-père était un homme qui croyait que les mots suffisaient.",
+        "Larbi|J'ai payé ses factures pendant huit ans. Les mots ne paient pas les factures."
+      ],
+      "next": "suite"
+    },
+    {
+      "text": "Je suis celui qui va passer le B2.",
+      "register": "soutenu",
+      "requires": "",
+      "effect": "[FLAG:larbi_threat][FLAG:first_word_claim]",
+      "reply": [
+        "Larbi|Vous avez du culot. C'est bien. Ça ne suffit pas.",
+        "Larbi|Le B2, ça se prépare en deux ans, pas en un.",
+        "Larbi|Mais essayez. Ça me fera un argument de vente : « ici, on réussit »."
+      ],
+      "next": "suite"
+    },
+    {
+      "text": "Je suis le nouveau.",
+      "register": "neutre",
+      "requires": "",
+      "effect": "[FLAG:larbi_threat][FLAG:first_word_small]",
+      "reply": [
+        "Larbi|Le nouveau.",
+        "Larbi|Vous êtes le nouveau de quoi ? Il n'y a plus rien à renouveler ici."
+      ],
+      "next": "suite"
+    }
+  ],
+  "silence": {
+    "text": "...",
+    "register": "vide",
+    "effect": "[FLAG:larbi_threat][FLAG:first_word_silent]",
+    "reply": [
+      "Larbi|Il ne parle pas.",
+      "Bennis|Il apprend.",
+      "Larbi|Alors qu'il apprenne vite."
+    ],
+    "next": "suite"
+  },
+  "stages": [
+    {
+      "id": "suite",
+      "lines": [
+        "Larbi|Je vais être clair, parce que je n'ai pas le temps de mentir.",
+        "Larbi|Le centre ferme à la fin de l'année. Le bâtiment est vendu, la maison part avec.",
+        "Larbi|Ça vous laisse dix mois. Dix mois pour trouver un miracle, ou dix mois pour faire vos valises.",
+        "Larbi|Votre grand-père a fondé cet endroit avec une phrase. Une seule. Il l'a écrite sur ce mur.",
+        "Larbi|Il n'a jamais compris que les murs, ça ne se mange pas.",
+        "Bennis|Vous savez ce qu'il vient de faire ?",
+        "Oued|Il a dit la date.",
+        "Bennis|Non. Il a dit « la maison part avec ».",
+        "Bennis|Pourquoi la maison ? Il n'a parlé que de la maison.",
+        "Bennis|Trouvez-moi la réponse à ça, et vous aurez votre année."
+      ]
+    }
+  ],
+  "exit": { "effect": "[FLAG:chapitre1]" }
+}

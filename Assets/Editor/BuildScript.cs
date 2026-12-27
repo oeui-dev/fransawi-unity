@@ -72,6 +72,7 @@ namespace L7it.EditorTools
             ConfigurePlayer();
             EnsureDirs();
             ImportSkyTexture();
+            ImportSlotTextures();
             BuildMaterials();
             BuildCharMaterial();
             BuildSky();
@@ -182,16 +183,20 @@ namespace L7it.EditorTools
         static void BuildCharMaterial()
         {
             string dir = "Assets/Resources/Models/Character";
-            string colorPath = FindFile(dir, "*Dark*.png");
-            if (colorPath == null) colorPath = FindFile(dir, "*.png");
-            if (colorPath == null) { Debug.LogWarning("no character texture"); return; }
-            string normalPath = FindFile(dir, "*_Normal.png");
-
+            // The atlas, never whatever png comes first: taking the normal map here paints the whole
+            // cast in lavender-blue noise, which reads from outside as a broken character.
+            // Both maps by name, never by directory order. If one is missing the slot stays unbound
+            // and the log says so: an obviously untextured body gets fixed, a body wearing the wrong
+            // map ships.
+            string colorPath = FindFile(dir, "*Color*.png");
+            string normalPath = FindFile(dir, "*Normal*.png");
+            if (colorPath == null) Debug.LogError("[L7it] NO CHARACTER COLOUR MAP in " + dir + " - the body will be untextured on purpose");
+            if (normalPath == null) Debug.LogError("[L7it] NO CHARACTER NORMAL MAP in " + dir + " - the body will have no bump on purpose");
             var shader = Resources.Load<Shader>("Shaders/CharCloth");
             if (shader == null) { Debug.LogWarning("CharCloth shader missing, using Standard"); shader = Shader.Find("Standard"); }
 
             var m = new Material(shader) { name = "Char" };
-            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(colorPath));
+            if (colorPath != null) m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(colorPath));
             if (normalPath != null)
             {
                 m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
@@ -202,7 +207,37 @@ namespace L7it.EditorTools
             string outPath = ResRoot + "/Materials/Char.mat";
             AssetDatabase.DeleteAsset(outPath);
             AssetDatabase.CreateAsset(m, outPath);
-            Debug.Log("char material from " + colorPath);
+            Debug.Log("[L7it] char material from " + colorPath + " normal=" + (normalPath != null ? normalPath : "none"));
+        }
+
+        // The fetch writes 4K surface photographs into Resources/Textures/Slots, but Unity imports an
+        // untouched texture at 2048 and the 4K is silently halved on the way into the build. This
+        // raises the cap to 4096 for every slot file and marks the _n maps as normal maps.
+        static void ImportSlotTextures()
+        {
+            string dir = "Assets/Resources/Textures/Slots";
+            if (!Directory.Exists(dir))
+            {
+                Debug.LogWarning("[L7it] no slot textures to import yet");
+                return;
+            }
+            int n = 0;
+            var files = Directory.GetFiles(dir);
+            for (int i = 0; i < files.Length; i++)
+            {
+                string p = files[i].Replace('\\', '/');
+                string low = p.ToLowerInvariant();
+                if (!low.EndsWith(".jpg") && !low.EndsWith(".png")) continue;
+                var ti = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (ti == null) continue;
+                bool normal = low.EndsWith("_n.jpg") || low.EndsWith("_n.png");
+                ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                ti.maxTextureSize = 4096;
+                ti.mipmapEnabled = true;
+                ti.SaveAndReimport();
+                n++;
+            }
+            Debug.Log("[L7it] slot textures imported at 4096: " + n + " files");
         }
 
         static void BuildSky()

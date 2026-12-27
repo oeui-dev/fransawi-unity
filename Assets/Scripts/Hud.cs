@@ -374,6 +374,19 @@ namespace L7it
             _dTitle.text = title;
             _dBody.text = body;
             _dialoguePanel.SetActive(true);
+
+            // A panel that cannot hold its own text puts the last line under the panel, which is the
+            // most visible defect in the game because it happens in every conversation. Measure the
+            // text and grow the panel instead of guessing a font size.
+            var prt = _dialoguePanel.GetComponent<RectTransform>();
+            if (prt != null && _dBody != null)
+            {
+                bool choices = _near != null && _near.Choices != null && _near.Choices.Length > 0;
+                float need = _dBody.preferredHeight + 76f + 96f + (choices ? 96f : 0f);   // body + buttons + title + choice row
+                float h = Mathf.Clamp(need, 300f, 660f);
+                prt.sizeDelta = new Vector2(prt.sizeDelta.x, h);
+                if (h >= 660f) Debug.LogWarning("[L7it] dialogue text is very long, the panel is at its ceiling: " + body.Length + " characters");
+            }
             if (_readBtnGo != null) _readBtnGo.SetActive(_near != null && _near.OnRead != null);
             bool hasChoices = _near != null && _near.Choices != null && _near.Choices.Length > 0;
             if (_continueGo != null) _continueGo.SetActive(!hasChoices);
@@ -434,6 +447,11 @@ namespace L7it
         {
             _uiHidden = !_uiHidden;
             _hudGroup.SetActive(!_uiHidden);
+            // The photo panel is not inside the HUD group, so hiding the HUD left it up and the
+            // button looked broken. Hide it too, and say how to come back, because the button that
+            // would bring the interface back is on the panel that just went away.
+            if (_photoPanel != null) _photoPanel.SetActive(!_uiHidden && _photo);
+            if (_uiHidden) Toast("H pour revenir");
         }
 
         void Interact()
@@ -463,7 +481,8 @@ namespace L7it
             if (Input.GetKeyDown(KeyCode.E)) Interact();
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_dialogueOpen) CloseDialogue();
+                if (CastSheet.IsOpen) CastSheet.Hide();
+                else if (_dialogueOpen) CloseDialogue();
                 else if (_photo) TogglePhoto();
                 else if (_options != null) _options.Toggle();
             }
@@ -485,6 +504,13 @@ namespace L7it
 
             if (_dialogueOpen)
             {
+                // The game is for a phone, but a choice must answer a key too: 1 to 4 pick, and the
+                // mouse keeps working.
+                if (_near != null && _near.Choices != null && _near.Choices.Length > 0)
+                {
+                    for (int i = 0; i < _near.Choices.Length && i < 4; i++)
+                        if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) { PickChoice(i); return; }
+                }
                 Game.Player.Tick(Vector2.zero, false, Vector2.zero, Time.unscaledDeltaTime);
                 return;
             }
@@ -501,7 +527,7 @@ namespace L7it
             if (Input.GetKeyDown(KeyCode.Alpha1)) Warp(World.BeatMatin, World.BeatMatinYaw);
             if (Input.GetKeyDown(KeyCode.Alpha2)) Warp(World.BeatApresMidi);
             if (Input.GetKeyDown(KeyCode.Alpha3)) Warp(World.BeatSoir);
-            if (Input.GetKeyDown(KeyCode.Alpha9)) CastSheet.Show();
+            if (Input.GetKeyDown(KeyCode.F10)) CastSheet.Toggle();
             if (_dayText != null && Game.State != null)
             {
                 string beat = Game.State.phase == 0 ? "Matin — le centre" : Game.State.phase == 1 ? "Apres-midi — la rue" : "Soir — le biro";

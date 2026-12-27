@@ -9,6 +9,30 @@ namespace L7it
     public static class CastSheet
     {
         public static bool Built;
+        static GameObject _root;
+
+        public static bool IsOpen { get { return _root != null && _root.activeSelf; } }
+
+        // It opens by accident and must close by itself: a diagnostic that traps the player is a
+        // soft-lock, and this one sits on a key a hand can find in the first minute.
+        public static void Hide()
+        {
+            if (_root != null) _root.SetActive(false);
+            if (Game.Player != null)
+            {
+                Game.Player.PhotoMode = false;
+                Game.Player.FreeCamera = false;
+                Game.Player.Clear();
+            }
+            if (Game.Hud != null) Game.Hud.gameObject.SetActive(true);
+            Debug.Log("[L7it] cast sheet hidden");
+        }
+
+        public static void Toggle()
+        {
+            if (IsOpen) Hide();
+            else Show();
+        }
 
         public static void Show()
         {
@@ -24,12 +48,16 @@ namespace L7it
             Game.Player.FreeCamera = true;
             Game.Player.FreezeCamera(origin + new Vector3(0f, 2.5f, 14.2f), origin + new Vector3(0f, 1.05f, -1.2f), 36f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);   // no HUD in the sheet
-            Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length);
+            if (_root != null) _root.SetActive(true);
+            // Say both numbers: the sheet draws bodies, the data holds records, and the difference
+            // has already cost one false alarm tonight.
+            Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length + " records=" + Cast.All.Count);
         }
 
         static void Build(Vector3 o)
         {
             var root = new GameObject("CastSheetRoot");
+            _root = root;
             root.transform.position = o;
 
             // neutral floor and backdrop, so nothing of the street reads behind the heads

@@ -225,7 +225,7 @@ namespace L7it
             var sky = Resources.Load<Material>("Sky");
             if (sky != null) RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Skybox;
-            RenderSettings.ambientIntensity = 1.05f;
+            RenderSettings.ambientIntensity = 0.14f;   // the lighting agent's value: at 0.9 the shadows were there and invisible
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = Palette.SkyHaze;
