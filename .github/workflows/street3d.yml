@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: street3d-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   apk:
@@ -63,6 +63,29 @@ jobs:
           buildMethod: L7it.EditorTools.BuildScript.BuildAndroid
           buildName: oued
           versioning: None
+          customParameters: -logFile /github/workspace/unity-build.log
+
+      # The compiler's own line, as an annotation. Job logs on this repo are only readable by
+      # an admin, but a ::error line on stdout becomes an annotation we can always read - so a
+      # build that fails says which file, which line and which error, without a log at all.
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          LOG="/github/workspace/unity-build.log"
+          if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
+          if [ ! -f "$LOG" ]; then
+            LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
+          fi
+          if [ -n "$LOG" ] && [ -f "$LOG" ]; then
+            n=$(grep -c "error CS" "$LOG")
+            echo "::warning::editor log $LOG has $n compiler error line(s)"
+            grep "error CS" "$LOG" | head -40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          else
+            echo "::error::no Editor.log found, so the build failed before Unity wrote one"
+          fi
 
       - name: Stage APK
         run: |
@@ -128,6 +151,29 @@ jobs:
           buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
           buildName: oued
           versioning: None
+          customParameters: -logFile /github/workspace/unity-build.log
+
+      # The compiler's own line, as an annotation. Job logs on this repo are only readable by
+      # an admin, but a ::error line on stdout becomes an annotation we can always read - so a
+      # build that fails says which file, which line and which error, without a log at all.
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          LOG="/github/workspace/unity-build.log"
+          if [ ! -f "$LOG" ]; then LOG="$HOME/.config/unity3d/Editor.log"; fi
+          if [ ! -f "$LOG" ]; then
+            LOG=$(ls -t "$HOME"/.config/unity3d/*.log 2>/dev/null | head -1)
+          fi
+          if [ -n "$LOG" ] && [ -f "$LOG" ]; then
+            n=$(grep -c "error CS" "$LOG")
+            echo "::warning::editor log $LOG has $n compiler error line(s)"
+            grep "error CS" "$LOG" | head -40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          else
+            echo "::error::no Editor.log found, so the build failed before Unity wrote one"
+          fi
 
       - name: Headless capture
         run: |
@@ -327,7 +373,6 @@ jobs:
           fetch-depth: 0
 
       - name: Unpack the project over the tree
-        continue-on-error: true
         run: |
           # The upload is split into parts that share one prefix and sort in order, so the project
           # can stay under the 25 MiB upload cap. Only that family is unpacked: the branch still
@@ -341,8 +386,11 @@ jobs:
           while IFS= read -r z; do
             [ -n "$z" ] || continue
             echo "materialising from $z"
-            unzip -o "$z" -d /tmp/proj >/dev/null || echo "!! unzip failed: $z"
+            unzip -o "$z" -d /tmp/proj >/dev/null || { echo "::error::unzip failed for $z"; exit 1; }
           done <<< "$FILES"
+          n=$(find /tmp/proj -type f | wc -l)
+          echo "unpacked $n files from $(echo "$FILES" | wc -l) zips"
+          [ "$n" -gt 0 ] || { echo "::error::the unpack produced no files at all"; exit 1; }
           mkdir -p LegacyStory
           moved=0
           for f in Assets/Scripts/*.cs; do
@@ -356,9 +404,16 @@ jobs:
           cp -r /tmp/proj/. .
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
+          git status --short | head -20 || true
+          echo "changed files: $(git status --porcelain | wc -l)"
           git add -A
-          git commit -m "materialize the project into the tree [skip ci]" || echo "nothing to commit"
-          git push origin street3d || echo "push failed"
+          if git diff --cached --quiet; then
+            echo "::error::unpack ran but produced no change in the tree - the build would compile the old tree"
+            exit 1
+          fi
+          git commit -m "materialize the project into the tree [skip ci]"
+          git pull --rebase origin street3d
+          git push origin street3d
 
       - name: Drop the superseded project zips
         continue-on-error: true
