@@ -31,11 +31,14 @@ workflow `.github/workflows/street3d.yml` without `workflows` permission)
   directly to the branch.
 - `|| echo "push failed"` hides exactly this failure. Never wrap a push you care about in one.
 
-## 3. The Unity editor log is at `$GITHUB_WORKSPACE/unity-build.log`
+## 3. The Unity editor log lives inside game-ci's container, not on the runner
 
-`customParameters: -logFile /github/workspace/unity-build.log` is the path inside the build
-container. On the runner the same file is `$GITHUB_WORKSPACE/unity-build.log`. Anything that reads
-the log after the build has finished must use the runner path.
+`customParameters: -logFile /github/workspace/unity-build.log` writes the log inside game-ci's build
+container (with `dockerIsolationMode: default`), so the file never appears on the runner's filesystem
+- not at `/github/workspace`, not at `$GITHUB_WORKSPACE`, nowhere. Do not search for it, and never
+report it missing: that sentence is false. game-ci echoes the container's log into the job output,
+and that is where it can be read:
+`https://github.com/oeui-dev/fransawi-unity/commit/<sha>/checks` - open the failed job, read its log.
 
 ## 4. Zip part names
 
