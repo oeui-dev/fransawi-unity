@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Fetches the free (CC0) art the Unity project is built from.
+
+Every asset below is CC0 1.0 (public domain): no attribution is required, no paid
+store items, no accounts. The licences shipped inside each pack are copied to
+Assets/Art/CREDITS.txt so the repo keeps its own proof.
+
+Sources
+  ambientCG        https://ambientcg.com           materials, CC0
+  Poly Haven       https://polyhaven.com           HDRI sky, CC0
+  Quaternius       https://quaternius.com          body + animations + cars, CC0
+"""
+import http.cookiejar
+import json
+import os
+import re
+import ssl
+import sys
+import urllib.parse
+import urllib.request
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MATERIALS = os.path.join(ROOT, "Assets/Art/Materials")
+SKY = os.path.join(ROOT, "Assets/Art/Sky")
+CREDITS = os.path.join(ROOT, "Assets/Art/CREDITS.txt")
+CHARACTER = os.path.join(ROOT, "Assets/Resources/Models/Character")
+ANIM = os.path.join(ROOT, "Assets/Resources/Models/Anim")
+CARS = os.path.join(ROOT, "Assets/Resources/Models/Cars")
+FONTS = os.path.join(ROOT, "Assets/Resources/Fonts")
+
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+CTX = ssl.create_default_context()
+JAR = http.cookiejar.CookieJar()
+OPENER = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(JAR),
+    urllib.request.HTTPSHandler(context=CTX),
+)
+
+MATERIAL_IDS = [
+    "Plaster001", "Plaster007", "Tiles007", "Tiles143", "Asphalt033",
+    "PavingStones152", "Bricks097", "Wood099", "CorrugatedSteel009",
+    "Fabric087", "Concrete046", "Metal063",
+]
+
+notes = []
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def fetch(url, headers=None, data=None):
+    req = urllib.request.Request(url, data=data)
+    req.add_header("User-Agent", UA)
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
+    with OPENER.open(req, timeout=180) as r:
+        return r.read()
+
+
+def write(path, blob):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(blob)
+
+
+def materials():
+    for mid in MATERIAL_IDS:
+        dest = os.path.join(MATERIALS, mid)
+        if os.path.isdir(dest) and any(f.endswith(".jpg") for f in os.listdir(dest)):
+            log("  material cached " + mid)
+            continue
+        url = "https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid
+        blob = fetch(url)
+        z = zipfile.ZipFile(__import__("io").BytesIO(blob))
+        os.makedirs(dest, exist_ok=True)
+        for n in z.namelist():
+            if n.endswith((".jpg", ".png")):
+                with open(os.path.join(dest, os.path.basename(n)), "wb") as f:
+                    f.write(z.read(n))
+        log("  material %s (%d KB)" % (mid, len(blob) // 1024))
+
+
+# Named photo slots. A CC0 set is fetched as the placeholder for each slot, and the slot
+# loader in Mats.Photo() replaces it the moment a photograph is dropped in with the same
+# name. His own neighbourhood photographs go straight into these names.
+SLOTS = [
+    # slot name          ambientCG set (closest available CC0 read of the surface)
+    ("wall_plaster",     "Plaster007"),
+    ("wall_painted",     "Plaster001"),
+    ("door_wood",        "Wood099"),
+    ("shutter_metal",    "Metal032"),
+    ("kerb_paint",       "Concrete046"),
+    ("paving",           "PavingStones152"),
+    ("zellige_tiles",    "Tiles074"),
+    ("road",             "Asphalt033"),
+    ("awning_cloth",     "Fabric066"),
+]
+
+SLOT_DIR = os.path.join(ROOT, "Assets/Resources/Textures/Slots")
+
+
+def slots():
+    os.makedirs(SLOT_DIR, exist_ok=True)
+    for slot, mid in SLOTS:
+        out = os.path.join(SLOT_DIR, slot + ".jpg")
+        if os.path.exists(out):
+            log("  slot cached " + slot)
+            continue
+        try:
+            blob = fetch("https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid)
+            z = zipfile.ZipFile(__import__("io").BytesIO(blob))
+            color = None
+            normal = None
+            for n in z.namelist():
+                low = n.lower()
+                if low.endswith(("_color.jpg", "_color.png")) and color is None:
+                    color = n
+                elif ("normalgl" in low or "_normal" in low) and normal is None:
+                    normal = n
+            if color is None:
+                log("  !! slot %s has no colour map in %s" % (slot, mid))
+                continue
+            with open(out, "wb") as f:
+                f.write(z.read(color))
+            if normal is not None:
+                with open(os.path.join(SLOT_DIR, slot + "_n.jpg"), "wb") as f:
+                    f.write(z.read(normal))
+            log("  slot %s <- %s" % (slot, mid))
+        except Exception as e:
+            log("  !! slot %s failed: %s" % (slot, e))
+
+
+def sky():
+    os.makedirs(SKY, exist_ok=True)
+    out = os.path.join(SKY, "sky.hdr")
+    if os.path.exists(out):
+        log("  sky cached")
+        return
+    asset = "kloofendal_48d_partly_cloudy_puresky"
+    meta = json.loads(fetch("https://api.polyhaven.com/files/" + asset).decode())
+    url = meta["hdri"]["2k"]["hdr"]["url"]
+    write(out, fetch(url))
+    notes.append("HDRI sky: Poly Haven '%s' 2k HDR, CC0 (https://polyhaven.com/a/%s)" % (asset, asset))
+    log("  sky ok")
+
+
+def itch_pack(slug, want):
+    """Anonymous itch.io download of a free Quaternius pack (CC0)."""
+    page = fetch("https://quaternius.itch.io/" + slug).decode("utf-8", "ignore")
+    m = re.search(r'name="csrf_token" value="([^"]+)"', page)
+    if not m:
+        raise RuntimeError("no csrf token for " + slug)
+    body = urllib.parse.urlencode({"csrf_token": m.group(1)}).encode()
+    info = json.loads(fetch("https://quaternius.itch.io/%s/download_url" % slug, data=body).decode())
+    dl = fetch(info["url"]).decode("utf-8", "ignore")
+    ups = re.findall(r'data-upload_id="(\d+)"', dl)
+    if not ups:
+        raise RuntimeError("no uploads for " + slug)
+    raw = fetch("https://quaternius.itch.io/%s/file/%s?source=game_download&as_props=1" % (slug, ups[0]), data=b"")
+    try:
+        signed = json.loads(raw.decode())
+    except Exception:
+        raise RuntimeError("itch file response was not json: " + raw[:200].decode("utf-8", "ignore"))
+    blob = fetch(signed["url"])
+    z = zipfile.ZipFile(__import__("io").BytesIO(blob))
+    out = {}
+    for key, pattern in want.items():
+        hit = None
+        for n in z.namelist():
+            if re.search(pattern, n):
+                hit = n
+                break
+        if hit is None:
+            log("  !! missing %s in %s" % (pattern, slug))
+            continue
+        out[key] = z.read(hit)
+    for n in z.namelist():
+        if n.endswith("License.txt"):
+            notes.append("%s (%s):\n%s" % (slug, "https://quaternius.itch.io/" + slug,
+                                           z.read(n).decode("utf-8", "ignore").strip()))
+            break
+    return out
+
+
+def character():
+    if os.path.exists(os.path.join(CHARACTER, "body.fbx")):
+        log("  character cached")
+        return
+    os.makedirs(CHARACTER, exist_ok=True)
+    files = itch_pack("universal-base-characters", {
+        "body": r"Base Characters/Unity/Superhero_Male_FullBody\.fbx$",
+        "color": r"Base Characters/Textures/T_Superhero_Male_Dark\.png$",
+        "normal": r"Textures/Normals Unity - Godot/T_Superhero_Male_Normal\.png$",
+    })
+    write(os.path.join(CHARACTER, "body.fbx"), files["body"])
+    write(os.path.join(CHARACTER, "T_Body_Color.png"), files["color"])
+    write(os.path.join(CHARACTER, "T_Body_Normal.png"), files["normal"])
+    log("  character ok")
+
+
+def animation():
+    if os.path.exists(os.path.join(ANIM, "anim.fbx")):
+        log("  animation cached")
+        return
+    os.makedirs(ANIM, exist_ok=True)
+    files = itch_pack("universal-animation-library", {
+        "anim": r"Unity/UAL1_Standard\.fbx$",
+    })
+    write(os.path.join(ANIM, "anim.fbx"), files["anim"])
+    log("  animation ok")
+
+
+def cars():
+    if os.path.exists(os.path.join(CARS, "NormalCar1.fbx")):
+        log("  cars cached")
+        return
+    os.makedirs(CARS, exist_ok=True)
+    files = itch_pack("lowpoly-cars", {
+        "NormalCar1": r"FBX/NormalCar1\.fbx$",
+        "NormalCar2": r"FBX/NormalCar2\.fbx$",
+        "Taxi": r"FBX/Taxi\.fbx$",
+        "SUV": r"FBX/SUV\.fbx$",
+        "SportsCar": r"FBX/SportsCar\.fbx$",
+    })
+    for k, v in files.items():
+        write(os.path.join(CARS, k + ".fbx"), v)
+    log("  cars ok")
+
+
+FONT_URLS = [
+    "https://raw.githubusercontent.com/rsms/inter/master/docs/font-files/Inter-SemiBold.ttf",
+    "https://raw.githubusercontent.com/IBM/plex/master/IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-SemiBold.ttf",
+    "https://raw.githubusercontent.com/googlefonts/roboto-2/main/src/hinted/Roboto-Medium.ttf",
+]
+
+
+def font():
+    os.makedirs(FONTS, exist_ok=True)
+    out = os.path.join(FONTS, "Main.ttf")
+    if os.path.exists(out) and os.path.getsize(out) > 20000:
+        log("  font cached")
+        return
+    for url in FONT_URLS:
+        try:
+            blob = fetch(url)
+            if len(blob) > 20000 and blob[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+                write(out, blob)
+                notes.append("UI font: %s (SIL Open Font License)" % url)
+                log("  font ok from " + url)
+                return
+        except Exception as e:
+            log("  font miss %s (%s)" % (url, e))
+    log("  !! no font downloaded, the UI falls back to the built-in font")
+
+
+def main():
+    log("[assets] materials")
+    materials()
+    log("[assets] slots")
+    slots()
+    log("[assets] sky")
+    sky()
+    log("[assets] character")
+    character()
+    log("[assets] animation")
+    animation()
+    log("[assets] cars")
+    cars()
+    log("[assets] font")
+    font()
+
+    os.makedirs(os.path.dirname(CREDITS), exist_ok=True)
+    with open(CREDITS, "w", encoding="utf-8") as f:
+        f.write("CC0 art used by this project\n============================\n\n")
+        f.write("Materials (ambientCG, CC0 1.0): " + ", ".join(MATERIAL_IDS) + "\n")
+        f.write("Photo slots (ambientCG, CC0 1.0): " + ", ".join("%s=%s" % (a, b) for a, b in SLOTS) + "\n")
+        f.write("  https://ambientcg.com  - CC0 1.0 Universal\n\n")
+        for n in notes:
+            f.write(n + "\n\n")
+    log("[assets] done")
+
+
+if __name__ == "__main__":
+    main()

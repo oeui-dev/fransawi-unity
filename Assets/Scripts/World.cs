@@ -1,0 +1,1050 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace L7it
+{
+    public class World : MonoBehaviour
+    {
+        // Street runs along Z. Road is 10.4 m wide, sidewalks 3.2 m, facades at +-8.4 m.
+        public const float RoadHalf = 5.2f;
+        public const float FacadeX = 8.4f;
+        public const float SidewalkY = 0.16f;
+        // The neighbourhood sits where the medina meets the centre: ochre medina at the north
+        // end, white Art Deco centre in the middle, the corniche and the sea at the south end.
+        public const float MedinaEnd = -20f;
+        public const float CentreStart = 40f;
+        public static Palette.Zone ZoneAt(float z)
+        {
+            if (z < MedinaEnd) return Palette.Zone.Medina;
+            if (z > CentreStart) return Palette.Zone.Corniche;
+            return Palette.Zone.Centre;
+        }
+
+        public const float ZMin = -78f;
+        public const float ZMax = 78f;
+
+        public Vector3 SpawnPoint = new Vector3(-3.2f, 0.2f, -45f);
+
+        // The classroom behind the centre door. The player can walk in through it.
+        public static float RoomZ0 = 0f, RoomZ1 = 0f, RoomX = -15.4f;
+        public static float WordZ = -38f, WordX = -(FacadeX - 1.0f);
+        // The three beats of day 1, so a capture run (and the player) can reach them.
+        public static Vector3 BeatMatin, BeatApresMidi, BeatSoir;
+        public static float BeatMatinYaw = 90f;
+        public static bool RoomBuilt;
+        public Transform Root;
+
+        static readonly string[] WallMats =
+        {
+            "Plaster001_v0", "Plaster001_v1", "Plaster001_v2", "Plaster001_v3",
+            "Plaster001_v4", "Plaster001_v5", "Plaster001_v6",
+            "Plaster007_v0", "Plaster007_v1", "Plaster007_v2",
+        };
+        static readonly string[] TileMats = { "Tiles007_v0", "Tiles007_v1", "Tiles143_v0" };
+        static readonly string[] ShutterMats = { "CorrugatedSteel009_v0", "CorrugatedSteel009_v1", "CorrugatedSteel009_v2" };
+        static readonly string[] WoodMats = { "Wood099_v0", "Wood099_v1", "Wood099_v2" };
+        static readonly string[] AwningMats = { "Fabric087_v0", "Fabric087_v1", "Fabric087_v2", "Fabric087_v3" };
+
+        Material _road, _walk, _kerb, _concrete, _glass, _frame, _dark, _metal;
+        System.Random _rng;
+
+        float R(float a, float b) => a + (float)_rng.NextDouble() * (b - a);
+        int Ri(int a, int b) => _rng.Next(a, b);
+        T Pick<T>(T[] arr) => arr[_rng.Next(arr.Length)];
+
+        public void Build()
+        {
+            _rng = new System.Random(20261227);
+            Root = new GameObject("Street").transform;
+            Root.SetParent(transform, false);
+
+            _road = Mats.Get("Asphalt033_v0");
+            _walk = Mats.Get("PavingStones152_v0");
+            _kerb = Mats.Get("Concrete046_v0");
+            _concrete = Mats.Get("Concrete046_v1");
+            _metal = Mats.Get("Metal063_v0");
+            _glass = Mats.Flat("GlassDark", new Color(0.055f, 0.075f, 0.09f), 0.9f, 0.55f);
+            _frame = Mats.Flat("FrameWhite", new Color(0.86f, 0.85f, 0.81f), 0.35f, 0f);
+            _dark = Mats.Flat("InteriorDark", new Color(0.045f, 0.04f, 0.038f), 0.05f, 0f);
+
+            BuildLighting();
+            BuildGround();
+            BuildSide(-1);
+            BuildSide(1);
+            BuildEnds();
+            BuildOverhead();
+            BuildProps();
+            BuildFatima();
+            BuildShadow();
+            BuildDay1Evening();
+            BuildParkedCars();
+            BuildSkyline();
+            BuildMedinaGate();
+            BuildCorniche();
+            BuildTram();
+            BuildReflectionProbe();
+
+            StaticBatchingUtility.Combine(Root.gameObject);
+            Debug.Log("[L7it] world built, renderers=" + Root.GetComponentsInChildren<MeshRenderer>().Length);
+        }
+
+        // The skyline anchor: the Koutoubia, square shaft, banded tilework, arched openings and
+        // the gold finial with its three balls, standing beyond the end of the street so the
+        // player always knows where he is. Plus palms, because the avenue has them.
+        void BuildSkyline()
+        {
+            var stone = Mats.Tinted("Concrete046_v0", Palette.Tint(Palette.StoneMinaret));
+            var band = Mats.Flat("MinaretBand", Palette.TileGreen, 0.4f, 0f);
+            var gold = Mats.Flat("MinaretGold", Palette.Gold, 0.75f, 0.85f);
+            var dark = Mats.Flat("MinaretArch", new Color(0.10f, 0.08f, 0.07f), 0.1f, 0f);
+
+            var tower = new GameObject("Minaret");
+            tower.transform.SetParent(Root, false);
+            tower.transform.localPosition = new Vector3(26f, 0f, ZMax + 62f);
+
+            float w = 7.4f, h = 34f;
+            B.Box(tower.transform, stone, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, w));
+            // the banded top: three courses of green tile
+            for (int i = 0; i < 3; i++)
+                B.Box(tower.transform, band, new Vector3(0f, h - 2.2f - i * 1.1f, 0f), new Vector3(w + 0.12f, 0.42f, w + 0.12f));
+            // arched openings, two per face on the upper shaft
+            for (int f = 0; f < 4; f++)
+            {
+                var rot = Quaternion.Euler(0f, f * 90f, 0f);
+                for (int i = 0; i < 2; i++)
+                {
+                    var off = rot * new Vector3(0f, 0f, w * 0.5f + 0.02f);
+                    B.Box(tower.transform, dark, off + new Vector3(0f, h - 6.5f - i * 4.2f, 0f), new Vector3(1.5f, 2.6f, 0.12f), rot);
+                }
+            }
+            // the lantern and the finial
+            B.Box(tower.transform, stone, new Vector3(0f, h + 1.6f, 0f), new Vector3(w * 0.62f, 3.2f, w * 0.62f));
+            B.Box(tower.transform, band, new Vector3(0f, h + 3.3f, 0f), new Vector3(w * 0.66f, 0.4f, w * 0.66f));
+            B.Cyl(tower.transform, gold, new Vector3(0f, h + 4.2f, 0f), 0.10f, 1.6f);
+            for (int i = 0; i < 3; i++)
+                B.Sphere(tower.transform, gold, new Vector3(0f, h + 5.1f + i * 0.52f, 0f), 0.46f - i * 0.10f);
+
+            // palms along the avenue
+            var trunk = Mats.Flat("PalmTrunk", new Color(0.42f, 0.34f, 0.24f), 0.1f, 0f);
+            var frond = Mats.Flat("PalmFrond", new Color(0.20f, 0.36f, 0.18f), 0.08f, 0f);
+            float[] zs = { ZMin + 12f, ZMin + 34f, ZMax - 40f, ZMax - 18f };
+            for (int i = 0; i < zs.Length; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f;
+                float x = side * (RoadHalf + 0.55f);
+                float th = 5.2f + (i % 3) * 0.7f;
+                B.Cyl(Root, trunk, new Vector3(x, th * 0.5f, zs[i]), 0.16f, th);
+                for (int f = 0; f < 7; f++)
+                {
+                    float a = f * (360f / 7f);
+                    var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                    var p = new Vector3(x, th, zs[i]) + dir * 1.1f + Vector3.up * 0.35f;
+                    B.Box(Root, frond, p, new Vector3(0.42f, 0.10f, 2.1f), Quaternion.Euler(-18f, a, 0f));
+                }
+            }
+            Debug.Log("[L7it] skyline: minaret + " + zs.Length + " palms");
+        }
+
+        // The seam: the tram line leaves the Art Deco centre through a gate in the medina wall.
+        void BuildMedinaGate()
+        {
+            var stone = Mats.Tinted("Concrete046_v0", Palette.Tint(Palette.WallOchre));
+            var tile = Mats.Flat("GateTile", Palette.ZellijGreen, 0.45f, 0f);
+            float z = MedinaEnd;
+            var gate = new GameObject("MedinaGate");
+            gate.transform.SetParent(Root, false);
+            gate.transform.localPosition = new Vector3(0f, 0f, z);
+
+            // two piers and a horseshoe arch head over the road
+            B.Box(gate.transform, stone, new Vector3(-(RoadHalf + 0.6f), 3.4f, 0f), new Vector3(1.5f, 6.8f, 1.6f));
+            B.Box(gate.transform, stone, new Vector3(RoadHalf + 0.6f, 3.4f, 0f), new Vector3(1.5f, 6.8f, 1.6f));
+            B.Box(gate.transform, stone, new Vector3(0f, 7.2f, 0f), new Vector3(RoadHalf * 2f + 2.7f, 1.6f, 1.7f));
+            B.Box(gate.transform, tile, new Vector3(0f, 8.15f, 0f), new Vector3(RoadHalf * 2f + 2.9f, 0.35f, 1.85f));
+            for (int i = 0; i < 5; i++)
+                B.Box(gate.transform, tile, new Vector3(-RoadHalf - 0.4f + i * (RoadHalf * 0.5f), 6.3f, 0.86f), new Vector3(0.7f, 0.7f, 0.06f));
+            Debug.Log("[L7it] medina gate at z=" + z);
+        }
+
+        // The corniche: the street ends at water, a seawall and a promenade, not at a wall.
+        void BuildCorniche()
+        {
+            var sea = Mats.Flat("Sea", Palette.OceanBlue, 0.85f, 0.1f);
+            var wallMat = Mats.Tinted("Concrete046_v0", Palette.Tint(Palette.WallCream));
+
+            B.Box(Root, sea, new Vector3(0f, -0.35f, ZMax + 34f), new Vector3(120f, 0.2f, 68f));
+            B.Box(Root, wallMat, new Vector3(0f, 0.55f, ZMax + 3.5f), new Vector3(52f, 1.3f, 1.2f));
+            for (int i = -3; i <= 3; i++)
+                B.Box(Root, wallMat, new Vector3(i * 7f, 0.75f, ZMax + 3.5f), new Vector3(1.4f, 1.7f, 1.5f));
+            Debug.Log("[L7it] corniche: sea plane at z=" + (ZMax + 34f));
+        }
+
+        // The tram: rails in the road and one car standing at the centre stop.
+        void BuildTram()
+        {
+            var rail = Mats.Flat("TramRail", new Color(0.34f, 0.35f, 0.36f), 0.6f, 0.8f);
+            float midZ = (ZMax + ZMin) * 0.5f;
+            B.Box(Root, rail, new Vector3(-1.55f, 0.02f, midZ), new Vector3(0.10f, 0.04f, ZMax - ZMin - 8f));
+            B.Box(Root, rail, new Vector3(1.55f, 0.02f, midZ), new Vector3(0.10f, 0.04f, ZMax - ZMin - 8f));
+
+            var body = Mats.Flat("TramRed", Palette.TramRed, 0.35f, 0.2f);
+            var white = Mats.Flat("TramWhite", Palette.TramWhite, 0.4f, 0.1f);
+            var glass = Mats.Flat("TramGlass", new Color(0.10f, 0.14f, 0.18f), 0.85f, 0.3f);
+
+            var tram = new GameObject("Tram");
+            tram.transform.SetParent(Root, false);
+            tram.transform.localPosition = new Vector3(0f, 0f, 18f);
+            B.Box(tram.transform, body, new Vector3(0f, 1.75f, 0f), new Vector3(2.6f, 2.9f, 15f));
+            B.Box(tram.transform, white, new Vector3(0f, 2.55f, 0f), new Vector3(2.66f, 0.55f, 15.05f));
+            for (int i = 0; i < 7; i++)
+            {
+                B.Box(tram.transform, glass, new Vector3(-1.32f, 1.95f, -6f + i * 2f), new Vector3(0.06f, 1.1f, 1.5f));
+                B.Box(tram.transform, glass, new Vector3(1.32f, 1.95f, -6f + i * 2f), new Vector3(0.06f, 1.1f, 1.5f));
+            }
+            B.Box(tram.transform, glass, new Vector3(0f, 1.95f, 7.52f), new Vector3(2.3f, 1.2f, 0.08f));
+            // catenary
+            var wire = Mats.Flat("Catenary", new Color(0.22f, 0.22f, 0.23f), 0.5f, 0.6f);
+            B.Box(tram.transform, wire, new Vector3(0f, 6.2f, 0f), new Vector3(0.05f, 0.05f, ZMax - ZMin - 10f));
+            Debug.Log("[L7it] tram + rails built");
+        }
+
+        void BuildLighting()
+        {
+            var sunGo = new GameObject("Sun");
+            sunGo.transform.SetParent(transform, false);
+            sunGo.transform.rotation = Quaternion.Euler(24f, 62f, 0f);   // low, off-axis: long shadows across the street
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.955f, 0.88f);
+            sun.intensity = 1.45f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.82f;
+            sun.shadowBias = 0.04f;
+            sun.shadowNormalBias = 0.35f;
+
+            var sky = Resources.Load<Material>("Sky");
+            if (sky != null) RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 1.05f;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = Palette.SkyHaze;
+            RenderSettings.fogStartDistance = 70f;
+            RenderSettings.fogEndDistance = 230f;
+            DynamicGI.UpdateEnvironment();
+        }
+
+        void BuildGround()
+        {
+            float len = ZMax - ZMin;
+            float midZ = (ZMax + ZMin) * 0.5f;
+
+            B.Box(Root, _road, new Vector3(0f, -0.05f, midZ), new Vector3(RoadHalf * 2f, 0.1f, len));
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float w = FacadeX - RoadHalf;
+                B.Box(Root, _walk, new Vector3(s * (RoadHalf + w * 0.5f), SidewalkY * 0.5f, midZ),
+                    new Vector3(w, SidewalkY, len));
+                // kerb edge
+                B.Box(Root, _kerb, new Vector3(s * (RoadHalf + 0.09f), SidewalkY * 0.5f + 0.005f, midZ),
+                    new Vector3(0.18f, SidewalkY + 0.03f, len));
+            }
+
+            // painted centre line, dashed
+            var paint = Mats.Flat("RoadPaint", new Color(0.82f, 0.80f, 0.74f), 0.35f, 0f);
+            for (float z = ZMin + 2f; z < ZMax - 2f; z += 6f)
+                B.Box(Root, paint, new Vector3(0f, 0.011f, z), new Vector3(0.14f, 0.02f, 3f));
+        }
+
+        void BuildSide(int side)
+        {
+            float z = ZMin;
+            while (z < ZMax - 4f)
+            {
+                float w = R(6.5f, 11.5f);
+                if (z + w > ZMax) w = ZMax - z;
+                BuildPlot(side, z, w, LandmarkAt(side, z + w * 0.5f));
+                z += w;
+            }
+        }
+
+        // The three places the first chapter needs, on fixed stretches of the street.
+        static string LandmarkAt(int side, float zc)
+        {
+            if (side < 0 && zc > -46f && zc < -37f) return "dar";
+            if (side < 0 && zc > -36f && zc < -24f) return "boulangerie";
+            if (side > 0 && zc > -17f && zc < -5f) return "cafe";
+            if (side < 0 && zc > 11f && zc < 24f) return "centre";
+            return null;
+        }
+
+        void BuildPlot(int side, float z0, float w, string landmark)
+        {
+            float floors = Ri(3, 6);
+            float floorH = 3.15f;
+            float groundH = 3.9f;
+            float h = groundH + (floors - 1) * floorH + 0.75f;
+            float depth = 14f;
+            string wallId = Pick(WallMats);
+            var wall = Mats.Tinted(wallId, Palette.Tint(Palette.WallFor(ZoneAt(z0 + w * 0.5f), _rng)));
+
+            // Back mass behind the facade layer (the facade itself is built with real window openings).
+            const float reveal = 0.42f;
+            B.Box(Root, wall, new Vector3(side * (FacadeX + reveal + (depth - reveal) * 0.5f), h * 0.5f, z0 + w * 0.5f),
+                new Vector3(depth - reveal, h, w));
+
+            float fx = side * (FacadeX + reveal * 0.5f);   // centre of the 0.42 m facade layer
+
+            // Ground floor
+            if (landmark == "dar") BuildDar(side, z0, w, groundH, wall);
+            else if (landmark == "boulangerie") BuildBoulangerie(side, z0, w, groundH, wall);
+            else if (landmark == "cafe") BuildCafe(side, z0, w, groundH, wall);
+            else if (landmark == "centre") BuildCentre(side, z0, w, groundH, wall);
+            else BuildGroundFloor(side, z0, w, groundH, wall);
+
+            // Upper floors with openings
+            int slots = Mathf.Max(1, Mathf.FloorToInt(w / 3.1f));
+            float slotW = w / slots;
+            float winW = slotW * 0.54f;
+            float winH = 1.55f;
+
+            for (int f = 1; f < floors; f++)
+            {
+                float y0 = groundH + (f - 1) * floorH;
+                float wy0 = y0 + 0.80f;
+                float wy1 = wy0 + winH;
+                float y1 = y0 + floorH;
+
+                // spandrel under the windows and lintel above them
+                B.Box(Root, wall, new Vector3(fx, (y0 + wy0) * 0.5f, z0 + w * 0.5f),
+                    new Vector3(reveal, wy0 - y0, w));
+                B.Box(Root, wall, new Vector3(fx, (wy1 + y1) * 0.5f, z0 + w * 0.5f),
+                    new Vector3(reveal, y1 - wy1, w));
+
+                // piers between the openings
+                float cursor = z0;
+                for (int i = 0; i < slots; i++)
+                {
+                    float zc = z0 + (i + 0.5f) * slotW;
+                    float a = zc - winW * 0.5f;
+                    float b = zc + winW * 0.5f;
+                    if (a > cursor + 0.001f)
+                        B.Box(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + a) * 0.5f),
+                            new Vector3(reveal, winH, a - cursor));
+                    cursor = b;
+
+                    // window: dark interior, glass, frame, sill, shutters
+                    var glassPos = new Vector3(side * (FacadeX + 0.34f), wy0 + winH * 0.5f, zc);
+                    B.Box(Root, _glass, glassPos, new Vector3(0.04f, winH, winW));
+
+                    float fxp = side * (FacadeX + 0.02f);
+                    B.Box(Root, _frame, new Vector3(fxp, wy1 - 0.04f, zc), new Vector3(0.09f, 0.08f, winW + 0.14f));
+                    B.Box(Root, _frame, new Vector3(fxp, wy0 + 0.04f, zc), new Vector3(0.09f, 0.08f, winW + 0.14f));
+                    B.Box(Root, _frame, new Vector3(fxp, wy0 + winH * 0.5f, zc - winW * 0.5f), new Vector3(0.09f, winH, 0.08f));
+                    B.Box(Root, _frame, new Vector3(fxp, wy0 + winH * 0.5f, zc + winW * 0.5f), new Vector3(0.09f, winH, 0.08f));
+                    B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.09f), wy0 - 0.03f, zc),
+                        new Vector3(0.26f, 0.09f, winW + 0.3f));
+
+                    if (_rng.NextDouble() < 0.75)
+                    {
+                        var shutMat = Mats.Tinted(_rng.NextDouble() < 0.5 ? Pick(WoodMats) : Pick(ShutterMats), Palette.Tint(Palette.Door(_rng)));
+                        float sx = side * (FacadeX - 0.07f);
+                        float sw = winW * 0.5f;
+                        bool closed = _rng.NextDouble() < 0.35;
+                        if (closed)
+                        {
+                            B.Box(Root, shutMat, new Vector3(sx, wy0 + winH * 0.5f, zc - sw * 0.5f), new Vector3(0.06f, winH, sw));
+                            B.Box(Root, shutMat, new Vector3(sx, wy0 + winH * 0.5f, zc + sw * 0.5f), new Vector3(0.06f, winH, sw));
+                        }
+                        else
+                        {
+                            B.Box(Root, shutMat, new Vector3(sx, wy0 + winH * 0.5f, zc - winW * 0.5f - sw * 0.5f + 0.02f), new Vector3(0.06f, winH, sw));
+                            B.Box(Root, shutMat, new Vector3(sx, wy0 + winH * 0.5f, zc + winW * 0.5f + sw * 0.5f - 0.02f), new Vector3(0.06f, winH, sw));
+                        }
+                    }
+
+                    // balcony on some floors
+                    if (_rng.NextDouble() < 0.22)
+                    {
+                        float by = wy0 - 0.05f;
+                        B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.55f), by, zc),
+                            new Vector3(1.1f, 0.12f, winW + 0.7f));
+                        var rail = Mats.Get(Pick(ShutterMats));
+                        B.Box(Root, rail, new Vector3(side * (FacadeX - 1.05f), by + 0.5f, zc),
+                            new Vector3(0.05f, 0.05f, winW + 0.7f));
+                        for (float rz = zc - (winW + 0.6f) * 0.5f; rz <= zc + (winW + 0.6f) * 0.5f; rz += 0.22f)
+                            B.Box(Root, rail, new Vector3(side * (FacadeX - 1.05f), by + 0.25f, rz),
+                                new Vector3(0.03f, 0.5f, 0.03f));
+                    }
+                }
+                if (cursor < z0 + w - 0.001f)
+                    B.Box(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + z0 + w) * 0.5f),
+                        new Vector3(reveal, winH, z0 + w - cursor));
+
+                // floor band
+                B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.05f), y0 - 0.06f, z0 + w * 0.5f),
+                    new Vector3(0.16f, 0.14f, w));
+            }
+
+            // parapet
+            B.Box(Root, wall, new Vector3(fx, h - 0.35f, z0 + w * 0.5f), new Vector3(reveal, 0.7f, w));
+            B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.08f), h - 0.02f, z0 + w * 0.5f),
+                new Vector3(0.22f, 0.1f, w));
+
+            // air conditioners, dishes, lamps
+            for (int k = 0; k < Ri(1, 4); k++)
+            {
+                float y = groundH + R(0.4f, Mathf.Max(0.6f, h - groundH - 1f));
+                float z = z0 + R(0.6f, w - 0.6f);
+                B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.24f), y, z), new Vector3(0.45f, 0.55f, 0.75f));
+                B.Box(Root, _metal, new Vector3(side * (FacadeX - 0.47f), y, z), new Vector3(0.04f, 0.42f, 0.6f));
+            }
+            for (int k = 0; k < Ri(0, 3); k++)
+            {
+                float y = groundH + R(0.5f, 2.4f);
+                float z = z0 + R(0.8f, w - 0.8f);
+                var dish = B.Sphere(Root, _frame, new Vector3(side * (FacadeX - 0.3f), y, z), 0.33f);
+                dish.transform.localScale = new Vector3(0.12f, 0.66f, 0.66f);
+                dish.transform.localRotation = Quaternion.Euler(0f, 0f, side * -28f);
+            }
+        }
+
+        void BuildGroundFloor(int side, float z0, float w, float groundH, Material wall)
+        {
+            int kind = _rng.Next(0, 10);
+            float fx = side * (FacadeX + 0.21f);
+
+            if (kind < 4)
+            {
+                // closed shop with a rolling shutter
+                float sw = w - 1.1f;
+                B.Box(Root, _dark, new Vector3(side * (FacadeX + 0.3f), 1.35f, z0 + w * 0.5f), new Vector3(0.1f, 2.7f, sw));
+                var shut = Mats.Get(Pick(ShutterMats));
+                B.Box(Root, shut, new Vector3(side * (FacadeX - 0.02f), 1.42f, z0 + w * 0.5f), new Vector3(0.07f, 2.75f, sw));
+                B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.06f), 2.85f, z0 + w * 0.5f), new Vector3(0.14f, 0.22f, sw + 0.2f));
+                B.Box(Root, wall, new Vector3(fx, (2.95f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 2.95f, w));
+                B.Box(Root, wall, new Vector3(fx, 1.45f, z0 + 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
+                B.Box(Root, wall, new Vector3(fx, 1.45f, z0 + w - 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
+            }
+            else if (kind < 7)
+            {
+                // open shop: recess, counter, awning, sign
+                B.Box(Root, _dark, new Vector3(side * (FacadeX + 1.1f), 1.5f, z0 + w * 0.5f), new Vector3(1.6f, 3.0f, w - 1.4f));
+                B.Box(Root, wall, new Vector3(fx, (3.05f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.05f, w));
+                B.Box(Root, wall, new Vector3(fx, 1.52f, z0 + 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
+                B.Box(Root, wall, new Vector3(fx, 1.52f, z0 + w - 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
+                B.Box(Root, Mats.Get(Pick(WoodMats)), new Vector3(side * (FacadeX - 0.45f), 0.95f, z0 + w * 0.5f), new Vector3(0.75f, 0.1f, w - 2.2f));
+                B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.45f), 0.45f, z0 + w * 0.5f), new Vector3(0.7f, 0.9f, w - 2.2f));
+                var awn = Mats.Tinted(Pick(AwningMats), Palette.Tint(Palette.Awning(_rng)));
+                var awnGo = B.Box(Root, awn, new Vector3(side * (FacadeX - 0.85f), 2.72f, z0 + w * 0.5f), new Vector3(1.7f, 0.06f, w - 1.6f));
+                awnGo.transform.localRotation = Quaternion.Euler(0f, 0f, side * 9f);
+                B.Box(Root, awn, new Vector3(side * (FacadeX - 1.66f), 2.42f, z0 + w * 0.5f), new Vector3(0.05f, 0.34f, w - 1.6f));
+                B.Box(Root, Mats.Flat("SignBoard", new Color(0.10f, 0.13f, 0.18f), 0.4f, 0f),
+                    new Vector3(side * (FacadeX - 0.07f), 3.45f, z0 + w * 0.5f), new Vector3(0.1f, 0.62f, w - 1.2f));
+            }
+            else
+            {
+                // doorway
+                B.Box(Root, _dark, new Vector3(side * (FacadeX + 0.2f), 1.2f, z0 + w * 0.5f), new Vector3(0.1f, 2.4f, 1.25f));
+                B.Box(Root, Mats.Get(Pick(WoodMats)), new Vector3(side * (FacadeX - 0.03f), 1.15f, z0 + w * 0.5f), new Vector3(0.08f, 2.3f, 1.15f));
+                B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.05f), 2.45f, z0 + w * 0.5f), new Vector3(0.2f, 0.16f, 1.5f));
+                B.Box(Root, wall, new Vector3(fx, 1.5f, z0 + 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
+                B.Box(Root, wall, new Vector3(fx, 1.5f, z0 + w - 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
+                B.Box(Root, wall, new Vector3(fx, (3.0f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.0f, w));
+                // tiled base band on the ground floor
+                var tile = Mats.Get(Pick(TileMats));
+                B.Box(Root, tile, new Vector3(side * (FacadeX - 0.03f), 0.6f, z0 + w * 0.5f), new Vector3(0.07f, 1.2f, w - 0.1f));
+            }
+        }
+
+        void BuildEnds()
+        {
+            var wall = Mats.Get("Plaster007_v0");
+            B.Box(Root, wall, new Vector3(0f, 11f, ZMin - 1.5f), new Vector3(40f, 22f, 3f));
+            B.Box(Root, wall, new Vector3(0f, 11f, ZMax + 1.5f), new Vector3(40f, 22f, 3f));
+        }
+
+        void BuildOverhead()
+        {
+            // power and phone cables strung across the street
+            var cableMat = Mats.Flat("Cable", new Color(0.03f, 0.03f, 0.035f), 0.3f, 0f);
+            for (float z = ZMin + 8f; z < ZMax - 8f; z += R(14f, 22f))
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    float y = R(6.2f, 8.6f);
+                    float off = R(-0.5f, 0.5f);
+                    B.Box(Root, cableMat, new Vector3(0f, y + k * 0.18f, z + off),
+                        new Vector3(FacadeX * 2f + 1f, 0.035f, 0.035f));
+                }
+            }
+            // laundry lines
+            for (int i = 0; i < 6; i++)
+            {
+                float z = R(ZMin + 15f, ZMax - 15f);
+                int side = _rng.Next(0, 2) == 0 ? -1 : 1;
+                float y = R(4.6f, 7.2f);
+                var lineMat = Mats.Flat("Line", new Color(0.75f, 0.74f, 0.7f), 0.2f, 0f);
+                B.Box(Root, lineMat, new Vector3(side * (FacadeX - 1.1f), y, z), new Vector3(2.2f, 0.02f, 0.02f));
+                for (int c = 0; c < 4; c++)
+                {
+                    var cloth = Mats.Flat("Cloth" + c, new Color(R(0.5f, 0.95f), R(0.4f, 0.9f), R(0.5f, 0.95f)), 0.1f, 0f);
+                    B.Box(Root, cloth, new Vector3(side * (FacadeX - 0.5f - c * 0.5f), y - 0.35f, z), new Vector3(0.4f, 0.62f, 0.03f));
+                }
+            }
+        }
+
+        void BuildBoulangerie(int side, float z0, float w, float groundH, Material wall)
+        {
+            B.Box(Root, wall, new Vector3(side * (FacadeX + 0.21f), (3.2f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.2f, w));
+            float fx = side * (FacadeX - 0.02f);
+            var wood = Mats.Get("Wood099_v2");
+            var board = Mats.Flat("SignCream", new Color(0.93f, 0.90f, 0.80f), 0.3f, 0f);
+
+            // shop window and door
+            B.Box(Root, _glass, new Vector3(side * (FacadeX + 0.34f), 1.6f, z0 + w * 0.62f), new Vector3(0.04f, 1.9f, 3.2f));
+            B.Box(Root, wood, new Vector3(side * (FacadeX - 0.03f), 1.15f, z0 + 1.5f), new Vector3(0.08f, 2.3f, 1.1f));
+            B.Box(Root, _frame, new Vector3(fx, 2.62f, z0 + w * 0.62f), new Vector3(0.1f, 0.14f, 3.5f));
+            B.Box(Root, _frame, new Vector3(fx, 0.62f, z0 + w * 0.62f), new Vector3(0.12f, 0.1f, 3.5f));
+
+            // sign board
+            B.Box(Root, board, new Vector3(side * (FacadeX - 0.12f), 3.15f, z0 + w * 0.5f), new Vector3(0.12f, 0.85f, w - 0.6f));
+            var t = Sign.Text(Root, "BOULANGERIE", new Vector3(side * (FacadeX - 0.20f), 3.15f, z0 + w * 0.5f),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.62f, new Color(0.12f, 0.10f, 0.09f), 8f, 90);
+            t.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f);
+
+            // Event 3: Omar and the bakery. je veux sounds like a demand; je voudrais is the door.
+            var omarGo = new GameObject("OmarBakery");
+            omarGo.transform.SetParent(Root, false);
+            omarGo.transform.localPosition = new Vector3(side * (FacadeX - 1.6f), 1.2f, z0 + w * 0.35f);
+            var omar = omarGo.AddComponent<Interactable>();
+            omar.Title = Scenes.Boulangerie.Title;
+            omar.Body = Scenes.Boulangerie.Body;
+            omar.Radius = 3.4f;
+            omar.Choices = Scenes.Boulangerie.Choices;
+            omar.OnChoice = (i) =>
+            {
+                if (Game.State == null) return;
+                if (i == 0)
+                {
+                    Game.State.AddTrace("croissant-poli", "mot", "« il voudrait un croissant, s'il vous plait » - accepte", "Le boulanger", "evt-3");
+                    Game.State.confiance = Mathf.Min(100, Game.State.confiance + 5);
+                    Game.State.parole = Mathf.Min(100, Game.State.parole + 2);
+                }
+                else if (i == 1)
+                {
+                    Game.State.AddTrace("croissant-rebelle", "mot", "« il a faim, alors il crie » - le boulanger rit", "Le boulanger", "evt-3");
+                    Game.State.dahk = Mathf.Min(100, Game.State.dahk + 6);
+                }
+                else
+                {
+                    Game.State.AddTrace("croissant-drole", "mot", "« Omar a oublie la politesse a la maison » - deux croissants", "Le boulanger", "evt-3");
+                    Game.State.dahk = Mathf.Min(100, Game.State.dahk + 8);
+                }
+                Game.State.motivation = Mathf.Min(100, Game.State.motivation + 2);
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Boulangerie.Outcomes[i]);
+            };
+            Game.Interactables.Add(omar);
+
+            // awning over the window
+            var awn = Mats.Tinted("Fabric087_v2", Palette.Tint(Palette.AwningCream));
+            var a = B.Box(Root, awn, new Vector3(side * (FacadeX - 0.8f), 2.9f, z0 + w * 0.62f), new Vector3(1.6f, 0.05f, 3.8f));
+            a.transform.localRotation = Quaternion.Euler(0f, 0f, side * 12f);
+
+        }
+
+        // Dar jeddek: the house the grandfather left, and the golden word on its wall.
+        void BuildDar(int side, float z0, float w, float groundH, Material wall)
+        {
+            var wood = Mats.Get("Wood099_v2");
+            var board = Mats.Flat("SignDar", new Color(0.20f, 0.17f, 0.14f), 0.35f, 0f);
+            float fx = side * (FacadeX - 0.02f);
+
+            B.Box(Root, wall, new Vector3(side * (FacadeX + 0.21f), (3.4f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.4f, w));
+
+            B.Box(Root, _dark, new Vector3(side * (FacadeX + 0.2f), 1.25f, z0 + 1.6f), new Vector3(0.1f, 2.5f, 1.35f));
+            B.Box(Root, wood, new Vector3(side * (FacadeX - 0.03f), 1.2f, z0 + 1.6f), new Vector3(0.08f, 2.4f, 1.25f));
+            B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.05f), 2.55f, z0 + 1.6f), new Vector3(0.22f, 0.18f, 1.7f));
+            B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.3f), SidewalkY + 0.05f, z0 + 1.6f), new Vector3(0.6f, 0.12f, 1.7f));
+            B.Box(Root, _metal, new Vector3(side * (FacadeX - 0.12f), 1.15f, z0 + 1.05f), new Vector3(0.05f, 0.14f, 0.05f));
+            B.Box(Root, board, new Vector3(side * (FacadeX - 0.08f), 2.05f, z0 + 2.75f), new Vector3(0.05f, 0.3f, 0.9f));
+            B.Box(Root, Mats.Get("Tiles007_v0"), new Vector3(side * (FacadeX - 0.03f), 0.55f, z0 + w - 1.6f), new Vector3(0.07f, 1.1f, 3.2f));
+
+            // THE WALL: one word in gold, "Bonjour", a few steps from the door
+            float wz = z0 + w - 1.9f;
+            var gold = new Color(1f, 0.82f, 0.26f);
+            var word = Sign.Text(Root, "Bonjour", new Vector3(side * (FacadeX - 0.12f), 2.05f, wz),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.8f, gold, 3.2f);
+            var glow = new GameObject("GoldenWord");
+            glow.transform.SetParent(Root, false);
+            glow.transform.localPosition = new Vector3(side * (FacadeX - 0.9f), 1.2f, wz);
+            word.transform.SetParent(glow.transform, true);
+            WordZ = wz;
+            WordX = side * (FacadeX - 1.2f);
+            var gw = glow.AddComponent<GoldenWord>();
+            gw.WordObject = word;
+            gw.Word = word.GetComponentInChildren<UnityEngine.UI.Text>();
+            gw.WallZ = wz;
+            gw.Side = side;
+
+            var inter = glow.AddComponent<Interactable>();
+            inter.Title = Scenes.Bonjour.Title;
+            inter.Body = Scenes.Bonjour.Body;
+            inter.Radius = 3.6f;
+            inter.Choices = Scenes.Bonjour.Choices;
+            inter.OnChoice = (i) =>
+            {
+                gw.Read();
+                if (Game.State == null) return;
+                Game.State.AddTrace("lina-photo", "photo", "Lina a photographie le garcon qui parle aux murs", "Lina", "evt-1");
+                if (i == 0) { Game.State.amal = Mathf.Min(100, Game.State.amal + 6); Game.State.dahk = Mathf.Min(100, Game.State.dahk + 4); }
+                if (i == 1) { Game.State.hozn = Mathf.Min(100, Game.State.hozn + 6); }
+                if (i == 2) { Game.State.amal = Mathf.Min(100, Game.State.amal + 2); Game.State.hozn = Mathf.Min(100, Game.State.hozn + 2); }
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Bonjour.Outcomes[i]);
+            };
+            Game.Interactables.Add(inter);
+        }
+
+        void BuildCafe(int side, float z0, float w, float groundH, Material wall)
+        {
+            B.Box(Root, wall, new Vector3(side * (FacadeX + 0.21f), (3.6f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.6f, w));
+            var board = Mats.Flat("SignCafe", new Color(0.09f, 0.22f, 0.18f), 0.35f, 0f);
+            var awn = Mats.Tinted("Fabric087_v1", Palette.Tint(Palette.AwningRed));
+
+            B.Box(Root, _dark, new Vector3(side * (FacadeX + 1.0f), 1.7f, z0 + w * 0.5f), new Vector3(1.4f, 3.2f, w - 2f));
+            B.Box(Root, board, new Vector3(side * (FacadeX - 0.1f), 3.35f, z0 + w * 0.5f), new Vector3(0.12f, 0.7f, w - 1.2f));
+            var t = Sign.Text(Root, "CAFE", new Vector3(side * (FacadeX - 0.18f), 3.35f, z0 + w * 0.5f),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.55f, new Color(0.95f, 0.92f, 0.82f), 4f, 110);
+            t.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f);
+
+            var a = B.Box(Root, awn, new Vector3(side * (FacadeX - 1.3f), 3.0f, z0 + w * 0.5f), new Vector3(2.6f, 0.06f, w - 1.4f));
+            a.transform.localRotation = Quaternion.Euler(0f, 0f, side * 8f);
+            B.Box(Root, awn, new Vector3(side * (FacadeX - 2.5f), 2.62f, z0 + w * 0.5f), new Vector3(0.05f, 0.4f, w - 1.4f));
+
+            // tables and chairs on the pavement
+            var tableMat = Mats.Get("Wood099_v1");
+            var chairMat = Mats.Flat("ChairMetal", new Color(0.28f, 0.30f, 0.28f), 0.4f, 0.3f);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = z0 + 1.6f + i * 2.1f;
+                float x = side * (FacadeX - 1.9f);
+                B.Cyl(Root, tableMat, new Vector3(x, SidewalkY + 0.72f, z), 0.42f, 0.05f);
+                B.Cyl(Root, chairMat, new Vector3(x, SidewalkY + 0.36f, z), 0.04f, 0.72f);
+                for (int c = -1; c <= 1; c += 2)
+                {
+                    B.Box(Root, chairMat, new Vector3(x + c * 0.7f, SidewalkY + 0.22f, z), new Vector3(0.42f, 0.06f, 0.42f));
+                    B.Box(Root, chairMat, new Vector3(x + c * 0.88f, SidewalkY + 0.5f, z), new Vector3(0.06f, 0.5f, 0.42f));
+                }
+            }
+        }
+
+        void BuildCentre(int side, float z0, float w, float groundH, Material wall)
+        {
+            B.Box(Root, wall, new Vector3(side * (FacadeX + 0.21f), (3.75f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.75f, w));
+            var door = Mats.Get("Wood099_v2");
+            var board = Mats.Flat("SignCentre", new Color(0.86f, 0.84f, 0.76f), 0.3f, 0f);
+
+            B.Box(Root, door, new Vector3(side * (FacadeX - 0.04f), 1.3f, z0 + w * 0.5f), new Vector3(0.1f, 2.6f, 1.6f));
+            B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.05f), 2.68f, z0 + w * 0.5f), new Vector3(0.18f, 0.18f, 2.1f));
+            B.Box(Root, _glass, new Vector3(side * (FacadeX + 0.34f), 1.6f, z0 + 1.6f), new Vector3(0.04f, 1.6f, 1.6f));
+            B.Box(Root, _glass, new Vector3(side * (FacadeX + 0.34f), 1.6f, z0 + w - 1.6f), new Vector3(0.04f, 1.6f, 1.6f));
+
+            B.Box(Root, board, new Vector3(side * (FacadeX - 0.12f), 3.35f, z0 + w * 0.5f), new Vector3(0.12f, 0.8f, w - 1.4f));
+            var t = Sign.Text(Root, "CENTRE DE FRANÇAIS", new Vector3(side * (FacadeX - 0.2f), 3.35f, z0 + w * 0.5f),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.5f, new Color(0.10f, 0.24f, 0.20f), 9f, 80);
+            t.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f);
+
+            BuildClassroom(side, z0, w);
+
+            // steps
+            for (int i = 0; i < 3; i++)
+                B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.35f - i * 0.3f), SidewalkY + 0.06f + i * 0.0f, z0 + w * 0.5f),
+                    new Vector3(0.35f, 0.16f + i * 0.0f, 2.4f));
+
+            var oserGo = new GameObject("WallOser");
+            oserGo.transform.SetParent(Root, false);
+            oserGo.transform.localPosition = new Vector3(side * (FacadeX - 1.0f), 1.2f, z0 + 1.2f);
+            var oser = oserGo.AddComponent<Interactable>();
+            oser.Title = Scenes.Oser.Title;
+            oser.Body = Scenes.Oser.Body;
+            oser.Radius = 3.4f;
+            oser.Choices = Scenes.Oser.Choices;
+            oser.OnChoice = (i) =>
+            {
+                if (Game.State == null) return;
+                Game.State.Use("oser");
+                if (i == 0) { Game.State.AddTrace("oser-fort", "mot", "oser dit devant les gens", "Omar", "evt-6"); Game.State.amal = Mathf.Min(100, Game.State.amal + 5); }
+                if (i == 1) { Game.State.AddTrace("oser-bas", "mot", "oser dit tout bas", "Omar", "evt-6"); Game.State.hozn = Mathf.Min(100, Game.State.hozn + 4); }
+                if (i == 2) { Game.State.AddTrace("oser-carnet", "erreur", "oser ecrit dans le carnet des fautes", "Le carnet", "evt-6"); }
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Oser.Outcomes[i]);
+            };
+            Game.Interactables.Add(oser);
+
+            var marker = new GameObject("CentreDoor");
+            marker.transform.SetParent(Root, false);
+            marker.transform.localPosition = new Vector3(side * (FacadeX - 1.1f), 1.2f, z0 + w * 0.5f);
+            var inter = marker.AddComponent<Interactable>();
+            inter.Title = "CENTRE DE FRANÇAIS";
+            inter.Body = "La porte du centre de français est ouverte.\n\nFatima : « Ici, une erreur n'est pas une honte. C'est une preuve que tu essaies. »";
+            inter.Radius = 3.4f;
+            Game.Interactables.Add(inter);
+        }
+
+        // Day 1, morning: the inside of the centre. Built inside the plot so the door
+        // is a real door and the street and the room are one space.
+        void BuildClassroom(int side, float z0, float w)
+        {
+            if (side > 0) return;
+            float depth = 6.4f;
+            float xIn = side * (FacadeX + depth);      // back wall
+            float z0i = z0 + 1.6f, z1i = z0 + w - 1.2f;
+            float cx = side * (FacadeX + depth * 0.5f);
+            float cz = (z0i + z1i) * 0.5f;
+            float rw = z1i - z0i;
+            float h = 3.4f;
+
+            RoomZ0 = z0i;
+            RoomZ1 = z1i;
+            RoomX = xIn;
+            RoomBuilt = true;
+
+            var floor = Mats.Get("Tiles143_v0");
+            var wallMat = Mats.Get("Plaster001_v0");
+            var ceil = Mats.Flat("Ceiling", new Color(0.82f, 0.80f, 0.75f), 0.1f, 0f);
+
+            B.Box(Root, floor, new Vector3(cx, SidewalkY - 0.05f, cz), new Vector3(depth, 0.1f, rw));
+            B.Box(Root, ceil, new Vector3(cx, h, cz), new Vector3(depth, 0.12f, rw));
+            B.Box(Root, wallMat, new Vector3(xIn + side * -0.1f, h * 0.5f, cz), new Vector3(0.2f, h, rw));
+            B.Box(Root, wallMat, new Vector3(cx, h * 0.5f, z0i - 0.1f), new Vector3(depth, h, 0.2f));
+            B.Box(Root, wallMat, new Vector3(cx, h * 0.5f, z1i + 0.1f), new Vector3(depth, h, 0.2f));
+
+            // blackboard
+            var board = Mats.Flat("Board", new Color(0.10f, 0.16f, 0.13f), 0.35f, 0f);
+            B.Box(Root, board, new Vector3(xIn + side * -0.16f, 1.75f, cz), new Vector3(0.06f, 1.5f, rw * 0.72f));
+            B.Box(Root, _frame, new Vector3(xIn + side * -0.14f, 1.75f, cz), new Vector3(0.04f, 1.6f, rw * 0.76f));
+            var os = Sign.Text(Root, "OSER", new Vector3(xIn + side * -0.20f, 1.95f, cz),
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.55f, new Color(0.92f, 0.92f, 0.88f), 2.4f);
+
+            // desks and chairs
+            var wood = Mats.Get("Wood099_v0");
+            var metal = Mats.Flat("DeskMetal", new Color(0.24f, 0.25f, 0.27f), 0.4f, 0.4f);
+            for (int r = 0; r < 3; r++)
+            {
+                for (int c = 0; c < 2; c++)
+                {
+                    float dx = side * (FacadeX + 1.9f + r * 1.5f);
+                    float dz = cz - rw * 0.26f + c * rw * 0.52f;
+                    B.Box(Root, wood, new Vector3(dx, SidewalkY + 0.74f, dz), new Vector3(0.62f, 0.06f, 1.05f));
+                    B.Box(Root, metal, new Vector3(dx, SidewalkY + 0.37f, dz), new Vector3(0.08f, 0.7f, 0.08f));
+                    B.Box(Root, metal, new Vector3(dx + side * 0.5f, SidewalkY + 0.24f, dz), new Vector3(0.4f, 0.05f, 0.42f));
+                }
+            }
+
+            // Bennis at the board
+            var bennis = Cast3D.Spawn("bennis", new Vector3(side * (FacadeX + 1.05f), SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
+            if (bennis != null)
+            {
+                bennis.transform.SetParent(Root, true);
+                var an = bennis.GetComponent<Animator>();
+                if (an != null) an.SetFloat("speed", 0.15f);
+            }
+
+            // Salma at the front desk
+            var salma = Cast3D.Spawn("salma", new Vector3(side * (FacadeX + 2.0f), SidewalkY, cz - rw * 0.26f), side > 0 ? 270f : 90f);
+            if (salma != null) salma.transform.SetParent(Root, true);
+
+            // two other students
+            for (int i = 0; i < 2; i++)
+            {
+                var st = Cast3D.Spawn(i == 0 ? "mehdi" : "karim",
+                    new Vector3(side * (FacadeX + 3.4f + i * 1.4f), SidewalkY, cz + (i == 0 ? rw * 0.26f : -rw * 0.26f)), side > 0 ? 270f : 90f);
+                if (st != null) st.transform.SetParent(Root, true);
+            }
+
+            // Stand in the aisle between the desks, facing the board and Bennis. The old
+            // point sat in the back wall, which is why the morning frame was a wall.
+            // The room is only built for one side of the street, so warping inside it landed in
+            // the building mass. The beat now starts at the centre door, facing in, which is a
+            // frame worth showing whether or not the interior exists on this plot.
+            BeatMatin = new Vector3(side * (FacadeX - 1.7f), SidewalkY + 0.05f, z0 + w * 0.5f);
+            BeatMatinYaw = side > 0 ? 90f : 270f;   // face INTO the centre; camera stays on the pavement
+            BuildDay1Afternoon(side, z0, w);
+            var marker = new GameObject("Classe");
+            marker.transform.SetParent(Root, false);
+            marker.transform.localPosition = new Vector3(cx, 1.2f, cz);
+            var inter = marker.AddComponent<Interactable>();
+            inter.Title = "Jour 1 — Matin: le centre";
+            inter.Body = Scenes.Jour1.Matin;
+            inter.Radius = 6.0f;   // wide enough that the prompt shows from the doorstep
+            inter.Choices = Scenes.Jour1.MatinChoices;
+            inter.OnChoice = (i) =>
+            {
+                if (Game.State == null) return;
+                if (i == 0) { Game.State.AddTrace("pourquoi-travail", "mot", "« Pour le travail »", "Bennis", "evt-4"); }
+                if (i == 1) { Game.State.AddTrace("pourquoi-voyager", "mot", "« Pour voyager »", "Bennis", "evt-4"); }
+                if (i == 2)
+                {
+                    Game.State.AddTrace("pourquoi-grand-père", "secret", "« Pour mon grand-père » - Bennis efface sa phrase", "Bennis", "evt-4");
+                    Game.State.AddClue("bennis-hassan", "Bennis a connu ton grand-père", "Bennis est un professeur severe", "Bennis était l'eleve de Hassan");
+                    Game.State.hozn = Mathf.Min(100, Game.State.hozn + 5);
+                }
+                Game.State.Use("oser");
+                Game.State.parole = Mathf.Min(100, Game.State.parole + 3);
+                Game.State.phase = 1;
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Jour1.MatinOutcomes[i]);
+            };
+            Game.Interactables.Add(inter);
+        }
+
+        // Day 1, afternoon: Omar at the washbasin, Lina with her camera.
+        void BuildDay1Afternoon(int side, float z0, float w)
+        {
+            float x = side * (FacadeX - 1.5f);
+            float z = z0 + 1.0f;
+
+            var stone = Mats.Get("Concrete046_v1");
+            B.Box(Root, stone, new Vector3(x, SidewalkY + 0.85f, z), new Vector3(0.6f, 0.16f, 1.0f));
+            B.Box(Root, stone, new Vector3(x, SidewalkY + 0.42f, z), new Vector3(0.35f, 0.85f, 0.35f));
+            B.Cyl(Root, _metal, new Vector3(x, SidewalkY + 1.02f, z), 0.03f, 0.22f);
+            B.Box(Root, _glass, new Vector3(x, SidewalkY + 1.12f, z + 0.32f), new Vector3(0.3f, 0.06f, 0.2f));
+
+            var omar = Cast3D.Spawn("omar", new Vector3(x - 0.15f, SidewalkY, z - 0.55f), side > 0 ? 200f : 340f);
+            if (omar != null)
+            {
+                omar.transform.SetParent(Root, true);
+                var oa = omar.GetComponent<Animator>();
+                if (oa != null) oa.SetFloat("speed", 0.9f);   // mid-stride at the basin, not a statue
+            }
+
+            BeatApresMidi = new Vector3(x - 0.9f, SidewalkY + 0.05f, z - 0.1f);
+            var lina = Cast3D.Spawn("lina", new Vector3(x - 1.9f, SidewalkY, z + 1.4f), side > 0 ? 150f : 30f);
+            if (lina != null) lina.transform.SetParent(Root, true);
+
+            var marker = new GameObject("Jour1ApresMidi");
+            marker.transform.SetParent(Root, false);
+            marker.transform.localPosition = new Vector3(x - 0.6f, 1.2f, z - 0.3f);
+            var inter = marker.AddComponent<Interactable>();
+            inter.Title = Scenes.Jour1.TitreApresMidi;
+            inter.Body = Scenes.Jour1.ApresMidi;
+            inter.Radius = 3.2f;
+            inter.Choices = Scenes.Jour1.ApresMidiChoices;
+            inter.OnChoice = (i) =>
+            {
+                if (Game.State == null) return;
+                if (i == 0) { Game.State.dahk = Mathf.Min(100, Game.State.dahk + 6); Game.State.AddTrace("rire-omar", "photo", "Lina a photographie ton rire devant le lavabo", "Lina", "evt-1b"); }
+                if (i == 1) { Game.State.confiance = Mathf.Min(100, Game.State.confiance + 4); Game.State.AddTrace("omar-serviette", "mot", "Omar s'est souvenu que tu l'as aide", "Omar", "evt-1b"); }
+                if (i == 2) { Game.State.DeclinePhoto("omar-lavabo", "l'image était a lui"); Game.State.AddTrace("photo-refusee-omar", "photo", "Tu n'as pas pris la photo d'Omar couvert de savon", "Omar", "evt-1b"); }
+                Game.State.phase = 2;
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Jour1.ApresMidiOutcomes[i]);
+            };
+            Game.Interactables.Add(inter);
+        }
+
+        // Day 1, evening: Salma in front of the wall, and the day closes.
+        void BuildDay1Evening()
+        {
+            float x = WordX + 0.9f;
+            float z = WordZ + 1.6f;
+
+            BeatSoir = new Vector3(x - 0.2f, SidewalkY + 0.05f, z + 0.6f);
+            var salma = Cast3D.Spawn("salma", new Vector3(x, SidewalkY, z), 90f);
+            if (salma != null) salma.transform.SetParent(Root, true);
+
+            var marker = new GameObject("Jour1Soir");
+            marker.transform.SetParent(Root, false);
+            marker.transform.localPosition = new Vector3(x - 0.4f, 1.2f, z);
+            var inter = marker.AddComponent<Interactable>();
+            inter.Title = Scenes.Jour1.TitreSoir;
+            inter.Body = Scenes.Jour1.Soir;
+            inter.Radius = 3.2f;
+            inter.OnRead = () =>
+            {
+                if (Game.State == null) return;
+                Game.State.AddTrace("salma-mur", "mot", "Salma: « C'était vivant. Horrible, c'est quand on se tait. »", "Salma", "evt-1c");
+                Game.State.Rel("salma").respect += 3;
+                Game.State.Rel("salma").tendresse += 2;
+                Game.State.AdvancePhase();
+                Game.State.Save();
+                if (Game.Hud != null) Game.Hud.ToastPublic("Jour 1 termine. Demain, la classe.");
+            };
+            inter.ReadLabel = "PARLER";
+            Game.Interactables.Add(inter);
+        }
+
+        void BuildProps()
+        {
+            var binMat = Mats.Flat("BinGreen", new Color(0.16f, 0.30f, 0.20f), 0.4f, 0.2f);
+            var potMat = Mats.Get("Tiles143_v0");
+            var leaf = Mats.Flat("Leaf", new Color(0.20f, 0.36f, 0.18f), 0.1f, 0f);
+
+            for (float z = ZMin + 6f; z < ZMax - 6f; z += R(9f, 16f))
+            {
+                int side = _rng.Next(0, 2) == 0 ? -1 : 1;
+                float x = side * (FacadeX - 1.2f);
+                int kind = _rng.Next(0, 4);
+                if (kind == 0)
+                {
+                    B.Cyl(Root, binMat, new Vector3(x, SidewalkY + 0.45f, z), 0.28f, 0.9f);
+                }
+                else if (kind == 1)
+                {
+                    B.Cyl(Root, potMat, new Vector3(x, SidewalkY + 0.3f, z), 0.32f, 0.6f);
+                    B.Sphere(Root, leaf, new Vector3(x, SidewalkY + 0.95f, z), 0.45f);
+                }
+                else if (kind == 2)
+                {
+                    // bollards along the kerb
+                    for (int i = 0; i < 3; i++)
+                        B.Cyl(Root, _metal, new Vector3(side * (RoadHalf + 0.55f), SidewalkY + 0.35f, z + i * 0.9f), 0.07f, 0.7f);
+                }
+                else
+                {
+                    var crate = Mats.Get("Wood099_v0");
+                    B.Box(Root, crate, new Vector3(x, SidewalkY + 0.28f, z), new Vector3(0.6f, 0.55f, 0.6f));
+                    B.Box(Root, crate, new Vector3(x + 0.1f, SidewalkY + 0.8f, z + 0.1f), new Vector3(0.5f, 0.45f, 0.5f));
+                }
+            }
+
+            // street lamps
+            var lampHead = Mats.Flat("LampHead", new Color(0.20f, 0.20f, 0.21f), 0.5f, 0.5f);
+            for (float z = ZMin + 12f; z < ZMax - 12f; z += 26f)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float x = s * (RoadHalf + 0.75f);
+                    B.Cyl(Root, _metal, new Vector3(x, SidewalkY + 3.2f, z), 0.06f, 6.4f);
+                    B.Box(Root, lampHead, new Vector3(x - s * 0.5f, SidewalkY + 6.35f, z), new Vector3(1.1f, 0.12f, 0.3f));
+                }
+            }
+        }
+
+        // Fatima sells flowers in front of the house. She is the grandmother; the
+        // player meets her here before he knows who she is.
+        void BuildFatima()
+        {
+            var parent = new GameObject("FatimaStall").transform;
+            parent.SetParent(Root, false);
+            float x = FacadeX - 1.5f;
+            float z = -43f;
+
+            var wood = Mats.Get("Wood099_v1");
+            var cloth = Mats.Get("Fabric087_v3");
+            var leaf = Mats.Flat("LeafFatima", new Color(0.20f, 0.38f, 0.20f), 0.1f, 0f);
+
+            B.Box(parent, wood, new Vector3(x, SidewalkY + 0.72f, z), new Vector3(0.9f, 0.08f, 2.6f));
+            B.Box(parent, wood, new Vector3(x, SidewalkY + 0.36f, z), new Vector3(0.8f, 0.7f, 2.5f));
+            var umb = B.Box(parent, cloth, new Vector3(x - 0.2f, SidewalkY + 2.3f, z), new Vector3(1.8f, 0.05f, 2.9f));
+            umb.transform.localRotation = Quaternion.Euler(0f, 0f, 6f);
+            B.Cyl(parent, _metal, new Vector3(x, SidewalkY + 1.3f, z), 0.035f, 2.2f);
+
+            var colours = new[] {
+                new Color(0.80f, 0.18f, 0.20f), new Color(0.92f, 0.72f, 0.16f),
+                new Color(0.85f, 0.42f, 0.60f), new Color(0.92f, 0.90f, 0.85f),
+            };
+            for (int i = 0; i < 6; i++)
+            {
+                float pz = z - 1.0f + i * 0.4f;
+                B.Cyl(parent, Mats.Get("Tiles143_v0"), new Vector3(x - 0.1f, SidewalkY + 0.86f, pz), 0.12f, 0.22f);
+                B.Sphere(parent, leaf, new Vector3(x - 0.1f, SidewalkY + 1.02f, pz), 0.11f);
+                B.Sphere(parent, Mats.Flat("Flower" + (i % colours.Length), colours[i % colours.Length], 0.15f, 0f),
+                    new Vector3(x - 0.1f, SidewalkY + 1.14f, pz), 0.075f);
+            }
+
+            var go = Cast3D.Spawn("fatima", new Vector3(x - 0.55f, SidewalkY, z + 0.2f), 250f);
+            if (go != null)
+            {
+                go.transform.SetParent(parent, true);
+                var marker = new GameObject("Fatima");
+                marker.transform.SetParent(parent, false);
+                marker.transform.localPosition = new Vector3(x - 0.9f, 1.2f, z + 0.2f);
+                var inter = marker.AddComponent<Interactable>();
+                inter.Title = Scenes.Fleurs.Title;
+                inter.Body = Scenes.Fleurs.Body;
+                inter.Radius = 3.4f;
+                inter.Choices = Scenes.Fleurs.Choices;
+                inter.OnChoice = (i) =>
+                {
+                    Cast.Help("fatima");
+                    if (Game.State == null) return;
+                    string what = i == 0 ? "fleur rouge : l'amour" : i == 1 ? "fleur blanche : la paix" : "fleur jaune : l'amitie";
+                    Game.State.AddTrace("fleur-fatima", "fleur", "Fleur de Fatima - " + what, "Fatima", "evt-2");
+                    if (i == 0) Game.State.amal = Mathf.Min(100, Game.State.amal + 4);
+                    if (i == 1) Game.State.hozn = Mathf.Min(100, Game.State.hozn + 4);
+                    if (i == 2) Game.State.dahk = Mathf.Min(100, Game.State.dahk + 4);
+                    Game.State.Save();
+                    if (Game.Hud != null) Game.Hud.ToastPublic(Scenes.Fleurs.Outcomes[i]);
+                };
+                Game.Interactables.Add(inter);
+            }
+        }
+
+        // Event 5: a big man writing a word on the wall at night, gone when you get close.
+        void BuildShadow()
+        {
+            float x = -(FacadeX - 1.0f);
+            float z = -24f;
+
+            var fig = new GameObject("ShadowWriter");
+            fig.transform.SetParent(Root, false);
+            fig.transform.localPosition = new Vector3(x, SidewalkY, z);
+            var dark = Mats.Flat("ShadowDark", new Color(0.02f, 0.02f, 0.03f), 0.05f, 0f);
+            B.Box(fig.transform, dark, new Vector3(0f, 1.0f, 0f), new Vector3(0.62f, 2.0f, 0.4f));
+            B.Box(fig.transform, dark, new Vector3(0f, 2.12f, 0f), new Vector3(0.3f, 0.3f, 0.3f));
+            B.Box(fig.transform, dark, new Vector3(0.45f, 1.55f, 0.05f), new Vector3(0.7f, 0.16f, 0.16f));
+            fig.AddComponent<ShadowFigure>();
+
+            var print = new GameObject("BootPrint");
+            print.transform.SetParent(Root, false);
+            print.transform.localPosition = new Vector3(x + 0.1f, SidewalkY + 0.01f, z + 0.5f);
+            B.Box(print.transform, Mats.Flat("PrintDark", new Color(0.10f, 0.09f, 0.08f), 0.2f, 0f),
+                Vector3.zero, new Vector3(0.16f, 0.01f, 0.32f));
+            var inter = print.AddComponent<Interactable>();
+            inter.Title = "Empreinte de botte";
+            inter.Body = "Une empreinte de botte, encore humide, et une odeur de cafe.\n\nQuelqu'un ecrit les mots sur les murs la nuit.";
+            inter.Radius = 2.6f;
+            inter.OnRead = () =>
+            {
+                if (Game.State == null) return;
+                Game.State.AddTrace("empreinte", "secret", "Une empreinte de botte devant le mur", "Zn9a", "evt-5");
+                Game.State.Save();
+            };
+            inter.ReadLabel = "REGARDER";
+            Game.Interactables.Add(inter);
+        }
+
+        void BuildParkedCars()
+        {
+            var names = new[] { "NormalCar1", "NormalCar2", "Taxi", "SUV" };
+            int i = 0;
+            for (float z = ZMin + 10f; z < ZMax - 10f; z += R(12f, 24f))
+            {
+                int side = i % 2 == 0 ? -1 : 1;
+                float x = side * (RoadHalf - 1.15f);
+                Cars.SpawnParked(Root, names[i % names.Length], new Vector3(x, 0f, z), side > 0 ? 180f : 0f);
+                i++;
+            }
+        }
+
+        void BuildReflectionProbe()
+        {
+            var go = new GameObject("ReflectionProbe");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 4f, 0f);
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.size = new Vector3(30f, 24f, 170f);
+            probe.resolution = 128;
+            probe.hdr = true;
+            probe.clearFlags = ReflectionProbeClearFlags.Skybox;
+            probe.RenderProbe();
+        }
+    }
+}

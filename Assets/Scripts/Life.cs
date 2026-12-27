@@ -1,0 +1,214 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace L7it
+{
+    public static class People
+    {
+        static GameObject _prefab;
+        static RuntimeAnimatorController _ctrl;
+
+        public static GameObject Spawn(Vector3 pos, float yaw, Color shirt, Color pants, Color cap)
+        {
+            if (_prefab == null) _prefab = Resources.Load<GameObject>("Models/Character/body");
+            if (_prefab == null) { Debug.LogError("[L7it] character model missing at Resources/Models/Character/body"); return null; }
+
+            var go = Object.Instantiate(_prefab);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.name = "Person";
+
+            var baseMat = Resources.Load<Material>("Materials/Char");
+            Material mat;
+            if (baseMat != null) mat = new Material(baseMat);
+            else { mat = new Material(Shader.Find("Standard")); mat.color = new Color(0.25f, 0.26f, 0.3f); }
+            mat.SetColor("_ClothColor", shirt);
+            mat.SetColor("_PantsColor", pants);
+            mat.SetColor("_CapColor", cap);
+
+            var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (smr != null)
+            {
+                var b = smr.localBounds;
+                float h = Mathf.Max(0.1f, b.size.y);
+                Cast3D.FootOffset = -b.min.y;
+                go.transform.position = pos + Vector3.up * Cast3D.FootOffset;
+                var plant = go.AddComponent<FootPlant>();
+                plant.GroundY = pos.y;
+                mat.SetFloat("_PantsY", b.min.y + 0.50f * h);
+                mat.SetFloat("_CollarY", b.min.y + 0.79f * h);
+                mat.SetFloat("_CapY", b.min.y + 0.925f * h);
+                mat.SetFloat("_Radius", 0.16f * h);
+                Debug.Log("[L7it] char bounds y=" + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2") + " size=" + b.size.ToString("F2"));
+            }
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+            }
+
+            if (_ctrl == null) _ctrl = Resources.Load<RuntimeAnimatorController>("Oued");
+            var anim = go.GetComponent<Animator>();
+            if (anim == null) anim = go.AddComponent<Animator>();
+            if (_ctrl != null) anim.runtimeAnimatorController = _ctrl;
+            else Debug.LogError("[L7it] animator controller missing at Resources/Oued");
+            anim.applyRootMotion = false;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            return go;
+        }
+    }
+
+    public static class Cars
+    {
+        static readonly Dictionary<string, GameObject> Cache = new Dictionary<string, GameObject>();
+        public static readonly Color[] Paints =
+        {
+            new Color(0.86f, 0.86f, 0.84f), new Color(0.72f, 0.12f, 0.10f),
+            new Color(0.14f, 0.16f, 0.20f), new Color(0.30f, 0.36f, 0.42f),
+            new Color(0.85f, 0.72f, 0.35f), new Color(0.55f, 0.57f, 0.55f),
+        };
+
+        public static GameObject Load(string name)
+        {
+            if (Cache.TryGetValue(name, out var g) && g != null) return g;
+            g = Resources.Load<GameObject>("Models/Cars/" + name);
+            if (g == null) { Debug.LogWarning("[L7it] car missing " + name); return null; }
+            Cache[name] = g;
+            return g;
+        }
+
+        public static GameObject Spawn(Transform parent, string name, Vector3 pos, float yaw, Color paint)
+        {
+            var prefab = Load(name);
+            if (prefab == null) return null;
+            var go = Object.Instantiate(prefab, parent);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            var body = Mats.Flat("CarPaint" + paint.ToString(), paint, 0.78f, 0.25f);
+            var glass = Mats.Flat("CarGlass", new Color(0.07f, 0.09f, 0.11f), 0.92f, 0.4f);
+            var tyre = Mats.Flat("CarTyre", new Color(0.045f, 0.045f, 0.05f), 0.18f, 0f);
+            var lamp = Mats.Flat("CarLamp", new Color(0.85f, 0.85f, 0.78f), 0.9f, 0.2f);
+            var red = Mats.Flat("CarLampRed", new Color(0.55f, 0.06f, 0.05f), 0.9f, 0.2f);
+
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                string n = r.gameObject.name.ToLower();
+                Material m = body;
+                if (n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire")) m = tyre;
+                else if (n.Contains("glass") || n.Contains("window")) m = glass;
+                else if (n.Contains("head")) m = lamp;
+                else if (n.Contains("tail") || n.Contains("backlight")) m = red;
+                r.sharedMaterial = m;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+            }
+            return go;
+        }
+
+        public static void SpawnParked(Transform parent, string name, Vector3 pos, float yaw)
+        {
+            Spawn(parent, name, pos, yaw, Paints[Random.Range(0, Paints.Length)]);
+        }
+    }
+
+    public class Pedestrian : MonoBehaviour
+    {
+        public float Speed = 1.1f;
+        public float MinZ, MaxZ;
+        public int Dir = 1;
+        public Animator Anim;
+
+        void Update()
+        {
+            var p = transform.position;
+            p.z += Dir * Speed * Time.deltaTime;
+            if (p.z > MaxZ) { Dir = -1; }
+            if (p.z < MinZ) { Dir = 1; }
+            transform.position = p;
+            transform.rotation = Quaternion.Euler(0f, Dir > 0 ? 0f : 180f, 0f);
+            if (Anim != null) Anim.SetFloat("speed", 0.42f);
+        }
+    }
+
+    public class Traffic : MonoBehaviour
+    {
+        public float Speed = 4.2f;
+        public float ZMin, ZMax;
+        public int Dir = 1;
+        public float Lane;
+
+        void Update()
+        {
+            var p = transform.position;
+            p.z += Dir * Speed * Time.deltaTime;
+            if (Dir > 0 && p.z > ZMax) p.z = ZMin;
+            if (Dir < 0 && p.z < ZMin) p.z = ZMax;
+            p.x = Lane;
+            transform.position = p;
+            transform.rotation = Quaternion.Euler(0f, Dir > 0 ? 0f : 180f, 0f);
+        }
+    }
+
+    public class Pigeon : MonoBehaviour
+    {
+        public Vector3 Home;
+        public float Timer;
+        public bool Flying;
+        public Transform LeftWing, RightWing;
+        public Transform Body;
+        public float Flap;
+
+        public void Scatter(Vector3 from)
+        {
+            if (Flying) return;
+            Flying = true;
+            Timer = 0f;
+            var away = (transform.position - from);
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+            away.Normalize();
+            StartCoroutine(Fly(away));
+        }
+
+        System.Collections.IEnumerator Fly(Vector3 away)
+        {
+            var start = transform.position;
+            var end = start + away * Random.Range(18f, 30f) + Vector3.up * Random.Range(9f, 16f);
+            transform.rotation = Quaternion.LookRotation(away, Vector3.up);
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime * 0.55f;
+                transform.position = Vector3.Lerp(start, end, t) + Vector3.up * Mathf.Sin(t * 3.1f) * 0.6f;
+                Flap = Mathf.Sin(Time.time * 42f) * 55f;
+                if (LeftWing != null) LeftWing.localRotation = Quaternion.Euler(0f, 0f, -Flap);
+                if (RightWing != null) RightWing.localRotation = Quaternion.Euler(0f, 0f, Flap);
+                yield return null;
+            }
+            Destroy(gameObject);
+        }
+
+        void Update()
+        {
+            if (Flying) return;
+            // pecking idle
+            if (Body != null)
+            {
+                float bob = Mathf.Sin(Time.time * 3.1f + Home.x) * 0.012f;
+                Body.localPosition = new Vector3(0f, bob, 0f);
+                Body.localRotation = Quaternion.Euler(Mathf.Max(0f, Mathf.Sin(Time.time * 1.7f + Home.z)) * 26f, 0f, 0f);
+            }
+            var player = Game.Player;
+            if (player != null)
+            {
+                var d = player.transform.position - transform.position;
+                d.y = 0f;
+                if (d.magnitude < 3.6f) Scatter(player.transform.position);
+            }
+        }
+    }
+}
