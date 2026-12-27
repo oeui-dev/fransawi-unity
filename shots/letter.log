@@ -1,0 +1,338 @@
+started=false
+[console.log] [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[console.log]     "memorysetup-bucket-allocator-granularity=16"
+
+[console.log]     "memorysetup-bucket-allocator-bucket-count=8"
+
+[console.log]     "memorysetup-bucket-allocator-block-size=4194304"
+
+[console.log]     "memorysetup-bucket-allocator-block-count=1"
+
+[console.log]     "memorysetup-main-allocator-block-size=16777216"
+
+[console.log]     "memorysetup-thread-allocator-block-size=16777216"
+
+[console.log]     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[console.log]     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[console.log]     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[console.log]     "memorysetup-cache-allocator-block-size=4194304"
+
+[console.log]     "memorysetup-typetree-allocator-block-size=2097152"
+
+[console.log]     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[console.log]     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[console.log]     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[console.log]     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[console.log]     "memorysetup-profiler-allocator-block-size=16777216"
+
+[console.log]     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[console.log]     "memorysetup-temp-allocator-size-main=4194304"
+
+[console.log]     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[console.log]     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[console.log]     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[console.log]     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[console.log]     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[console.log]     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[console.log]     "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+
+[console.log]     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[console.log]     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[console.log]     "memorysetup-entities-query-allocator-budget=16777216"
+
+[console.log]     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[console.log] CodeReloadManager initialized
+
+[console.log] Found NO interfaces on host .
+
+[console.log] [Physics::Module] Initialized fallback backend.
+
+[console.log] [Physics::Module] Id: 0xdecafbad
+
+[console.log] Loading player data from data.unity3d
+
+[console.log] Initialize engine version: 6000.7.1f1 (d6f3d73be958)
+
+[console.log] [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[console.log] Creating WebGL 2.0 context.
+[console.log] Renderer: WebKit WebGL
+
+[console.log] Vendor:   WebKit
+
+[console.log] Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[console.log] GLES:     3
+
+[console.log]  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_norm16 NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_textur
+[console.log] r GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[console.log] OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[console.log] [Physics::Module] Selected backend (deferred post-plugins).
+
+[console.log] [Physics::Module] Name: PhysX
+
+[console.log] [Physics::Module] Id: 0xf2b8ea05
+
+[console.log] [Physics::Module] SDK Version: 4.1.2
+
+[console.log] [Physics::Module] Integration Version: 1.0.0
+
+[console.log] [Physics::Module] Threading Mode: Single-Threaded
+
+[console.log] Input Manager initialize...
+
+[console.log] UnloadTime: 2.005000 ms
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_clearDynamicDataOnBuild () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_FontAsset.CreateFontAssetInstance (UnityEngine.Font font, UnityEngine.TextCore.LowLevel.FontFaceHandle faceHandle, System.Int32 atlasPadding, UnityEngine.TextCore.LowLevel.GlyphRenderMode renderMode, System.Int32 atlasWidth, System.Int32 atlasHeight, TMPro.AtlasPopulationMode atlasPopulationMode, System.Boolean enableMultiAtlasSupport) [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_FontAsset.CreateFontAsset (UnityEngine.Font font, System.Int32 faceIndex, System.Int32 samplingPointSize, System.Int32 atlasPadding, UnityEngine.TextCore.LowLevel.GlyphRenderMode renderMode, System.Int32 atlasWidth, System.Int32 atlasHeight, TMPro.AtlasPopulationMode atlasPopulationMode, System.Boolean enableMultiAtlasSupport) [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_FontAsset.CreateFontAsset (UnityEngine.Font font, System.Int32 samplingPointSize, System.Int32 atlasPadding, UnityEngine.TextCore.LowLevel.GlyphRenderMode renderMode, System.Int32 atlasWidth, System.Int32 atlasHeight, TMPro.AtlasPopulationMode atlasPopulationMode, System.Boolean enableMultiAtlasSupport) [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_FontAsset.CreateFontAsset (UnityEngine.Font font) [0x00000] in <00000000000000000000000000000000>:0 
+  at TmpRuntimeFallback.Install () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at CutscenePlayer.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent[T] () [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:AddComponent()
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at LegacyManager.RefreshTableau () [0x00000] in <00000000000000000000000000000000>:0 
+  at LegacyManager.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent[T] () [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:AddComponent()
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeText (UnityEngine.Transform parent, System.String name, System.String content, System.Single size, TMPro.TextAlignmentOptions align) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeText(Transform, String, String, Single, TextAlignmentOptions)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshProUGUI.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeWorldCanvasText (System.String name, UnityEngine.Vector3 pos, UnityEngine.Quaternion rot, System.String content, System.Single size, UnityEngine.Color color) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeWorldCanvasText(String, Vector3, Quaternion, String, Single, Color)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at TMPro.TMP_Settings.get_autoSizeTextContainer () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TMP_Text.LoadDefaultSettings () [0x00000] in <00000000000000000000000000000000>:0 
+  at TMPro.TextMeshPro.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject..ctor (System.String name, System.Type[] components) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.MakeWorldText (System.String name, UnityEngine.Vector3 pos, UnityEngine.Quaternion rot, System.String content, System.Single size, UnityEngine.Color color) [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:.ctor(String, Type[])
+Fransawi.PrologueBootstrap:MakeWorldText(String, Vector3, Quaternion, String, Single, Color)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at IntroSequence.Awake () [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType_Injected (System.IntPtr _unity_self, System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.Internal_AddComponentWithType (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent (System.Type componentType) [0x00000] in <00000000000000000000000000000000>:0 
+  at UnityEngine.GameObject.AddComponent[T] () [0x00000] in <00000000000000000000000000000000>:0 
+  at Fransawi.PrologueBootstrap.Boot () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.GameObject:Internal_AddComponentWithType_Injected(IntPtr, Type)
+UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+UnityEngine.GameObject:AddComponent(Type)
+UnityEngine.GameObject:AddComponent()
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.log] [fransawi] shot state: letter
+UnityEngine.DebugLogHandler:Internal_Log_Injected(LogType, LogOption, ManagedSpanWrapper&, IntPtr)
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+UnityEngine.DebugLogHandler:LogFormat(LogType, Object, String, Object[])
+UnityEngine.Logger:Log(LogType, Object)
+UnityEngine.Debug:Log(Object)
+Fransawi.PrologueBootstrap:ApplyShot(String, IntroS
+[console.log] [fransawi] Prologue assembled
+UnityEngine.DebugLogHandler:Internal_Log_Injected(LogType, LogOption, ManagedSpanWrapper&, IntPtr)
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+UnityEngine.DebugLogHandler:LogFormat(LogType, Object, String, Object[])
+UnityEngine.Logger:Log(LogType, Object)
+UnityEngine.Debug:Log(Object)
+Fransawi.PrologueBootstrap:Boot()
+
+
+[console.log] [UnityCache] 'http://127.0.0.1:8080/index.html/Build/index.html.data' successfully downloaded and stored in the browser cache
+[console.log] Audio context resumed after 0.130 seconds.
+[console.error] NullReferenceException: Object reference not set to an instance of an object.
+  at HassanChapterManager.StartChapter (System.Int32 index) [0x00000] in <00000000000000000000000000000000>:0 
+  at HassanChapterManager.Start () [0x00000] in <00000000000000000000000000000000>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+
+[verdict] fatal errors: 13
