@@ -20,6 +20,8 @@ namespace L7it
             Settings.Apply();
 
             // Prove the shadow state from the log instead of trusting the code: QA reads this line.
+            FrenchDB.Load();
+
             Debug.Log("[L7it] quality shadows=" + QualitySettings.shadows
                       + " distance=" + QualitySettings.shadowDistance
                       + " cascades=" + QualitySettings.shadowCascades
