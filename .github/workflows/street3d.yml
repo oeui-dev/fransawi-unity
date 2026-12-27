@@ -353,3 +353,22 @@ jobs:
           git add -A
           git commit -m "materialize the project into the tree [skip ci]" || echo "nothing to commit"
           git push origin street3d || echo "push failed"
+
+      - name: Drop the superseded project zips
+        continue-on-error: true
+        run: |
+          # Forty-odd zips from earlier pushes make the branch listing unreadable and every one of
+          # them is a future stale-zip trap. The current family stays; the rest go.
+          git config user.email "ci@l7it.local"
+          git config user.name "l7it-ci"
+          kept=0; dropped=0
+          for f in project*.zip; do
+            [ -e "$f" ] || continue
+            case "$f" in
+              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9]*) kept=$((kept+1)) ;;
+              *) git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f" ;;
+            esac
+          done
+          echo "kept $kept current parts, dropped $dropped superseded zips"
+          git commit -m "ci: drop the superseded project zips [skip ci]" || echo "nothing to drop"
+          git push origin street3d || echo "push failed"
