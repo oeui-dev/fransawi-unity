@@ -1,0 +1,833 @@
+[L7it] photo slot road <- road 4096x4096
+
+[L7it] photo slot paving <- paving 4096x4096
+
+[L7it] photo slot kerb_paint <- kerb_paint 4096x4096
+
+[L7it] photo slot shutter_metal <- shutter_metal 4096x4096
+
+[L7it] photo slot wall_painted <- wall_painted 4096x4096
+
+[L7it] photo slot door_wood <- door_wood 4096x2048
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 4096x4096
+
+[L7it] photo slot awning_cloth <- awning_cloth 4096x4096
+
+[L7it] photo slot wall_plaster <- wall_plaster 4096x4096
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4485
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Sweater
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] end wall removed: 1
+
+[L7it] derb mouth built at z=-77.0 to -95.0
+
+[L7it] EnvArt wear: plinth, base wash, 40 patches, 16 cracks, 14 posters, cables
+
+[L7it] EnvArt surfaces: 70 materials textured, 0 had no slot file, of 171
+
+[L7it] EnvArt glass: 3
+
+[L7it] EnvArt props: 24/24 models
+
+[L7it] EnvArt props placed: 150
+
+[L7it] EnvArt ground colliders: road 0.00, pavement 0.16, kerb 0.19, derb 0.24, threshold 0.30, stairs 0.19 steps from 2.44, layer 0
+
+[L7it] EnvArtKit placed 127 instances
+
+[L7it] EnvArt graffiti: 12 tags from 6 cells
+
+[L7it] EnvArt kerb paint: 42
+
+[L7it] EnvArt dressing done
+
+[L7it] shadow facts: quality=All distance=40 cascades=2 sun=Soft/0.82 receiveShadows=5470/5470 firstShader=Standard ambient=Skybox 0.90
+
+[L7it] footplant Cast_fatima settled min=0.156 h=0.934 scale=0.940 verts=8477 renderers=3
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.779 scale=1.000 verts=8477 renderers=3
+
+[L7it] footplant Cast_karim settled min=0.161 h=1.132 scale=1.030 verts=8477 renderers=3
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.687 scale=0.980 verts=8477 renderers=3
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.727 scale=0.990 verts=9555 renderers=7
+
+[L7it] footplant Cast_karim settled min=0.160 h=1.891 scale=1.030 verts=9088 renderers=8
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.687 scale=0.980 verts=20346 renderers=27
+
+[L7it] footplant Cast_joundy settled min=0.160 h=1.741 scale=0.990 verts=10657 renderers=12
+
+[L7it] footplant Cast_larbi settled min=0.160 h=1.821 scale=1.010 verts=11196 renderers=14
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.779 scale=1.000 verts=11148 renderers=12
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.561 scale=0.940 verts=11663 renderers=13
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Sweater
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] anim hassan animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips hassan count=3
+
+[L7it] animclip hassan #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip hassan #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip hassan #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast hassan h=0.50 head=True spine=True neck=True hair=Crop top=Djellaba
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim nadia animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips nadia count=3
+
+[L7it] animclip nadia #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip nadia #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip nadia #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast nadia h=0.50 head=True spine=True neck=True hair=LooseCurls top=Knit
+
+[L7it] anim zineb animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips zineb count=3
+
+[L7it] animclip zineb #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip zineb #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip zineb #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast zineb h=0.50 head=True spine=True neck=True hair=Bun top=Kaftan
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] anim amina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips amina count=3
+
+[L7it] animclip amina #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip amina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip amina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast amina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] cast sheet shown, looks=14
+
+[L7it] footplant Cast_salma settled min=0.161 h=0.946 scale=0.960 verts=8477 renderers=3
+
+[L7it] footplant Cast_mehdi settled min=0.161 h=1.016 scale=0.990 verts=8477 renderers=3
+
+[L7it] footplant Cast_lina settled min=0.161 h=0.924 scale=0.950 verts=8477 renderers=3
+
+[L7it] footplant Cast_salma settled min=0.161 h=0.946 scale=0.960 verts=8477 renderers=3
+
+[L7it] footplant Cast_oued settled min=0.201 h=1.040 scale=1.000 verts=16789 renderers=22
+
+[L7it] footplant Cast_oued settled min=400.003 h=1.049 scale=1.000 verts=16789 renderers=22
+
+[L7it] footplant Cast_omar settled min=400.003 h=0.998 scale=0.980 verts=20346 renderers=27
+
+[L7it] footplant Cast_karim settled min=399.999 h=1.134 scale=1.030 verts=9088 renderers=8
+
+[L7it] footplant Cast_mehdi settled min=400.003 h=1.026 scale=0.990 verts=9555 renderers=7
+
+[L7it] footplant Cast_bennis settled min=400.003 h=1.058 scale=1.000 verts=11148 renderers=12
+
+[L7it] footplant Cast_larbi settled min=399.999 h=1.093 scale=1.010 verts=11196 renderers=14
+
+[L7it] footplant Cast_joundy settled min=400.002 h=1.038 scale=0.990 verts=10657 renderers=12
+
+[L7it] footplant Cast_hassan settled min=400.003 h=0.971 scale=0.960 verts=11172 renderers=13
+
+[L7it] footplant Cast_salma settled min=400.003 h=0.957 scale=0.960 verts=14166 renderers=15
+
+[L7it] footplant Cast_nadia settled min=400.003 h=0.965 scale=0.960 verts=21400 renderers=30
+
+[L7it] footplant Cast_zineb settled min=400.003 h=0.959 scale=0.960 verts=10070 renderers=8
+
+[L7it] footplant Cast_lina settled min=400.003 h=0.934 scale=0.950 verts=14190 renderers=16
+
+[L7it] footplant Cast_amina settled min=400.003 h=0.935 scale=0.950 verts=14166 renderers=15
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.15 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.90 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_lina stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_oued stateHash=1432961145 normTime=1.863 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_joundy stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_larbi stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=81563449 normTime=4.083 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] footplant Cast_fatima settled min=400.002 h=0.923 scale=0.940 verts=11663 renderers=13
+
+[L7it] photo slot road <- road 4096x4096
+
+[L7it] photo slot paving <- paving 4096x4096
+
+[L7it] photo slot kerb_paint <- kerb_paint 4096x4096
+
+[L7it] photo slot shutter_metal <- shutter_metal 4096x4096
+
+[L7it] photo slot wall_painted <- wall_painted 4096x4096
+
+[L7it] photo slot door_wood <- door_wood 4096x2048
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 4096x4096
+
+[L7it] photo slot awning_cloth <- awning_cloth 4096x4096
+
+[L7it] photo slot wall_plaster <- wall_plaster 4096x4096
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4485
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Sweater
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Crouch_Idle_Loop len=2.933 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] end wall removed: 1
+
+[L7it] derb mouth built at z=-77.0 to -95.0
+
+[L7it] EnvArt wear: plinth, base wash, 40 patches, 16 cracks, 14 posters, cables
+
+[L7it] EnvArt surfaces: 70 materials textured, 0 had no slot file, of 170
+
+[L7it] EnvArt glass: 3
+
+[L7it] EnvArt props: 24/24 models
+
+[L7it] EnvArt props placed: 150
+
+[L7it] EnvArt ground colliders: road 0.00, pavement 0.16, kerb 0.19, derb 0.24, threshold 0.30, stairs 0.19 steps from 2.44, layer 0
+
+[L7it] EnvArtKit placed 127 instances
+
+[L7it] EnvArt graffiti: 12 tags from 6 cells
+
+[L7it] EnvArt kerb paint: 42
+
+[L7it] EnvArt dressing done
+
+[L7it] shadow facts: quality=All distance=40 cascades=2 sun=Soft/0.82 receiveShadows=5470/5470 firstShader=Standard ambient=Skybox 0.90
+
+[L7it] footplant Cast_fatima settled min=0.159 h=0.931 scale=0.940 verts=8477 renderers=3
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.779 scale=1.000 verts=8477 renderers=3
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.687 scale=0.980 verts=8477 renderers=3
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.727 scale=0.990 verts=9555 renderers=7
+
+[L7it] footplant Cast_karim settled min=0.160 h=1.891 scale=1.030 verts=9088 renderers=8
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.687 scale=0.980 verts=20346 renderers=27
+
+[L7it] footplant Cast_joundy settled min=0.160 h=1.741 scale=0.990 verts=10657 renderers=12
+
+[L7it] footplant Cast_larbi settled min=0.160 h=1.821 scale=1.010 verts=11196 renderers=14
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.779 scale=1.000 verts=11148 renderers=12
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.561 scale=0.940 verts=11663 renderers=13
+
+[L7it] footplant Cast_salma settled min=0.162 h=0.946 scale=0.960 verts=8477 renderers=3
+
+[L7it] footplant Cast_mehdi settled min=0.162 h=1.016 scale=0.990 verts=8477 renderers=3
+
+[L7it] footplant Cast_karim settled min=0.162 h=1.127 scale=1.030 verts=8477 renderers=3
+
+[L7it] footplant Cast_lina settled min=0.162 h=0.924 scale=0.950 verts=8477 renderers=3
+
+[L7it] footplant Cast_salma settled min=0.162 h=0.946 scale=0.960 verts=8477 renderers=3
+
+[L7it] footplant Cast_oued settled min=0.202 h=1.040 scale=1.000 verts=16789 renderers=22
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.15 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.90 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_lina stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.854 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_oued stateHash=81563449 normTime=0.766 stateSpeed=1.00 speedParam=0.41 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_joundy stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_larbi stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=81563449 normTime=4.064 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] warp pos=-6.70,0.21,16.16 yaw=270.0
+
+[L7it] word lost: Bonjour
+
+[L7it] walked past the golden word without reading it
+
+[L7it] warp pos=-7.80,0.21,12.07 yaw=0.0
+
+[L7it] warp pos=-6.50,0.21,-36.34 yaw=0.0
+
+[L7it] rig pos=-6.5,-36.3 yaw=0.0 dist=2.2 cam=-6.5,1.7,-38.5
