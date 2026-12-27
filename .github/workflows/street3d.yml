@@ -1,0 +1,157 @@
+name: Street3D
+
+on:
+  push:
+    branches: [ street3d ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: street3d-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Unpack project
+        run: |
+          unzip -o project.zip -d .
+          echo "--- tree ---"
+          ls -1
+
+      - name: Fetch CC0 assets
+        run: python3 scripts/fetch-assets.py
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Lib-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Lib-Android-
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: L7it.EditorTools.BuildScript.BuildAndroid
+          buildName: oued
+
+      - name: Stage APK
+        run: |
+          mkdir -p stage
+          APK=$(find build -name '*.apk' | head -1)
+          echo "apk=$APK"
+          cp "$APK" stage/oued.apk
+          ls -l stage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oued-apk
+          path: stage
+          if-no-files-found: error
+
+  webgl:
+    name: WebGL preview and capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Unpack project
+        run: unzip -o project.zip -d .
+
+      - name: Fetch CC0 assets
+        run: python3 scripts/fetch-assets.py
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Lib-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Lib-WebGL-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
+          buildName: oued
+
+      - name: Headless capture
+        run: |
+          set -e
+          (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
+          sleep 3
+          npm init -y >/dev/null 2>&1
+          npm i --no-audit --no-fund playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          mkdir -p shots
+          node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "::warning::capture reported an error"
+          ls -l shots
+
+      - name: Encode the recording
+        if: always()
+        run: |
+          if [ -f shots/video/capture.webm ]; then
+            ffmpeg -y -i shots/video/capture.webm -vf scale=1280:720 -c:v libx264 -crf 30 \
+              -preset veryfast -pix_fmt yuv420p -movflags +faststart shots/play.mp4 || true
+          fi
+          ls -l shots
+
+      - name: Keep shots on a branch
+        if: always()
+        run: |
+          git config user.email "ci@l7it.local"
+          git config user.name "l7it-ci"
+          if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
+            git checkout -B street3d-shots
+            git add -f shots
+            git commit -m "shots ${GITHUB_SHA::7}" || true
+            git push -f origin street3d-shots || true
+          else
+            echo "::warning::no shots were produced"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oued-webgl
+          path: build/WebGL
+          if-no-files-found: error
