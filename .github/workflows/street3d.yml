@@ -44,7 +44,12 @@ jobs:
           ls -1
 
       - name: Fetch CC0 assets
-        run: python3 scripts/fetch-assets.py
+        run: |
+          for i in 1 2 3; do
+            if python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 20s"; sleep 20
+          done
+          echo "asset fetch failed three times"; exit 1
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -107,7 +112,12 @@ jobs:
           unzip -o "$ZIP" -d .
 
       - name: Fetch CC0 assets
-        run: python3 scripts/fetch-assets.py
+        run: |
+          for i in 1 2 3; do
+            if python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 20s"; sleep 20
+          done
+          echo "asset fetch failed three times"; exit 1
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -197,7 +207,7 @@ jobs:
   publish:
     name: Publish playable build
     runs-on: ubuntu-22.04
-    needs: [apk, webgl]
+    needs: [apk]
     if: always() && github.ref_name == 'street3d'
     steps:
       - uses: actions/checkout@v4
@@ -213,13 +223,57 @@ jobs:
           ls -R collect | head -40
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
-          git checkout --orphan l7it-pages || true
-          git rm -rf --cached . -q || true
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
-          if [ -d collect/oued-webgl ]; then cp -r collect/oued-webgl/. . || true; fi
-          if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk || true; fi
+          git fetch origin l7it-pages || true
+          if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
+            git checkout -B l7it-pages origin/l7it-pages
+          else
+            git checkout --orphan l7it-pages || true
+            git rm -rf --cached . -q || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
+          fi
+          if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
+          if [ -d collect/oued-webgl ] && [ -n "$(ls -A collect/oued-webgl 2>/dev/null)" ]; then
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect ! -name l7it.apk -exec rm -rf {} + || true
+            cp -r collect/oued-webgl/. . || true
+            if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
+          fi
           touch .nojekyll
           ls -la | head -30
           git add -A
-          git commit -m "playable build from run ${{ github.run_number }}" || echo "nothing to commit"
+          git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
+          git push -f origin l7it-pages || echo "push failed"
+
+  publish-web:
+    name: Publish the web preview
+    runs-on: ubuntu-22.04
+    needs: [webgl]
+    if: always() && github.ref_name == 'street3d'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: oued-webgl
+          path: collect-web
+
+      - name: Add it to the l7it-pages branch
+        continue-on-error: true
+        run: |
+          ls -la collect-web | head -20
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin l7it-pages || true
+          if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
+            git checkout -B l7it-pages origin/l7it-pages
+          else
+            git checkout --orphan l7it-pages || true
+            git rm -rf --cached . -q || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web -exec rm -rf {} + || true
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web ! -name l7it.apk -exec rm -rf {} + || true
+          cp -r collect-web/. . || true
+          touch .nojekyll
+          git add -A
+          git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
           git push -f origin l7it-pages || echo "push failed"
