@@ -324,7 +324,11 @@ jobs:
  - name: Unpack the project over the tree
  continue-on-error: true
  run: |
- FILES=$(ls -1 project*.zip 2>/dev/null | sort -V)
+ # The upload is split into parts that share one prefix and sort in order, so the project can stay
+ # under the 25 MiB upload cap. Only that family is unpacked: the branch still carries forty older
+ # zips from earlier pushes, and unpacking those would resurrect scripts that were deleted.
+ FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V)
+ if [ -z "$FILES" ]; then FILES=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
  if [ -z "$FILES" ]; then echo "no project zip"; exit 0; fi
  rm -rf /tmp/proj && mkdir -p /tmp/proj
  for z in $FILES; do echo "materialising from $z"; unzip -o "$z" -d /tmp/proj >/dev/null; done
