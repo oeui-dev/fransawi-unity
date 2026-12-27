@@ -81,6 +81,21 @@ jobs:
           echo "--- console ---"
           cat shots/console.txt 2>/dev/null | tail -120 || true
 
+      - name: Compiler errors, if the build failed
+        if: failure()
+        run: |
+          echo "--- looking for the Unity editor log ---"
+          FOUND=0
+          for f in $(find / -xdev -name 'Editor.log' -newer project.zip 2>/dev/null | head -3) $(find . -name '*.log' 2>/dev/null | head -5); do
+            if [ -f "$f" ]; then
+              FOUND=1
+              echo "--- $f"
+              grep -iE "error CS[0-9]+" "$f" | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+              grep -iE "error CS[0-9]+" "$f" | head -20 || true
+            fi
+          done
+          if [ "$FOUND" = "0" ]; then echo "::warning::no editor log found on the runner"; fi
+
       - name: Encode the recording
         if: always()
         run: |
