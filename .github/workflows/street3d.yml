@@ -274,7 +274,6 @@ jobs:
           path: collect
 
       - name: Publish to the l7it-pages branch
-        continue-on-error: true
         run: |
           ls -R collect | head -40
           git config user.name "street3d-bot"
@@ -297,7 +296,7 @@ jobs:
           ls -la | head -30
           git add -A
           git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin l7it-pages || echo "push failed"
+          git push -f origin l7it-pages
 
   publish-web:
     name: Publish the web preview
@@ -314,7 +313,6 @@ jobs:
           path: collect-web
 
       - name: Add it to the l7it-pages branch
-        continue-on-error: true
         run: |
           ls -la collect-web | head -20
           git config user.name "street3d-bot"
@@ -332,7 +330,7 @@ jobs:
           touch .nojekyll
           git add -A
           git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin l7it-pages || echo "push failed"
+          git push -f origin l7it-pages
 
   docs:
     name: Sync the agent docs
@@ -401,19 +399,40 @@ jobs:
             fi
           done
           echo "moved $moved legacy scripts out of the compile path"
+          # The zip carries its own copy of .github/workflows/street3d.yml. Copying it back reverts
+          # every workflow change committed to the branch, and it also makes the push fail: the
+          # App token has no workflows permission, so GitHub refuses a commit that touches a
+          # workflow file. The workflow comes from the branch, never from the zip.
+          rm -rf /tmp/proj/.github
           cp -r /tmp/proj/. .
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
           git status --short | head -20 || true
           echo "changed files: $(git status --porcelain | wc -l)"
+          # A project zip uploaded after the last materialize commit has to move the tree. If it
+          # does not, the build compiles the old tree and still reports green. A push that brings
+          # no new zip (a workflow edit, a doc, a README) legitimately changes nothing, so that
+          # case passes quietly instead of failing the run.
+          newest_zip=0
+          for z in project-zzzzzzzzzzzzzzzzzzzzzzz*.zip; do
+            [ -e "$z" ] || continue
+            t=$(git log -1 --format=%ct -- "$z" 2>/dev/null) || t=""
+            if [ -n "$t" ] && [ "$t" -gt "$newest_zip" ]; then newest_zip=$t; fi
+          done
+          last_mat=$(git log -1 --format=%ct --grep="materialize the project into the tree" 2>/dev/null) || last_mat=""
+          [ -n "$last_mat" ] || last_mat=0
           git add -A
           if git diff --cached --quiet; then
-            echo "::error::unpack ran but produced no change in the tree - the build would compile the old tree"
-            exit 1
+            if [ "$newest_zip" -gt "$last_mat" ]; then
+              echo "::error::a project zip is newer than the last materialize, but the unpack produced no change in the tree"
+              exit 1
+            fi
+            echo "::warning::nothing to unpack - the tree already matches the newest project zip"
+          else
+            git commit -m "materialize the project into the tree [skip ci]"
+            git pull --rebase origin street3d
+            git push origin street3d
           fi
-          git commit -m "materialize the project into the tree [skip ci]"
-          git pull --rebase origin street3d
-          git push origin street3d
 
       - name: Drop the superseded project zips
         continue-on-error: true
