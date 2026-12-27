@@ -275,7 +275,7 @@ namespace L7it.EditorTools
             ti.mipmapEnabled = true;
             ti.wrapMode = TextureWrapMode.Repeat;
             ti.anisoLevel = 4;
-            ti.maxTextureSize = 1024;
+            ti.maxTextureSize = 4096;   // the art goes to 4K: this is the change the build is measured on
 
             if (p.EndsWith(".hdr"))
             {
@@ -289,7 +289,7 @@ namespace L7it.EditorTools
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.sRGBTexture = false;
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 4096;
             }
             else if (p.Contains("_Roughness") || p.Contains("_Displacement"))
             {
