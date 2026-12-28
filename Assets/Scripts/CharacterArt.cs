@@ -562,7 +562,7 @@ namespace L7it
         // bodies under them because of exactly that. A character always stands upright, so the
         // honest question is which local axis points at the sky, and the transform can answer it
         // even when the armature carries a -90 degree import rotation.
-        static int UpAxisFromTransform(SkinnedMeshRenderer body)
+        public static int UpAxisFromTransform(SkinnedMeshRenderer body)
         {
             if (body == null) return 1;
             var u = body.transform.InverseTransformDirection(Vector3.up);

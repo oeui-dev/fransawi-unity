@@ -354,9 +354,13 @@ namespace L7it
             float h = 1.75f;
             if (smr != null)
             {
+                // The body mesh is Z-up: b.size.y is its DEPTH (0.44 m), not its height, so
+                // `Max(0.5f, b.size.y)` reported every character as 0.50 m tall and the log line
+                // said so all night. Height and sole both come off the up axis now.
+                int up = CharacterArt.UpAxisFromTransform(smr);
                 var b = smr.localBounds;
-                h = Mathf.Max(0.5f, b.size.y);
-                FootOffset = -b.min.y;
+                h = Mathf.Max(0.5f, b.size[up]);
+                FootOffset = -b.min[up];
                 var foot = go.GetComponent<CharacterFoot>();
                 if (foot == null) foot = go.AddComponent<CharacterFoot>();
                 foot.Offset = FootOffset;   // per instance: this body's own sole, not the last one's
@@ -485,7 +489,7 @@ namespace L7it
                           + " names: " + sample);
             }
 
-            Debug.Log("[L7it] cast " + look.id + " h=" + h.ToString("F2") + " head=" + (head != null) + " spine=" + (spine != null) +
+            Debug.Log("[L7it] cast " + look.id + " h=" + h.ToString("F2") + " up=" + (smr != null ? CharacterArt.UpAxisFromTransform(smr) : -1) + " foot=" + FootOffset.ToString("F3") + " head=" + (head != null) + " spine=" + (spine != null) +
                       " neck=" + (neck != null) + " hair=" + look.hair + " top=" + look.top);
             // What this character actually hangs off, and what the footplant guard will walk. Every
             // cast member reports a renderer whose mesh is "Combined Mesh (root: Street) N", which

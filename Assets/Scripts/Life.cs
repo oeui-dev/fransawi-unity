@@ -27,20 +27,30 @@ namespace L7it
             mat.SetColor("_PantsColor", pants);
             mat.SetColor("_CapColor", cap);
 
-            var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+            // GetComponentInChildren returns the FIRST skinned mesh, which in this FBX is the
+            // eyebrows: 0.031 m tall. Every band below was therefore computed off a 3 cm box and
+            // landed above the top of a 1.8 m head. Take the body, and take its height off the up
+            // axis, because the mesh is Z-up and b.size.y is its depth.
+            var smr = CharacterArt.MainBody(go);
             if (smr != null)
             {
+                int up = CharacterArt.UpAxisFromTransform(smr);
                 var b = smr.localBounds;
-                float h = Mathf.Max(0.1f, b.size.y);
-                Cast3D.FootOffset = -b.min.y;
+                float lo = b.min[up], hi = b.max[up];
+                float h = Mathf.Max(0.5f, hi - lo);
+                Cast3D.FootOffset = -lo;
                 go.transform.position = pos + Vector3.up * Cast3D.FootOffset;
                 var plant = go.AddComponent<FootPlant>();
                 plant.GroundY = pos.y;
-                mat.SetFloat("_PantsY", b.min.y + 0.50f * h);
-                mat.SetFloat("_CollarY", b.min.y + 0.79f * h);
-                mat.SetFloat("_CapY", b.min.y + 0.925f * h);
+                mat.SetFloat("_PantsY", lo + 0.50f * h);
+                mat.SetFloat("_CollarY", lo + 0.79f * h);
+                mat.SetFloat("_CapY", lo + 0.925f * h);
                 mat.SetFloat("_Radius", 0.16f * h);
-                Debug.Log("[L7it] char bounds y=" + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2") + " size=" + b.size.ToString("F2"));
+                Debug.Log("[L7it] char bounds up=" + up + " " + lo.ToString("F2") + ".." + hi.ToString("F2")
+                          + " h=" + h.ToString("F2") + " foot=" + Cast3D.FootOffset.ToString("F3")
+                          + " pants=" + (lo + 0.50f * h).ToString("F2")
+                          + " collar=" + (lo + 0.79f * h).ToString("F2")
+                          + " cap=" + (lo + 0.925f * h).ToString("F2"));
             }
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {

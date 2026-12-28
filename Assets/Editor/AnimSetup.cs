@@ -69,17 +69,39 @@ namespace L7it.EditorTools
             }
 
             // Mixamo motion-only clips are imported from their own files, not from the pack above, so a
-            // registry line naming one (walk = Mx_Walk) would miss it and fall back to KayKit in silence.
-            // Merge them in under their own names: nothing collides with the pack, and the registry can
-            // then reach them. Length and retarget state per file are reported further down.
-            var mxClips = LoadClipsFrom("Assets/Art/Mixamo");
+            // registry line naming one would miss it and fall back to KayKit in silence. Merge them in,
+            // keyed by the FILE they came from - Mx_<File> - because every Mixamo export carries the same
+            // take name `mixamo.com`, and keying by take name would let idle.fbx answer for walk.fbx. The
+            // import rule renames the take to Mx_<File> as well; this key holds whether or not that rename
+            // took, which is the difference between the walk being wired and the registry falling back.
+            var mxFiles = Directory.GetFiles("Assets/Art/Mixamo", "*.fbx", SearchOption.AllDirectories);
             int mxAdded = 0;
-            foreach (var kv in mxClips)
+            for (int i = 0; i < mxFiles.Length; i++)
             {
-                if (!clips.ContainsKey(kv.Key)) { clips[kv.Key] = kv.Value; mxAdded++; }
+                string fp = mxFiles[i].Replace('\\', '/');
+                string mfile = Path.GetFileNameWithoutExtension(fp);
+                string mrole = mfile.Length > 0 ? char.ToUpperInvariant(mfile[0]) + mfile.Substring(1) : "Clip";
+                var mobjs = AssetDatabase.LoadAllAssetsAtPath(fp);
+                if (mobjs == null) continue;
+                int mindex = 0;
+                for (int j = 0; j < mobjs.Length; j++)
+                {
+                    var mc = mobjs[j] as AnimationClip;
+                    if (mc == null || mc.name.StartsWith("__preview__")) continue;
+                    string key = "Mx_" + mrole + (mindex > 0 ? "_" + mindex : "");
+                    if (!clips.ContainsKey(key))
+                    {
+                        clips[key] = mc;
+                        mxAdded++;
+                        report.AppendLine("mixamo key " + key + " <- " + Path.GetFileName(fp)
+                                          + " take=" + mc.name
+                                          + " len=" + mc.length.ToString("0.000", CultureInfo.InvariantCulture));
+                    }
+                    mindex++;
+                }
             }
-            runtime.Add("mixamo offered=" + mxClips.Count + " added=" + mxAdded);
-            report.AppendLine("mixamo clips offered to the registry: " + mxClips.Count + " (" + mxAdded + " new)");
+            runtime.Add("mixamo files=" + mxFiles.Length + " keys added=" + mxAdded);
+            report.AppendLine("mixamo keys offered to the registry: " + mxAdded);
 
             var names = new List<string>(clips.Keys);
             names.Sort();

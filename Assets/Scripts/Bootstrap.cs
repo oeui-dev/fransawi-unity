@@ -49,8 +49,12 @@ namespace L7it
             var body = Cast3D.Spawn("oued", world.SpawnPoint, 0f);
             if (body != null)
             {
-                body.transform.SetParent(playerGo.transform, false);
-                body.transform.localPosition = new Vector3(0f, Cast3D.FootOffset, 0f);
+                // Parent without moving the body. Cast3D.Spawn already placed it at the spawn point
+                // plus its own foot offset, and this used to apply that offset a second time as a
+                // local position - which sank the player by a second offset and left FootPlant to
+                // fight it back up. Keeping the world position makes the offset apply exactly once,
+                // whatever number Cast3D computes for it.
+                body.transform.SetParent(playerGo.transform, true);
                 body.transform.localRotation = Quaternion.identity;
                 rig.Body = body.transform;
                 rig.Anim = body.GetComponent<Animator>();
