@@ -1,0 +1,177 @@
+using UnityEngine;
+
+namespace L7it
+{
+    public class Bootstrap : MonoBehaviour
+    {
+        // The street crowd cycles the roster so no two pedestrians share a face and a build.
+        static readonly string[] PedLooks = { "mehdi", "karim", "omar", "joundy", "larbi", "bennis", "fatima" };
+
+        void Awake()
+        {
+            Game.State = PlayerState.Load();
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            // Shadows are only ever enabled by Settings.Apply(), and until now that was called from the
+            // options panel alone - so the sun was configured and cast nothing until a player opened
+            // the menu. Apply at boot, before anything is built.
+            Settings.Apply();
+
+            // Prove the shadow state from the log instead of trusting the code: QA reads this line.
+            FrenchDB.Load();
+
+            Debug.Log("[L7it] quality shadows=" + QualitySettings.shadows
+                      + " distance=" + QualitySettings.shadowDistance
+                      + " cascades=" + QualitySettings.shadowCascades
+                      + " level=" + QualitySettings.GetQualityLevel());
+
+            // camera first, so PlayerRig can find it
+            var camGo = new GameObject("MainCamera");
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<AudioListener>();
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.backgroundColor = new Color(0.6f, 0.72f, 0.85f);
+
+            var worldGo = new GameObject("World");
+            var world = worldGo.AddComponent<World>();
+            Game.World = world;
+            world.Build();
+
+            // Oued
+            var playerGo = new GameObject("Oued");
+            playerGo.transform.position = world.SpawnPoint;
+            var rig = playerGo.AddComponent<PlayerRig>();
+
+            // His own face when he chooses one: swap the "oued" look in Cast3D.Roster.
+            var body = Cast3D.Spawn("oued", world.SpawnPoint, 0f);
+            if (body != null)
+            {
+                body.transform.SetParent(playerGo.transform, false);
+                body.transform.localPosition = new Vector3(0f, Cast3D.FootOffset, 0f);
+                body.transform.localRotation = Quaternion.identity;
+                rig.Body = body.transform;
+                rig.Anim = body.GetComponent<Animator>();
+            }
+            else
+            {
+                rig.Body = playerGo.transform;
+            }
+            Game.Player = rig;
+            rig.Init();
+
+            var hudGo = new GameObject("Hud");
+            var hud = hudGo.AddComponent<Hud>();
+            Game.Hud = hud;
+
+            SpawnResidents(world);
+            SpawnTraffic(world);
+            SpawnPigeons(world);
+
+            Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
+
+            // Read the shadow state again, at the end, after World, the options and the player have all
+            // run: a shadow that is enabled and then overridden looks exactly like no shadow at all.
+            var lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            int casting = 0;
+            for (int i = 0; i < lights.Length; i++) if (lights[i].shadows != LightShadows.None) casting++;
+            Debug.Log("[L7it] shadow state at the end of boot: shadows=" + QualitySettings.shadows
+                      + " distance=" + QualitySettings.shadowDistance
+                      + " cascades=" + QualitySettings.shadowCascades
+                      + " level=" + QualitySettings.GetQualityLevel()
+                      + " lights=" + lights.Length + " casting=" + casting
+                      + " ambient=" + RenderSettings.ambientIntensity.ToString("0.00"));
+        }
+
+        static void SpawnResidents(World world)
+        {
+            var shirts = new[]
+            {
+                new Color(0.55f, 0.20f, 0.16f), new Color(0.18f, 0.28f, 0.40f),
+                new Color(0.75f, 0.72f, 0.62f), new Color(0.24f, 0.32f, 0.26f),
+                new Color(0.42f, 0.34f, 0.44f), new Color(0.86f, 0.84f, 0.78f),
+            };
+            var pants = new[]
+            {
+                new Color(0.14f, 0.15f, 0.18f), new Color(0.28f, 0.26f, 0.24f), new Color(0.20f, 0.22f, 0.30f),
+            };
+
+            var parent = new GameObject("Residents").transform;
+            for (int i = 0; i < 7; i++)
+            {
+                int side = i % 2 == 0 ? -1 : 1;
+                float x = side * (World.RoadHalf + 1.5f + Random.Range(-0.7f, 0.7f));
+                float z = Random.Range(-58f, 62f);
+                var go = Cast3D.Spawn(PedLooks[i % PedLooks.Length], new Vector3(x, World.SidewalkY, z), Random.Range(0f, 360f));
+                if (go == null) continue;
+                go.transform.SetParent(parent, true);
+                var ped = go.AddComponent<Pedestrian>();
+                ped.MinZ = -70f;
+                ped.MaxZ = 70f;
+                ped.Dir = Random.value > 0.5f ? 1 : -1;
+                ped.Speed = Random.Range(0.9f, 1.5f);
+                ped.Anim = go.GetComponent<Animator>();
+            }
+        }
+
+        static void SpawnTraffic(World world)
+        {
+            var parent = new GameObject("Traffic").transform;
+            string[] names = { "NormalCar2", "Taxi", "SportsCar" };
+            for (int i = 0; i < 3; i++)
+            {
+                int dir = i % 2 == 0 ? 1 : -1;
+                float lane = dir > 0 ? 2.4f : -2.4f;
+                float z = Random.Range(-60f, 60f);
+                var car = Cars.Spawn(parent, names[i % names.Length], new Vector3(lane, 0f, z),
+                    dir > 0 ? 0f : 180f, Cars.Paints[i % Cars.Paints.Length]);
+                if (car == null) continue;
+                var tr = car.AddComponent<Traffic>();
+                tr.Dir = dir;
+                tr.Lane = lane;
+                tr.ZMin = World.ZMin + 2f;
+                tr.ZMax = World.ZMax - 2f;
+                tr.Speed = Random.Range(3.4f, 5.6f);
+            }
+        }
+
+        static void SpawnPigeons(World world)
+        {
+            var parent = new GameObject("Pigeons").transform;
+            var grey = Mats.Flat("PigeonGrey", new Color(0.30f, 0.31f, 0.34f), 0.25f, 0f);
+            var dark = Mats.Flat("PigeonDark", new Color(0.16f, 0.17f, 0.19f), 0.3f, 0f);
+            var beak = Mats.Flat("PigeonBeak", new Color(0.55f, 0.42f, 0.30f), 0.4f, 0f);
+
+            for (int i = 0; i < 12; i++)
+            {
+                float x = Random.Range(-4.4f, 4.4f);
+                float z = Random.Range(-34f, 2f);
+                var go = new GameObject("Pigeon");
+                go.transform.SetParent(parent, false);
+                go.transform.position = new Vector3(x, 0.02f, z);
+                go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+
+                var body = new GameObject("body").transform;
+                body.SetParent(go.transform, false);
+                body.localPosition = new Vector3(0f, 0.09f, 0f);
+                B.Sphere(body, grey, Vector3.zero, 0.055f).transform.localScale = new Vector3(0.13f, 0.12f, 0.19f);
+
+                var head = B.Sphere(body, dark, new Vector3(0f, 0.045f, 0.105f), 0.032f);
+                head.transform.localScale = Vector3.one * 0.062f;
+                B.Box(body, beak, new Vector3(0f, 0.04f, 0.145f), new Vector3(0.012f, 0.012f, 0.03f));
+                B.Box(body, grey, new Vector3(0f, 0.05f, -0.13f), new Vector3(0.06f, 0.012f, 0.09f));
+
+                var lw = B.Box(body, dark, new Vector3(-0.055f, 0.055f, 0f), new Vector3(0.012f, 0.05f, 0.13f));
+                var rw = B.Box(body, dark, new Vector3(0.055f, 0.055f, 0f), new Vector3(0.012f, 0.05f, 0.13f));
+
+                var pg = go.AddComponent<Pigeon>();
+                pg.Home = go.transform.position;
+                pg.Body = body;
+                pg.LeftWing = lw.transform;
+                pg.RightWing = rw.transform;
+            }
+        }
+    }
+}

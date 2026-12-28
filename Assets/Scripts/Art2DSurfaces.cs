@@ -20,8 +20,6 @@ namespace L7it
         public static int Apply()
         {
             int filled = 0, skipped = 0, scanned = 0;
-            var sample = new System.Collections.Generic.List<string>();
-            var sampleSeen = new System.Collections.Generic.HashSet<string>();
             var cache = new System.Collections.Generic.Dictionary<string, Material>();
             // walked from the scene roots rather than Object.FindObjectsOfType: that call is
             // obsolete in Unity 6 and its replacement changed shape inside Unity 6, so this
@@ -38,31 +36,17 @@ namespace L7it
                 var mat = r.sharedMaterial;
                 if (mat == null) continue;
 
-                // What the world's materials are actually called, next to what the map makes of
-                // them. Twenty names is enough to see whether a map is wrong or simply unused.
-                if (sample.Count < 20 && sampleSeen.Add(mat.name))
-                {
-                    string probe = Mats.SlotFor(mat.name);
-                    if (probe == null && mat.name.StartsWith("photo_")) probe = mat.name.Substring(6);
-                    sample.Add(mat.name + " -> " + (probe == null ? "none" : probe));
-                }
-
                 string slot = Mats.SlotFor(mat.name);
                 if (slot == null && mat.name.StartsWith("photo_")) slot = mat.name.Substring(6);
                 if (slot == null) continue;
                 // the slot textures live in two places on this project and the branch only has
                 // one of them: Textures/Slots/env_<slot>, fetched by the build. Look there too
                 // rather than ship a second copy of the same nine files and let the two disagree.
-                // The photo system already resolved this slot to a file of its own choosing
-                // (photo slot road <- env_asphalt, photo slot kerb_paint <- env_concrete...), so
-                // ask it rather than guessing "env_<slot>", which only ever matched paving.
-                var ownerMat0 = Mats.Photo(slot);
-                var tex = ownerMat0 != null ? ownerMat0.mainTexture as Texture2D : null;
-                if (tex == null) tex = Resources.Load<Texture2D>("Art2D/Slots/" + slot);
+                var tex = Resources.Load<Texture2D>("Art2D/Slots/" + slot);
                 if (tex == null) tex = Resources.Load<Texture2D>("Textures/Slots/env_" + slot);
                 if (tex == null)
                 {
-                    Debug.Log("[L7it] [Art2D] surface " + slot + ": no file found by photo, Art2D/Slots or env_");
+                    Debug.Log("[L7it] [Art2D] surface " + slot + ": no file at Art2D/Slots/ or Textures/Slots/env_");
                     continue;
                 }
 
@@ -103,9 +87,6 @@ namespace L7it
                 filled++;
               }
             }
-            for (int i = 0; i < sample.Count; i++)
-                Debug.Log("[L7it] [Art2D] surface name " + (i + 1) + ": " + sample[i]);
-
             return Art2D.Say("surfaces", filled,
                 "of " + scanned + " renderers scanned, " + skipped + " left to a photograph");
         }

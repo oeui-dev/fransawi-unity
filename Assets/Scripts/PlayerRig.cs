@@ -29,10 +29,6 @@ namespace L7it
         public float PhotoDist = 5f;
 
         int _camLogFrame;
-        // What the last frame actually drew. Culled geometry reports isVisible false, geometry that
-        // is drawn but black reports true, so one count per plate separates "missing" from "dark".
-        Renderer[] _allRend;
-        int _rendVis, _rendTotal;
         static string Fmt(Vector3 v)
         {
             return "(" + v.x.ToString("0.00") + "," + v.y.ToString("0.00") + "," + v.z.ToString("0.00") + ")";
@@ -80,19 +76,6 @@ namespace L7it
         {
             if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = GroundShot == 1 ? 0 : 1;
             if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = GroundShot == 2 ? 0 : 2;
-            if (Input.GetKeyDown(KeyCode.F3)) GroundShot = GroundShot == 3 ? 0 : 3;
-            // A frame's first question is whether the things in it are drawn at all, and the answer
-            // belongs next to the picture, not in an argument afterwards. shoot.js presses 0
-            // immediately before every shot, so `[L7it] vis visible=N of M` lands on its own line
-            // right above that plate's marker. It is read before the Frozen check on purpose: the
-            // cast sheet freezes the camera, and that plate needs a count more than any other.
-            // F2, not 0: CinematicLook binds Alpha0 to a cinematic closeup, so pressing 0 before
-            // every plate would have posed the camera for every frame in the set.
-            if (Input.GetKeyDown(KeyCode.F2))
-            {
-                CountVisible();
-                Debug.Log("[L7it] vis visible=" + _rendVis + " of " + _rendTotal);
-            }
             if (Frozen) return;
             if (PhotoMode && FreeCamera)
             {
@@ -162,23 +145,6 @@ namespace L7it
             Cam.fieldOfView = PhotoFov;
         }
 
-        void CountVisible()
-        {
-            if (_allRend == null || _allRend.Length == 0)
-            {
-                if (Game.World == null || Game.World.Root == null) return;
-                _allRend = Game.World.Root.GetComponentsInChildren<Renderer>(true);
-                _rendTotal = _allRend.Length;
-            }
-            int n = 0;
-            for (int i = 0; i < _allRend.Length; i++)
-            {
-                var r = _allRend[i];
-                if (r != null && r.isVisible) n++;
-            }
-            _rendVis = n;
-        }
-
         public void LateUpdate()
         {
             if (Cam == null) return;
@@ -186,23 +152,9 @@ namespace L7it
             if (GroundShot != 0)
             {
                 // Ground level, looking along the street: the frame the texture pass is judged on.
-                // Ground level, looking along the street. The derb is not a view along the street at
-                // all: its mouth is at x = -3.42 and the alley runs west from there, so this pose
-                // stands inside it looking down the tunnel. Standing in the carriageway looking
-                // north never showed the derb, whatever else was set.
-                // The third pose is the one the road has been argued about without: standing where
-                // the player stands, pitched down at the ground under the camera. Every other plate
-                // looks at the horizon, where the road is a thin band at the bottom of the frame.
-                if (GroundShot == 3)
-                {
-                    Cam.transform.position = transform.position + Vector3.up * 1.55f;
-                    Cam.transform.rotation = Quaternion.Euler(35f, Yaw, 0f);
-                    Cam.fieldOfView = 55f;
-                    return;
-                }
-                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(-8f, 1.10f, -58f);
+                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(0f, 1.10f, -57f);
                 Cam.transform.position = gp;
-                Cam.transform.rotation = GroundShot == 1 ? Quaternion.Euler(3f, 0f, 0f) : Quaternion.Euler(3f, 90f, 0f);
+                Cam.transform.rotation = Quaternion.Euler(3f, 0f, 0f);
                 Cam.fieldOfView = 55f;
                 return;
             }
@@ -295,10 +247,8 @@ namespace L7it
             _camLogFrame++;
             if (!cleared || _camLogFrame % 30 == 0)
             {
-                CountVisible();
                 Debug.Log("[L7it] cam " + _camLogFrame + ": desired=" + Fmt(desired) + " placed=" + Fmt(placed)
-                          + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false")
-                          + " visible=" + _rendVis + " of " + _rendTotal);
+                          + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false"));
             }
 
             var target = placed;
