@@ -224,7 +224,7 @@ jobs:
             git checkout -B "$SHOTS"
             git add -f shots
             git commit -m "shots ${GITHUB_SHA::7}" || true
-            git push -f origin "$SHOTS" || true
+            git push -f origin "$SHOTS"
           else
             echo "::warning::no shots were produced"
           fi
@@ -334,7 +334,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add Agents AGENTS.md
           git commit -m "agent docs [skip ci]" || echo "nothing to add"
-          git push origin street3d || echo "push failed"
+          git push origin street3d
 
   materialize:
     name: Materialize the project into the tree
@@ -428,4 +428,4 @@ jobs:
           done
           echo "kept $kept current parts, dropped $dropped superseded zips"
           git commit -m "ci: drop the superseded project zips [skip ci]" || echo "nothing to drop"
-          git push origin street3d || echo "push failed"
+          git push origin street3d
