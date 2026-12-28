@@ -680,14 +680,14 @@ namespace L7it
             }
             {
                 Transform cl = Get(bones, "clavicle_l"), cr = Get(bones, "clavicle_r");
-                Vector3 hc; float hr;
+                Vector3 hc; float headR;
                 var body = CharacterArt.MainBody(gameObject);
-                if (cl != null && cr != null && body != null && CharacterArt.HeadSphere(body, out hc, out hr) && hr > 0.01f)
+                if (cl != null && cr != null && body != null && CharacterArt.HeadSphere(body, out hc, out headR) && headR > 0.01f)
                 {
                     float shoulders = Vector3.Distance(cl.position, cr.position);
                     Debug.Log("[L7it] proportions " + id + " shoulders=" + shoulders.ToString("F3")
-                              + " headWidth=" + (2f * hr).ToString("F3")
-                              + " ratio=" + (shoulders / (2f * hr)).ToString("F2"));
+                              + " headWidth=" + (2f * headR).ToString("F3")
+                              + " ratio=" + (shoulders / (2f * headR)).ToString("F2"));
                 }
             }
             Debug.Log("[L7it] hands " + id + " pose=animated"

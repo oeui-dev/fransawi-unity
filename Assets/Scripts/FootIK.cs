@@ -16,7 +16,7 @@ namespace L7it
     {
         public float AnkleHeight = 0.085f;
         public float MaxStep = 0.42f;
-        public float CullDistance = 26f;
+        public float CullDistance = 60f;   // the capture camera often stands well back: 26 m culled the whole cast
         public LayerMask GroundMask = ~0;
         public float FallbackGroundY = float.NaN;   // set from the spawner's ground; NaN means "use the root"
         public int LastHitCount;
@@ -75,7 +75,10 @@ namespace L7it
                     string why = _anim == null ? "no-animator"
                                : (!_anim.isHuman ? "not-humanoid"
                                : (_lFoot == null || _rFoot == null ? "no-foot-bones" : "culled"));
-                    Debug.Log("[L7it] footik " + name + " state=unavailable reason=" + why);
+                    string dist = (_cam != null && why == "culled")
+                                  ? " dist=" + Vector3.Distance(_cam.transform.position, transform.position).ToString("0.0")
+                                  : "";
+                    Debug.Log("[L7it] footik " + name + " state=unavailable reason=" + why + dist);
                 }
                 return;
             }

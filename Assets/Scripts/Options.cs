@@ -21,7 +21,7 @@ namespace L7it
         public static bool cameraSway = true;
         public static string language = "FRANÇAIS";
 
-        public static readonly string[] Languages = { "DARIJA", "FRANÇAIS", "ARABE", "ENGLISH" };
+        public static readonly string[] Languages = { "FRANÇAIS", "DARIJA", "ARABE", "ANGLAIS" };
 
         const string Prefix = "l7it.set.";
 
@@ -209,7 +209,7 @@ namespace L7it
                         AddSlider("LUMINOSITÉ", 0.3f, 2f, Settings.brightness, v => { Settings.brightness = v; Settings.Apply(); });
                         AddSlider("CONTRASTE", 0.5f, 1.8f, Settings.contrast, v => { Settings.contrast = v; });
                         AddSlider("GAMMA", 0.5f, 1.8f, Settings.gamma, v => { Settings.gamma = v; });
-                        AddSlider("ECHELLE DE RESOLUTION", 0.5f, 1f, Settings.resolutionScale, v =>
+                        AddSlider("ÉCHELLE DE RÉSOLUTION", 0.5f, 1f, Settings.resolutionScale, v =>
                         {
                             Settings.resolutionScale = v;
                             ScalableBufferManager.ResizeBuffers(v, v);

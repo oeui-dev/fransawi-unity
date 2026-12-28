@@ -10,6 +10,26 @@ namespace L7it
     {
         public static bool Built;
 
+        // Hud.cs drives the sheet with IsOpen / Hide / Toggle (F10). This class only ever had
+        // Show / ShowClose / ShowRoster, which is what a fork from an older street3d snapshot
+        // looks like: the HUD grew a toggle after I forked and my copy never learned about it.
+        public static bool IsOpen { get; private set; }
+
+        public static void Hide()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            if (Game.Player != null) { Game.Player.PhotoMode = false; Game.Player.FreeCamera = false; }
+            if (Game.Hud != null) Game.Hud.gameObject.SetActive(true);
+            Debug.Log("[L7it] cast sheet hidden");
+        }
+
+        public static void Toggle()
+        {
+            if (IsOpen) { Hide(); return; }
+            Show();
+        }
+
         public static void Show()
         {
             if (Game.Player == null) return;
@@ -24,6 +44,7 @@ namespace L7it
             Game.Player.FreeCamera = true;
             Game.Player.FreezeCamera(origin + new Vector3(0f, 2.5f, 14.2f), origin + new Vector3(0f, 1.05f, -1.2f), 36f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);   // no HUD in the sheet
+            IsOpen = true;
             Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length);
         }
 
@@ -56,6 +77,7 @@ namespace L7it
             var camPos = origin + new Vector3(Mathf.Sin(a) * 2.35f, 1.55f, Mathf.Cos(a) * 2.35f);
             Game.Player.FreezeCamera(camPos + new Vector3(0f, 0.1f, 0f), origin + new Vector3(0f, 1.42f, -0.45f), 38f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
+            IsOpen = true;
             Debug.Log("[L7it] close cast plate shown");
         }
 
@@ -77,6 +99,7 @@ namespace L7it
             Game.Player.FreeCamera = true;
             Game.Player.FreezeCamera(origin + new Vector3(0f, 1.55f, RosterCamDist), origin + new Vector3(0f, 1.15f, -0.60f), 42f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
+            IsOpen = true;
             Debug.Log("[L7it] roster plate shown, count=" + Cast3D.Roster.Length);
         }
 

@@ -32,9 +32,9 @@ namespace L7it
         public static readonly Color Bougainvillea = new Color(0.72f, 0.23f, 0.45f);
         public static readonly Color CanvasDark = new Color(0.204f, 0.149f, 0.125f); // #342620 ink
 
-        // CASABLANCA is the committed palette for the neighbourhood: white and cream Art Deco
-        // concrete, with pale grey and the occasional salmon block so the buildings differ from
-        // one another. The other cities are separate districts, built later, each with its own set.
+        // The neighbourhood palette is Marrakech: ochre and rose render in the centre as well as
+        // the medina, with cream and white kept as the minority and pale grey rarer still. The
+        // other cities are separate districts, built later, each with its own set.
         public static readonly Color WallPaleGrey = new Color(0.620f, 0.612f, 0.588f); // #9E9C96 grey light
         public static readonly Color TramRed = new Color(0.72f, 0.12f, 0.12f);
         public static readonly Color TramWhite = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE
@@ -66,9 +66,17 @@ namespace L7it
                     if (v < 0.90) return WallCream;
                     return WallSalmon;
                 default:
-                    // the centre: white and cream Art Deco concrete
-                    if (v < 0.46) return WallWhite;
-                    if (v < 0.78) return WallCream;
+                    // The centre of a Moroccan city is still Moroccan. Gueliz, the avenue and the
+                    // new town are ochre render with salmon and rose blocks, cream and white kept
+                    // for the modern concrete, and one Majorelle accent in the run. The old mix -
+                    // 46% white, 22% pale grey - was a European centre, and at the spawn it read as
+                    // pale cream slabs with teal trim, which is the tell that a place is a level.
+                    if (v < 0.34) return WallOchre;
+                    if (v < 0.60) return WallSalmon;
+                    if (v < 0.66) return WallTerracotta;
+                    if (v < 0.80) return WallCream;
+                    if (v < 0.88) return WallWhite;
+                    if (v < 0.96) return MedinaBlue;
                     return WallPaleGrey;
             }
         }

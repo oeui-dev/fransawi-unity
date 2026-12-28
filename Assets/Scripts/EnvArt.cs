@@ -46,6 +46,7 @@ namespace L7it
                 StreetPlates(root);
                 ClassroomDressing(root);
                 FacadeRelief(root);
+                ShuttersAndDado(root);
                 CafeInterior(root);
                 DarHassan(root);
                 Terrace(root);
@@ -55,6 +56,7 @@ namespace L7it
                 ACAndScooters(root);
                 Graffiti(root);
                 KerbPaint(root);
+                StreetGrit(root);
                 Dressing(root);
                 StaticBatchingUtility.Combine(root.gameObject);
                 Debug.Log("[L7it] EnvArt tones: " + ToneCount + " shared colour materials for the whole street");
@@ -107,7 +109,11 @@ namespace L7it
             B.Box(parent, stone, new Vector3((xW + xE) * 0.5f, wallY + 0.06f, faceZ + 0.1f),
                   new Vector3(xE - xW + 0.4f, 0.14f, 0.5f));          // threshold
 
-            AlleyWall(parent, new Vector3(xW - 0.15f, wallY, faceZ - len * 0.5f), 0.3f, 7.6f, len, white, washW);
+            // the west wall stops 6 m short of the end and starts again past the turn, so the
+            // derb bends west instead of dying in a wall
+            float turnN = zEnd + 6.0f, turnS = zEnd + 2.6f;
+            AlleyWall(parent, new Vector3(xW - 0.15f, wallY, (faceZ + turnN) * 0.5f), 0.3f, 7.6f, faceZ - turnN, white, washW);
+            AlleyWall(parent, new Vector3(xW - 0.15f, wallY, (turnS + (zEnd - 1.0f)) * 0.5f), 0.3f, 7.6f, turnS - zEnd + 1.0f, white, washW);
             AlleyWall(parent, new Vector3(xE + 0.15f, wallY, faceZ - len * 0.5f), 0.3f, 6.8f, len, white, washE);
 
             // --- the sabat: a room carried over the mouth on a horseshoe arch
@@ -116,8 +122,32 @@ namespace L7it
             // --- the fountain inside, on the left wall
             Fountain(parent, xW, faceZ - 6.5f, stone, tile, metal, dark);
 
-            // --- stairs at the end, to a house door
-            Stairs(parent, (xW + xE) * 0.5f, xE - xW, zEnd + 4.2f, zEnd, stone, wood, metal, dark);
+            // --- the far end turns west instead of ending in a wall. A derb that ends in a wall
+            // is a courtyard; a derb that turns a corner is a street, and fog needs the distance.
+            float bEndX = xW - 5.2f;                       // the branch runs 5.2 m west
+            float bMidZ = (turnN + turnS) * 0.5f;
+            B.Box(parent, cobble, new Vector3((xW + bEndX) * 0.5f, wallY + 0.02f, bMidZ),
+                  new Vector3(xW - bEndX, 0.12f, turnN - turnS));
+            B.Box(parent, white, new Vector3((xW + bEndX) * 0.5f, wallY + 3.8f, turnN + 0.15f),
+                  new Vector3(xW - bEndX + 0.3f, 7.6f, 0.3f));
+            B.Box(parent, washE, new Vector3((xW + bEndX) * 0.5f, wallY + 3.4f, turnS - 0.15f),
+                  new Vector3(xW - bEndX + 0.3f, 6.8f, 0.3f));
+            // the branch climbs six steps to a door, and the light dies before the door
+            for (int i = 0; i < 6; i++)
+            {
+                float x = xW - 2.6f - i * 0.34f;
+                B.Box(parent, stone, new Vector3(x, wallY + (i + 1) * 0.19f * 0.5f + 0.06f, bMidZ),
+                      new Vector3(0.34f, (i + 1) * 0.19f, turnN - turnS - 0.1f));
+            }
+            float doorY = wallY + 6 * 0.19f;
+            B.Box(parent, stone, new Vector3(bEndX - 0.15f, wallY + 3.6f, bMidZ), new Vector3(0.3f, 7.2f, turnN - turnS + 0.6f));
+            B.Box(parent, wood, new Vector3(bEndX + 0.02f, doorY + 1.05f, bMidZ + 0.35f), new Vector3(0.10f, 2.10f, 1.00f));
+            B.Box(parent, dark, new Vector3(bEndX + 0.09f, doorY + 1.05f, bMidZ + 0.35f), new Vector3(0.04f, 1.95f, 0.86f));
+            B.Box(parent, dark, new Vector3(bEndX + 1.6f, wallY + 3.2f, bMidZ), new Vector3(3.0f, 6.4f, turnN - turnS - 0.1f));
+            Bulb(parent, new Vector3(bEndX + 1.9f, wallY + 2.55f, bMidZ));
+            // the alley itself still stops, 7 m past the turn and out of sight
+            B.Box(parent, stone, new Vector3((xW + xE) * 0.5f, wallY + 3.4f, zEnd - 1.15f), new Vector3(xE - xW, 6.8f, 0.3f));
+            B.Box(parent, dark, new Vector3((xW + xE) * 0.5f, wallY + 1.2f, zEnd - 0.95f), new Vector3(xE - xW - 0.2f, 2.4f, 0.06f));
 
             // --- the plaque at the mouth, and the bulb
             var plaque = B.Box(parent, Mats.Flat("PlaqueWhite", new Color(0.94f, 0.94f, 0.90f), 0.5f, 0f),
@@ -945,18 +975,18 @@ namespace L7it
             AddBox(root, new Vector3((xW + xE) * 0.5f, 0.30f - 0.50f, faceZ + 0.1f),
                    new Vector3(xE - xW + 0.4f, 1f, 0.5f));
 
-            int steps = 12;
-            float rise = 0.19f, run = (4.2f) / steps;
-            float zBottom = zEnd + 4.2f;
-            for (int i = 0; i < steps; i++)
+            // the branch west at the far end: floor, then six steps up to the door
+            float turnN = zEnd + 6.0f, turnS = zEnd + 2.6f;
+            float bEndX = xW - 5.2f, bMidZ = (turnN + turnS) * 0.5f;
+            AddBox(root, new Vector3((xW + bEndX) * 0.5f, floorTop - 0.50f, bMidZ),
+                   new Vector3(xW - bEndX, 1f, turnN - turnS));
+            for (int i = 0; i < 6; i++)
             {
-                float top = World.SidewalkY + (i + 1) * rise;
-                float z = zBottom - (i + 0.5f) * run;
-                AddBox(root, new Vector3((xW + xE) * 0.5f, top - 0.50f, z),
-                       new Vector3(xE - xW, 1f, run + 0.02f));
+                float x = xW - 2.6f - i * 0.34f;
+                AddBox(root, new Vector3(x, World.SidewalkY + (i + 1) * 0.19f - 0.50f, bMidZ),
+                       new Vector3(0.34f, 1f, turnN - turnS - 0.1f));
             }
-            float topY = World.SidewalkY + steps * rise;
-            AddBox(root, new Vector3((xW + xE) * 0.5f, topY - 0.50f, zEnd - 0.7f), new Vector3(xE - xW, 1f, 1.4f));
+            float topY = World.SidewalkY + 6 * 0.19f;
 
             Debug.Log("[L7it] EnvArt ground colliders: road 0.00, pavement 0.16, kerb 0.19, derb 0.24, threshold 0.30, stairs 0.19 steps from " + topY.ToString("0.00") + ", layer 0");
         }
@@ -980,24 +1010,38 @@ namespace L7it
             var leaf = Tone("EnvLeaf", new Color(0.20f, 0.34f, 0.16f), 0.10f, 0f);
             var leaf2 = Tone("EnvLeaf2", new Color(0.26f, 0.40f, 0.18f), 0.10f, 0f);
             var pit = Tone("EnvPit", new Color(0.16f, 0.14f, 0.12f), 0.05f, 0f);
-            float[] zs = { -66f, -52f, -31f, -14f, 4f, 21f, 38f, 55f };
+            // A derb has few trees and they are tall: the crown is above the shopfronts, and
+            // it is a crowd of small leaves, not one ball. The old version put 1.5 m spheres at
+            // 3.9 m on a trunk standing on the facade line, so each tree was a green ball hanging
+            // in the lane at eye level with its trunk buried in the wall.
+            float[] zs = { -66f, -38f, -14f, 21f, 48f };
             for (int i = 0; i < zs.Length; i++)
             {
                 int side = i % 2 == 0 ? 1 : -1;
-                float x = side * (World.RoadHalf + 0.85f);
-                B.Box(parent, pit, new Vector3(x, World.SidewalkY + 0.01f, zs[i]), new Vector3(0.9f, 0.03f, 0.9f));
-                float th = 3.4f + (i % 3) * 0.6f;
-                B.Cyl(parent, bark, new Vector3(x, World.SidewalkY + th * 0.5f, zs[i]), 0.13f, th);
-                for (int k = 0; k < 5; k++)
+                float x = side * (World.FacadeX - 0.95f);
+                B.Box(parent, pit, new Vector3(x, World.SidewalkY + 0.01f, zs[i]), new Vector3(0.82f, 0.03f, 0.82f));
+                float th = 4.4f + (i % 3) * 0.3f;
+                B.Cyl(parent, bark, new Vector3(x, World.SidewalkY + th * 0.5f, zs[i]), 0.10f, th);
+                // three limbs, so the crown is carried and not floating
+                for (int b = 0; b < 3; b++)
                 {
-                    float a = k * 72f;
-                    var off = Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, 0.55f);
+                    float ba = i * 40f + b * 120f;
+                    var bd = Quaternion.Euler(0f, ba, 0f) * new Vector3(0f, 0f, 0.5f);
+                    B.Cyl(parent, bark, new Vector3(x, World.SidewalkY + th - 0.35f, zs[i]) + bd * 0.6f + Vector3.up * 0.45f,
+                          0.045f, 1.1f, Quaternion.Euler(24f, ba, 0f));
+                }
+                for (int k = 0; k < 11; k++)
+                {
+                    float a = k * 32.7f + i * 17f;
+                    float rr = 0.30f + (k % 4) * 0.20f;
+                    var off = Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, rr);
+                    float yy = th + 0.30f + (k % 3) * 0.34f - (k % 5 == 0 ? 0.26f : 0f);
                     var blob = B.Sphere(parent, k % 2 == 0 ? leaf : leaf2,
-                        new Vector3(x, World.SidewalkY + th + 0.35f + (k % 2) * 0.3f, zs[i]) + off, 0.85f);
-                    blob.transform.localScale = new Vector3(1.5f, 1.0f, 1.5f);
+                        new Vector3(x, World.SidewalkY + yy, zs[i]) + off, 0.30f + (k % 3) * 0.06f);
+                    blob.transform.localScale = new Vector3(0.72f, 0.52f, 0.72f);
                 }
             }
-            Debug.Log("[L7it] EnvArt trees: " + zs.Length);
+            Debug.Log("[L7it] EnvArt trees: " + zs.Length + " tall, crowns at " + (World.SidewalkY + 4.7f).ToString("0.0") + " m");
         }
 
         // Shop plates, to the artist's list: twelve shop plates at 5:1, six wall plates, three door
@@ -1106,11 +1150,22 @@ namespace L7it
 
             // --- cafe, east side: awning over the pavement
             float zc = -11f;
-            var awn = B.Box(parent, green, new Vector3(World.FacadeX - 1.15f, 2.92f, zc), new Vector3(2.4f, 0.07f, 9.2f));
-            awn.transform.localRotation = Quaternion.Euler(0f, 0f, -9f);
-            B.Box(parent, canvasUnder, new Vector3(World.FacadeX - 2.25f, 2.62f, zc), new Vector3(0.06f, 0.34f, 9.2f));
+            // 2.4 m of canvas reaching to x=0.65 in a 3 m half-street was a green beam hanging
+            // over the lane with five 5 cm posts under it that nobody could see. A derb awning is
+            // narrow, low, braced back to the wall, and it ends in a valance so it has a thickness.
+            float awnOut = World.FacadeX - 1.30f;          // outer edge, 1.3 m off the wall
+            var awn = B.Box(parent, green, new Vector3(World.FacadeX - 0.68f, 2.62f, zc), new Vector3(1.32f, 0.06f, 7.2f));
+            awn.transform.localRotation = Quaternion.Euler(0f, 0f, -16f);
+            B.Box(parent, green, new Vector3(awnOut, 2.40f, zc), new Vector3(0.05f, 0.26f, 7.2f));   // valance
+            B.Box(parent, canvasUnder, new Vector3(World.FacadeX - 0.05f, 2.86f, zc), new Vector3(0.06f, 0.20f, 7.2f));
             for (int i = 0; i < 5; i++)
-                B.Box(parent, iron, new Vector3(World.FacadeX - 2.3f, 1.9f, zc - 4f + i * 2f), new Vector3(0.05f, 1.6f, 0.05f));
+            {
+                float pz2 = zc - 3.2f + i * 1.6f;
+                B.Box(parent, iron, new Vector3(awnOut + 0.04f, 1.20f, pz2), new Vector3(0.07f, 2.42f, 0.07f));
+                B.Box(parent, iron, new Vector3(awnOut + 0.04f, 2.30f, pz2), new Vector3(0.05f, 0.05f, 0.05f));
+                var brace = B.Box(parent, iron, new Vector3(World.FacadeX - 0.66f, 2.20f, pz2), new Vector3(1.30f, 0.045f, 0.045f));
+                brace.transform.localRotation = Quaternion.Euler(0f, 0f, 27f);
+            }
 
             // the lit room behind the open front: a warm panel and a counter silhouette
             B.Box(parent, warm, new Vector3(World.FacadeX - 0.02f, 1.7f, zc), new Vector3(0.04f, 2.6f, 8.6f));
@@ -1156,14 +1211,29 @@ namespace L7it
             B.Box(parent, crate, new Vector3(-(World.FacadeX - 0.9f), World.SidewalkY + 0.15f, zb + 1.9f), new Vector3(0.5f, 0.3f, 0.36f));
 
             // --- terracotta pots along the kerb, with something growing out of each
-            float[] pz = { -18.5f, -15.2f, -6.4f, -3.2f, -33.5f, -26.6f, -21.4f, 6f, 18f };
+            // A single sphere on a pot is a topiary ball, and nine of them down the lane read as
+            // a garden centre. A pot plant is a few leaves: small blobs plus upright blades, kept
+            // hard against the wall so nothing overhangs the walking surface.
+            float[] pz = { -18.5f, -15.2f, -6.4f, -33.5f, -21.4f, 18f };
             for (int i = 0; i < pz.Length; i++)
             {
-                int side = i % 3 == 0 ? 1 : (i % 3 == 1 ? -1 : 1);
-                float x = side * (World.FacadeX - 0.55f);
-                B.Cyl(parent, terra, new Vector3(x, World.SidewalkY + 0.22f, pz[i]), 0.24f, 0.44f);
-                var bush = B.Sphere(parent, leaf, new Vector3(x, World.SidewalkY + 0.72f, pz[i]), 0.34f);
-                bush.transform.localScale = new Vector3(0.9f, 1.2f, 0.9f);
+                int side = i % 2 == 0 ? 1 : -1;
+                float x = side * (World.FacadeX - 0.42f);
+                B.Cyl(parent, terra, new Vector3(x, World.SidewalkY + 0.21f, pz[i]), 0.22f, 0.42f);
+                for (int k = 0; k < 4; k++)
+                {
+                    float a = k * 90f + i * 30f;
+                    var off = Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, 0.13f);
+                    var lf = B.Sphere(parent, leaf, new Vector3(x, World.SidewalkY + 0.58f + (k % 2) * 0.10f, pz[i]) + off, 0.15f);
+                    lf.transform.localScale = new Vector3(0.36f, 0.26f, 0.36f);
+                }
+                for (int k = 0; k < 5; k++)
+                {
+                    float a = k * 72f + i * 22f;
+                    var bd = Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, 0.10f);
+                    B.Box(parent, leaf, new Vector3(x, World.SidewalkY + 0.78f, pz[i]) + bd,
+                          new Vector3(0.05f, 0.42f, 0.09f), Quaternion.Euler(-12f, a, 0f));
+                }
             }
             Debug.Log("[L7it] EnvArt terrace + boulangerie + " + pz.Length + " pots");
         }
@@ -1190,6 +1260,12 @@ namespace L7it
         // construction, which is why the wall measured 0.088 spread against the photograph's
         // 0.574. Nothing about the light can fix that: the wall needs geometry that projects,
         // recesses or casts. This is that geometry, and all of it is boxes.
+        static readonly List<int> _winSide = new List<int>();
+        static readonly List<float> _winY = new List<float>();
+        static readonly List<float> _winZ = new List<float>();
+        static readonly List<float> _winW = new List<float>();
+        static readonly List<float> _winH = new List<float>();
+
         static void FacadeRelief(Transform parent)
         {
             var rends = Game.World.Root.GetComponentsInChildren<MeshRenderer>(true);
@@ -1229,6 +1305,7 @@ namespace L7it
                       new Vector3(0.09f, hh + 0.22f, 0.10f));
                 B.Box(parent, jamb, new Vector3(side * (face - 0.03f), yc, zc + w * 0.5f + 0.06f),
                       new Vector3(0.09f, hh + 0.22f, 0.10f));
+                _winSide.Add(side); _winY.Add(yc); _winZ.Add(zc); _winW.Add(w); _winH.Add(hh);
                 windows++;
             }
 
@@ -1278,6 +1355,7 @@ namespace L7it
                     B.Box(parent, jamb, new Vector3(side * (face - 0.035f), yc + hh * 0.5f + 0.06f, zc), new Vector3(0.11f, 0.11f, w + 0.26f));
                     B.Box(parent, jamb, new Vector3(side * (face - 0.03f), yc, zc - w * 0.5f - 0.06f), new Vector3(0.09f, hh + 0.22f, 0.10f));
                     B.Box(parent, jamb, new Vector3(side * (face - 0.03f), yc, zc + w * 0.5f + 0.06f), new Vector3(0.09f, hh + 0.22f, 0.10f));
+                    _winSide.Add(side); _winY.Add(yc); _winZ.Add(zc); _winW.Add(w); _winH.Add(hh);
                     windows++;
                 }
                 if (windows > 0) Debug.Log("[L7it] EnvArt relief: window scan fell back to geometry, " + windows + " found");
@@ -1337,6 +1415,71 @@ namespace L7it
 
             Debug.Log("[L7it] EnvArt facade relief: " + windows + " window surrounds, " + doors + " door surrounds, "
                       + pipes + " drainpipes, " + cornices + " cornices, string course, drip line");
+        }
+
+        // ---------------------------------------------------------------- shutters and dado
+        // Every window in the street was a dark rectangle, and dozens of dark rectangles are what
+        // make a row of buildings read as a box rather than a facade. A shutter is two boxes: flat
+        // against the wall when open, covering the opening when closed. The tiled dado gives the
+        // ground floor a different register from the floors above, which every photograph has.
+        static void ShuttersAndDado(Transform parent)
+        {
+            var shutterA = Tone("EnvShutterMint", new Color(0.243f, 0.376f, 0.290f), 0.28f, 0f);
+            var shutterB = Tone("EnvShutterWood", new Color(0.30f, 0.22f, 0.15f), 0.24f, 0f);
+            var grille = Tone("EnvBandIron", new Color(0.11f, 0.12f, 0.13f), 0.42f, 0.55f);
+            var dadoA = Tone("EnvDadoMint", new Color(0.588f, 0.769f, 0.647f), 0.22f, 0f);
+            var dadoB = Tone("EnvDadoBlue", new Color(0.235f, 0.376f, 0.675f), 0.24f, 0f);
+
+            int open = 0, closed = 0, grilled = 0;
+            for (int i = 0; i < _winZ.Count; i++)
+            {
+                int side = _winSide[i];
+                float zc = _winZ[i], yc = _winY[i], w = _winW[i], hh = _winH[i];
+                float face = World.FacadeX - 0.10f;
+                var mat = ((i % 4) == 0) ? shutterB : shutterA;
+                int k = i % 3;
+                if (k == 0)
+                {
+                    // open: two leaves flat against the wall either side of the opening
+                    B.Box(parent, mat, new Vector3(side * face, yc, zc - w * 0.5f - w * 0.27f), new Vector3(0.04f, hh, w * 0.52f));
+                    B.Box(parent, mat, new Vector3(side * face, yc, zc + w * 0.5f + w * 0.27f), new Vector3(0.04f, hh, w * 0.52f));
+                    open++;
+                }
+                else if (k == 1)
+                {
+                    // closed: the two leaves over the opening, meeting in the middle
+                    B.Box(parent, mat, new Vector3(side * (face + 0.01f), yc, zc - w * 0.25f), new Vector3(0.05f, hh, w * 0.5f));
+                    B.Box(parent, mat, new Vector3(side * (face + 0.01f), yc, zc + w * 0.25f), new Vector3(0.05f, hh, w * 0.5f));
+                    closed++;
+                }
+                else
+                {
+                    // a grille: four vertical bars and a cross rail, over the opening
+                    for (int b = 0; b < 4; b++)
+                        B.Box(parent, grille, new Vector3(side * (face - 0.02f), yc, zc - w * 0.36f + b * (w * 0.24f)),
+                              new Vector3(0.03f, hh, 0.025f));
+                    B.Box(parent, grille, new Vector3(side * (face - 0.02f), yc, zc), new Vector3(0.03f, 0.03f, w));
+                    grilled++;
+                }
+            }
+
+            // the tiled dado: one building in three, 1.1 m, above the plinth
+            int dados = 0;
+            for (float z = World.ZMin + 4f; z < World.ZMax - 4f; z += 6f)
+            {
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    int k = Mathf.Abs(Mathf.RoundToInt(z)) % 3;
+                    if (k != 0) continue;
+                    if (NearSign(sd, z + 3f)) continue;
+                    var m = ((Mathf.Abs(Mathf.RoundToInt(z)) % 6) == 0) ? dadoB : dadoA;
+                    B.Box(parent, m, new Vector3(sd * (World.FacadeX - 0.02f), World.SidewalkY + 0.98f, z + 3f),
+                          new Vector3(0.03f, 1.10f, 5.9f));
+                    dados++;
+                }
+            }
+
+            Debug.Log("[L7it] EnvArt shutters: " + open + " open, " + closed + " closed, " + grilled + " grilled, " + dados + " dados");
         }
 
         // ---------------------------------------------------------------- the classroom
@@ -2551,20 +2694,25 @@ namespace L7it
             // palms behind the opening, staggered in depth, so the vista closes on greenery
             var trunk = Tone("EnvPalmTrunk", new Color(0.44f, 0.36f, 0.26f), 0.1f, 0f);
             var frond = Tone("EnvPalmFrond", new Color(0.18f, 0.34f, 0.16f), 0.08f, 0f);
-            float[] palmZ = { World.ZMin - 5.5f, World.ZMin - 8.6f, World.ZMin - 11.8f };
-            float[] palmX = { -1.2f, -2.05f, -0.45f };
-            float[] palmH = { 5.2f, 4.4f, 3.9f };
+            // Three palms stood in the middle of a 2.8 m alley, so their fronds crossed the
+            // passage at 5 m and read as a green beam with nothing holding it. They belong behind
+            // the gate, outside the alley, with their crowns clear of the parapet - seen over the
+            // bab, not hanging in it.
+            float[] palmZ = { World.ZMin - 2.4f, World.ZMin - 3.8f, World.ZMin - 2.0f };
+            float[] palmX = { -4.30f, -3.35f, 1.65f };
+            float[] palmH = { 7.60f, 8.40f, 7.00f };
             for (int p = 0; p < palmZ.Length; p++)
             {
                 float px = palmX[p], pz = palmZ[p], ph = palmH[p];
-                B.Cyl(parent, trunk, new Vector3(px, ph * 0.5f, pz), 0.16f, ph);
-                for (int f = 0; f < 8; f++)
+                B.Cyl(parent, trunk, new Vector3(px, ph * 0.5f, pz), 0.15f, ph);
+                for (int f = 0; f < 11; f++)
                 {
-                    float a = f * 45f + p * 12f;
+                    float a = f * 32.7f + p * 12f;
                     var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                    B.Box(parent, frond, new Vector3(px, ph, pz) + dir * 1.1f + Vector3.up * 0.2f,
-                          new Vector3(0.44f, 0.10f, 2.0f), Quaternion.Euler(-16f, a, 0f));
+                    B.Box(parent, frond, new Vector3(px, ph - 0.15f, pz) + dir * 0.62f,
+                          new Vector3(0.30f, 0.07f, 1.30f), Quaternion.Euler(-38f, a, 0f));
                 }
+                B.Box(parent, frond, new Vector3(px, ph + 0.10f, pz), new Vector3(0.52f, 0.30f, 0.52f));
             }
             Debug.Log("[L7it] EnvArt bab built over the derb mouth");
         }
@@ -2608,6 +2756,169 @@ namespace L7it
 
         // ---------------------------------------------------------------- frames
         // ?env=derb-mouth | derb-inside | derb-stairs puts the camera there and hides the HUD.
+        // ---------------------------------------------------------------- street grit
+        // A clean street is the loudest tell that a place is a level. The user asked for dirt,
+        // tyre marks and cracks on the road, worn pavements, and the density of a working street:
+        // dishes, AC units, posters, bins, and cables crossing between the buildings. All of it
+        // is boxes and cylinders on four shared tones, so it costs almost nothing to batch.
+        static void StreetGrit(Transform parent)
+        {
+            var rng = new System.Random(7781);
+            var grit = Tone("EnvGritDark", new Color(0.085f, 0.080f, 0.072f), 0.10f, 0f);
+            var soot = Tone("EnvGritSoot", new Color(0.145f, 0.135f, 0.120f), 0.08f, 0f);
+            var dust = Tone("EnvGritDust", new Color(0.34f, 0.30f, 0.24f), 0.05f, 0f);
+            var paper = Tone("EnvGritPaper", new Color(0.80f, 0.78f, 0.70f), 0.15f, 0f);
+            var ink = Tone("EnvGritInk", new Color(0.20f, 0.22f, 0.26f), 0.25f, 0f);
+            var galv = Tone("EnvGritGalv", new Color(0.52f, 0.53f, 0.52f), 0.42f, 0.55f);
+            var iron = Tone("EnvBandIron", new Color(0.11f, 0.12f, 0.13f), 0.42f, 0.55f);
+            var wire = Tone("EnvCable", new Color(0.05f, 0.05f, 0.055f), 0.3f, 0f);
+            var dustSheet = Tone("EnvGritDustSheet", new Color(0.72f, 0.68f, 0.58f), 0.10f, 0f);
+
+            // --- the road: two worn wheel tracks, broken, plus patches and cracks
+            int tracks = 0;
+            for (int lane = 0; lane < 2; lane++)
+            {
+                float cx = (lane == 0 ? -1f : 1f) * 0.78f;
+                for (int t = 0; t < 2; t++)
+                {
+                    float tx = cx + (t == 0 ? -0.26f : 0.26f);
+                    for (float z = World.ZMin + 6f; z < World.ZMax - 6f; z += 7.4f)
+                    {
+                        float len = 4.6f + (float)rng.NextDouble() * 2.0f;
+                        float off = (float)(rng.NextDouble() - 0.5) * 0.16f;
+                        B.Box(parent, grit, new Vector3(tx + off, 0.008f, z + len * 0.5f),
+                              new Vector3(0.20f, 0.004f, len));
+                        tracks++;
+                    }
+                }
+            }
+            int patches = 0;
+            for (int i = 0; i < 22; i++)
+            {
+                float z = World.ZMin + 8f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 16f);
+                float x = (float)(rng.NextDouble() - 0.5) * 2f * (World.RoadHalf - 0.25f);
+                float w = 0.5f + (float)rng.NextDouble() * 1.7f;
+                B.Box(parent, i % 3 == 0 ? dust : soot, new Vector3(x, 0.005f, z), new Vector3(w, 0.003f, w * (0.6f + (float)rng.NextDouble())));
+                patches++;
+            }
+            int cracks = 0;
+            for (int i = 0; i < 34; i++)
+            {
+                float z = World.ZMin + 6f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 12f);
+                float x = (float)(rng.NextDouble() - 0.5) * 2f * (World.RoadHalf - 0.15f);
+                float yaw = (float)rng.NextDouble() * 360f;
+                float len = 0.4f + (float)rng.NextDouble() * 1.6f;
+                B.Box(parent, grit, new Vector3(x, 0.010f, z), new Vector3(0.035f, 0.003f, len),
+                      Quaternion.Euler(0f, yaw, 0f));
+                cracks++;
+            }
+
+            // --- pavements: a worn darker band at the kerb edge, cracks, stains
+            int pav = 0;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                float edge = sd * (World.RoadHalf + 0.34f);
+                B.Box(parent, soot, new Vector3(edge, World.SidewalkY + 0.002f, (World.ZMin + World.ZMax) * 0.5f),
+                      new Vector3(0.62f, 0.004f, World.ZMax - World.ZMin - 6f));
+                for (int i = 0; i < 16; i++)
+                {
+                    float z = World.ZMin + 8f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 16f);
+                    float x = sd * (World.RoadHalf + 0.3f + (float)rng.NextDouble() * (World.FacadeX - World.RoadHalf - 0.6f));
+                    B.Box(parent, grit, new Vector3(x, World.SidewalkY + 0.003f, z),
+                          new Vector3(0.03f, 0.003f, 0.5f + (float)rng.NextDouble() * 1.1f),
+                          Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                    pav++;
+                }
+            }
+
+            // --- dishes on the facades: small, many, on a bracket, facing the street
+            int dishes = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                int sd = i % 2 == 0 ? 1 : -1;
+                float z = World.ZMin + 10f + i * ((World.ZMax - World.ZMin - 20f) / 20f) + (float)rng.NextDouble() * 2f;
+                float y = 3.6f + (float)rng.NextDouble() * 4.4f;
+                float x = sd * (World.FacadeX - 0.10f);
+                B.Box(parent, galv, new Vector3(x - sd * 0.22f, y, z), new Vector3(0.44f, 0.05f, 0.05f));
+                B.Cyl(parent, dustSheet, new Vector3(x - sd * 0.44f, y + 0.06f, z), 0.34f, 0.05f,
+                      Quaternion.Euler(0f, 0f, sd * 62f));
+                B.Box(parent, iron, new Vector3(x - sd * 0.30f, y - 0.16f, z), new Vector3(0.03f, 0.34f, 0.03f));
+                dishes++;
+            }
+
+            // --- AC units at window height, on a bracket, the boxy ones
+            int acs = 0;
+            for (int i = 0; i < 18; i++)
+            {
+                int sd = i % 2 == 0 ? -1 : 1;
+                float z = World.ZMin + 14f + i * ((World.ZMax - World.ZMin - 28f) / 18f) + (float)rng.NextDouble() * 1.6f;
+                float y = 3.0f + (float)rng.NextDouble() * 3.8f;
+                float x = sd * (World.FacadeX - 0.26f);
+                B.Box(parent, dustSheet, new Vector3(x, y, z), new Vector3(0.46f, 0.54f, 0.80f));
+                B.Box(parent, soot, new Vector3(x - sd * 0.24f, y, z), new Vector3(0.03f, 0.42f, 0.62f));
+                B.Box(parent, iron, new Vector3(x, y - 0.32f, z - 0.30f), new Vector3(0.50f, 0.04f, 0.04f));
+                B.Box(parent, iron, new Vector3(x, y - 0.32f, z + 0.30f), new Vector3(0.50f, 0.04f, 0.04f));
+                acs++;
+            }
+
+            // --- posters and notices at eye height, torn, some half off the wall
+            int notes = 0;
+            for (int i = 0; i < 26; i++)
+            {
+                int sd = i % 2 == 0 ? 1 : -1;
+                float z = World.ZMin + 9f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 18f);
+                float y = 1.15f + (float)rng.NextDouble() * 1.5f;
+                float w = 0.24f + (float)rng.NextDouble() * 0.34f;
+                float h = 0.30f + (float)rng.NextDouble() * 0.42f;
+                var q = B.Box(parent, paper, new Vector3(sd * (World.FacadeX - 0.045f), y, z), new Vector3(0.02f, h, w));
+                q.transform.localRotation = Quaternion.Euler(0f, 0f, (float)(rng.NextDouble() - 0.5) * 8f);
+                B.Box(parent, ink, new Vector3(sd * (World.FacadeX - 0.056f), y + h * 0.18f, z), new Vector3(0.01f, h * 0.16f, w * 0.72f));
+                if (i % 4 == 0)
+                    B.Box(parent, paper, new Vector3(sd * (World.FacadeX - 0.10f), y - h * 0.55f, z + w * 0.3f),
+                          new Vector3(0.16f, h * 0.34f, w * 0.4f), Quaternion.Euler(0f, 0f, sd * 26f));
+                notes++;
+            }
+
+            // --- bins on the pavement
+            int bins = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                int sd = i % 2 == 0 ? -1 : 1;
+                float z = World.ZMin + 18f + i * ((World.ZMax - World.ZMin - 36f) / 6f);
+                float x = sd * (World.FacadeX - 0.52f);
+                B.Cyl(parent, Tone("EnvBinGreen", new Color(0.18f, 0.26f, 0.20f), 0.30f, 0.1f),
+                      new Vector3(x, World.SidewalkY + 0.34f, z), 0.24f, 0.68f);
+                B.Cyl(parent, Tone("EnvBinLid", new Color(0.30f, 0.32f, 0.30f), 0.4f, 0.3f),
+                      new Vector3(x, World.SidewalkY + 0.69f, z), 0.25f, 0.04f);
+                bins++;
+            }
+
+            // --- cables: many crossings, sagging, at several heights
+            int spans = 0;
+            for (int i = 0; i < 22; i++)
+            {
+                float z = World.ZMin + 9f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 18f);
+                float y = 4.4f + (float)rng.NextDouble() * 3.6f;
+                float sag = 0.16f + (float)rng.NextDouble() * 0.34f;
+                float span = World.FacadeX * 2f;
+                for (int k = 0; k < 5; k++)
+                {
+                    float t0 = k / 5f, t1 = (k + 1) / 5f;
+                    float x0 = -World.FacadeX + span * t0, x1 = -World.FacadeX + span * t1;
+                    float y0 = y - sag * Mathf.Sin(t0 * Mathf.PI), y1 = y - sag * Mathf.Sin(t1 * Mathf.PI);
+                    var mid = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z + (k % 2 == 0 ? 0.02f : -0.02f));
+                    float ang = Mathf.Atan2(y1 - y0, x1 - x0) * Mathf.Rad2Deg;
+                    B.Box(parent, wire, mid, new Vector3(span / 5f + 0.02f, 0.022f, 0.022f),
+                          Quaternion.Euler(0f, 0f, ang));
+                }
+                spans++;
+            }
+
+            Debug.Log("[L7it] EnvArt street grit: " + tracks + " tyre marks, " + cracks + " road cracks, "
+                      + patches + " patches, " + pav + " pavement cracks, " + dishes + " dishes, "
+                      + acs + " ac units, " + notes + " posters, " + bins + " bins, " + spans + " cable spans");
+        }
+
         static void ApplyShot()
         {
             string url = Application.absoluteURL;

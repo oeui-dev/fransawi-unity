@@ -42,7 +42,7 @@ namespace L7it
                 // player: the texture's transparent pixels then draw as a solid black box, which
                 // is exactly what the poster wall showed. The decal shader ships in Resources, so
                 // the build always has it, and it clips instead of trusting the blend mode.
-                var decal = Resources.Load<Shader>("Art2D/Art2DDecal");
+                var decal = LoadDecal();
                 if (decal != null)
                 {
                     m.shader = decal;
@@ -63,6 +63,55 @@ namespace L7it
                 m.renderQueue = 3000;
             }
             return m;
+        }
+
+        // The decal shader has been shipped under two different folders on two branches, so the
+        // load tries both instead of trusting one path: a path cannot be on the wrong branch if
+        // the code carries both. The first successful load is logged once, and if neither works
+        // every shader asset whose name mentions Art2DDecal is dumped with whether the player can
+        // actually support it - an asset that exists but is unsupported loads as null, which is
+        // how a black slab happens with no error anywhere.
+        static Shader _decal;
+        static bool _decalTried;
+
+        public static Shader LoadDecal()
+        {
+            if (_decalTried) return _decal;
+            _decalTried = true;
+            string[] paths = { "Art2D/Art2DDecal", "Shaders/Art2DDecal" };
+            for (int i = 0; i < paths.Length; i++)
+            {
+                var s = Resources.Load<Shader>(paths[i]);
+                if (s != null)
+                {
+                    Debug.Log("[Art2D] decal shader loaded from Resources/" + paths[i] + " supported=" + s.isSupported);
+                    _decal = s;
+                    return _decal;
+                }
+                Debug.Log("[Art2D] decal shader NOT at Resources/" + paths[i]);
+            }
+            // the asset declares itself as "Art2D/Decal", so the shader name is a third way in
+            var byName = Shader.Find("Art2D/Decal");
+            if (byName != null)
+            {
+                Debug.Log("[Art2D] decal shader found by name Art2D/Decal supported=" + byName.isSupported);
+                _decal = byName;
+                return _decal;
+            }
+            Debug.Log("[Art2D] decal shader NOT found by name Art2D/Decal");
+            var all = Resources.FindObjectsOfTypeAll<Shader>();
+            int found = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var s = all[i];
+                if (s == null || s.name == null || s.name.IndexOf("Art2DDecal") < 0) continue;
+                found++;
+                Debug.Log("[Art2D] shader asset '" + s.name + "' isSupported=" + s.isSupported
+                          + " passCount=" + s.passCount);
+            }
+            Debug.Log("[Art2D] decal shader MISSING on both paths, Art2DDecal assets found=" + found
+                      + "; alpha decals will fall back to Standard and draw black");
+            return null;
         }
 
         public static Material SignMat(string path)

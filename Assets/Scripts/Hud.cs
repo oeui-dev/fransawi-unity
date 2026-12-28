@@ -34,6 +34,7 @@ namespace L7it
 
         Text _dayText;
         Text _moneyText, _promptText, _dTitle, _dBody, _distVal, _rotVal, _fovVal, _hintText;
+        float _moneyShown = -999f;
         RectTransform _joyKnob;
         RawImage _minimap;
         Camera _miniCam;
@@ -162,9 +163,11 @@ namespace L7it
             _dayText.rectTransform.offsetMin = new Vector2(30f, -100f);
             _dayText.rectTransform.offsetMax = new Vector2(0f, -70f);
 
-            var t = Label(p, (Game.State != null ? Game.State.flous : 20f).ToString("0.##") + " DH", 30, new Color(0.97f, 0.97f, 0.95f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            float start = Game.State != null ? Game.State.flous : 20f;
+            var t = Label(p, start.ToString("0.##") + " DH", 30, new Color(0.97f, 0.97f, 0.95f), TextAnchor.MiddleLeft, FontStyle.Bold);
             t.rectTransform.offsetMin = new Vector2(58f, 0f);
             _moneyText = t;
+            _moneyShown = start;
         }
 
         void BuildMinimap()
@@ -254,7 +257,7 @@ namespace L7it
         {
             var p = Panel(_root, "photo", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-28f, 0f), new Vector2(400f, 520f), new Color(0.04f, 0.06f, 0.07f, 0.86f));
 
-            var title = Label(p, "PHOTO MODE", 30, new Color(0.98f, 0.96f, 0.9f), TextAnchor.UpperCenter, FontStyle.Bold);
+            var title = Label(p, "MODE PHOTO", 30, new Color(0.98f, 0.96f, 0.9f), TextAnchor.UpperCenter, FontStyle.Bold);
             title.rectTransform.offsetMax = new Vector2(0f, -18f);
 
             _distSlider = MakeSlider(p, 96f, "DISTANCE CAMÉRA", 2f, 18f, 5f, v => { if (Game.Player != null) Game.Player.PhotoDist = v; }, out _distVal);
@@ -464,6 +467,14 @@ namespace L7it
 
         void Update()
         {
+            // The money label was built once and never refreshed: the player spent money and the
+            // number never moved. One form, DH, and it now follows the state.
+            if (_moneyText != null && Game.State != null && !Mathf.Approximately(Game.State.flous, _moneyShown))
+            {
+                _moneyShown = Game.State.flous;
+                _moneyText.text = _moneyShown.ToString("0.##") + " DH";
+            }
+
             if (Game.Player == null) return;
 
             var move = Vector2.zero;

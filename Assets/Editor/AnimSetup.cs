@@ -277,16 +277,23 @@ namespace L7it.EditorTools
                         var c = cs[j] as AnimationClip;
                         if (c == null || c.name.StartsWith("__preview__")) continue;
                         n++; mxTotal++;
-                        report.AppendLine("mixamo " + Path.GetFileName(files[i])
-                                          + " clip=" + c.name
-                                          + " len=" + c.length.ToString("0.000", CultureInfo.InvariantCulture)
-                                          + " humanMotion=" + c.isHumanMotion);
+                        string mx = "mixamo " + Path.GetFileName(files[i])
+                                    + " clip=" + c.name
+                                    + " len=" + c.length.ToString("0.000", CultureInfo.InvariantCulture)
+                                    + " humanMotion=" + c.isHumanMotion;
+                        report.AppendLine(mx);
+                        // The report file never reaches the capture console, so the one line that
+                        // answers the retarget question has to go to the log itself.
+                        Debug.Log("[L7it] " + mx);
                     }
-                    report.AppendLine("mixamo file " + Path.GetFileName(files[i]) + " clips=" + n
-                                      + " avatar=" + (av != null) + " human=" + (av != null && av.isHuman)
-                                      + " valid=" + (av != null && av.isValid));
+                    string mxFile = "mixamo file " + Path.GetFileName(files[i]) + " clips=" + n
+                                    + " avatar=" + (av != null) + " human=" + (av != null && av.isHuman)
+                                    + " valid=" + (av != null && av.isValid);
+                    report.AppendLine(mxFile);
+                    Debug.Log("[L7it] " + mxFile);
                 }
                 report.AppendLine("mixamo total clips=" + mxTotal);
+                Debug.Log("[L7it] mixamo total clips=" + mxTotal);
             }
 
             Write(report);
