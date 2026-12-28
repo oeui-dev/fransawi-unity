@@ -289,9 +289,12 @@ namespace L7it
             {
                 var sh = RenderSettings.ambientProbe;
                 var dirs = new Vector3[] { -ray.direction.normalized };
-                var res = new float[3];
+                // SphericalHarmonicsL2.Evaluate wants Color[] for its out parameter, not float[]
+                // (build 25 died on CS1503 at this line). The channels come back as linear floats,
+                // which is exactly what the luma wants.
+                var res = new Color[3];
                 sh.Evaluate(dirs, res);
-                amb = 0.2126f * res[0] + 0.7152f * res[1] + 0.0722f * res[2];
+                amb = 0.2126f * res[0].r + 0.7152f * res[0].g + 0.0722f * res[0].b;
             }
             catch (System.Exception e) { Debug.Log("[L7it] probe SH failed: " + e.Message); }
             var m = best.sharedMaterial;
@@ -326,7 +329,6 @@ namespace L7it
                 // The body this holder hangs from, and the skull it is meant to cover.
                 Transform bodyT = t.parent;
                 float skullY = float.NaN;
-                var fp = t.GetComponent<FootPlant>();
                 if (bodyT != null && bodyT.parent != null) bodyT = bodyT.parent;
                 if (bodyT != null)
                 {
@@ -352,11 +354,24 @@ namespace L7it
         float _ftAccum;
         int _ftFrames;
         string _lastKey = "none";
+        bool _gpuLogged;
         int _keysSeen;
         void FrameTimeTick()
         {
             _ftAccum += Time.unscaledDeltaTime;
             _ftFrames++;
+            if (!_gpuLogged)
+            {
+                // The capture runs in GitHub Actions with no GPU, so its frame time is a software
+                // rasteriser's, not the phone's. Name the device once, next to the first frame
+                // number, so nobody quotes CI as if it were the device he plays on.
+                _gpuLogged = true;
+                Debug.Log("[L7it] gpu device=" + SystemInfo.graphicsDeviceName
+                          + " type=" + SystemInfo.graphicsDeviceType
+                          + " vendor=" + SystemInfo.graphicsDeviceVendor
+                          + " api=" + SystemInfo.graphicsDeviceVersion
+                          + " shaderLevel=" + SystemInfo.graphicsShaderLevel);
+            }
             if (_ftAccum < 1f) return;
             // The heartbeat carries the key count so a page that stopped receiving input reads as
             // a number that stopped moving, not as silence.

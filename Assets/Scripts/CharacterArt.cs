@@ -991,6 +991,13 @@ namespace L7it
             // build 19. This line is a no-op if the renderer is already enabled - it is here so the
             // question is settled rather than argued, and the next hairdraw line prints enabled=True.
             mr.enabled = true;
+            // Then stop guessing. The -90 moved the caps from a metre above the heads to the floor
+            // at their feet, which says the mesh's own origin is not where the offset maths assumed
+            // it was. Measure where the renderer actually landed and shift it onto the skull: no
+            // convention to get right, and it holds for any mesh origin.
+            Vector3 wantW = body.transform.TransformPoint(target);
+            Vector3 haveW = mr.bounds.center;
+            holder.transform.position += (wantW - haveW);
             // The copy of the prefab we instantiated to bake from is destroyed at the END of the
             // frame, and until then its own renderers are live. `hairscene` in build 20 counted
             // 58-65 hair renderers in the scene against roughly 20 that any character should own,
@@ -1374,6 +1381,14 @@ namespace L7it
             // and read 1.55 m below a skull while the picture showed cloth at the collar. The
             // renderer's own world bounds are the thing that draws.
             var hijMr = holder.GetComponent<MeshRenderer>();
+            // Measure where the cloth actually landed and move it onto the skull, rather than
+            // trusting a mesh origin. Build 24 put it at Fatima's left hip at knee height, so the
+            // origin assumption was wrong in yet another direction.
+            if (hijMr != null)
+            {
+                Vector3 hijWant = body.transform.TransformPoint(c);
+                holder.transform.position += (hijWant - hijMr.bounds.center);
+            }
             Vector3 hijC = hijMr != null ? hijMr.bounds.center : holder.transform.position;
             Debug.Log("[L7it] hijabout meshY=" + hijC.y.ToString("F3")
                       + " holderY=" + holder.transform.position.y.ToString("F3")
@@ -1483,6 +1498,13 @@ namespace L7it
             holder.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             holder.transform.localPosition = Vector3.zero;
             holder.transform.localScale = Vector3.one;
+            // Same measure-and-shift as the hijab: put the wrap where its own bounds say it is,
+            // then move it onto the skull.
+            {
+                var turWant = body.transform.TransformPoint(c);
+                var turHave = mr.bounds.center;
+                holder.transform.position += (turWant - turHave);
+            }
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }
 
