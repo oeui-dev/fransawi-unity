@@ -179,14 +179,16 @@ jobs:
             echo "::error::the web build is not being served at 8080"; exit 1
           fi
           echo "--- run capture (CDP, no npm) ---"
-          # Never let a hung CDP session eat the job: the capture gets ten minutes, then it dies.
+          # Never let a hung CDP session eat the job. The cap is 25 minutes because the capture
+          # itself is budgeted inside shoot.js (a 780 s deadline that skips the optional passes),
+          # and a 900 s outer cap killed a good run at 12:12 on a tree that had already compiled.
           # A capture that loses a plate, writes one frame under two names, or shoots a pose from
           # the wrong camera is a failed build, not a green one. This used to end in
           # `|| echo "capture exited $?"`, which swallowed the status: the guard in shoot.js could
           # fire, print its reason, exit 1, and the job still reported success. The deadline skips
           # in shoot.js exit 0, so a dropped 2D art pass stays a budget trade and not a fault.
           set +e
-          timeout 900 node scripts/capture.js http://127.0.0.1:8080/index.html shots
+          timeout 1500 node scripts/capture.js http://127.0.0.1:8080/index.html shots
           capture_rc=$?
           set -e
           echo "capture exited $capture_rc"
