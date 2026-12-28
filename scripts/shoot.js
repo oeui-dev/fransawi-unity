@@ -72,6 +72,7 @@ async function main() {
       gameLog.push(text);
       if (text.indexOf('[L7it] cam pos=') >= 0) { lastCam = text.replace(/^.*\[L7it\] cam /, 'cam '); camSeq++; }
       if (text.indexOf('[L7it] posekey') >= 0) { poseSeq++; lastPose = text; }
+      if (text.indexOf('frame ms=') >= 0) { frameSeq++; }
       if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
       if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
       if (gameLog.length % 50 === 0) {
@@ -173,6 +174,9 @@ async function main() {
   // acknowledgement is the delivery receipt: count it, and wait on it.
   let poseSeq = 0;
   let lastPose = null;
+  // Frames that actually rendered while a key was held. At 4-22 s a frame this is the number that
+  // says whether the game had a chance to poll the key at all.
+  let frameSeq = 0;
   // Plates whose camera could not be measured at all (no cam line inside the wait). They are
   // reported by name instead of being compared against a stale reading.
   const camUnknown = [];
@@ -381,41 +385,37 @@ async function main() {
   };
   // Unity WebGL reads the keyboard only while the canvas has focus, so a run that loses focus
   // keeps rendering plates whose pose never changed. That is four of build 26's plates.
-  // The synthetic route is the fallback for a dispatch that never lands: Unity listens for
-  // keydown on the canvas and on the document and reads keyCode, so the event carries both the
-  // modern key/code and the legacy numbers.
-  const synthKey = async (k) => {
-    const code = codeOf(k);
-    const kc = KEYCODES[k] || 0;
-    const expr = '(function(){var c=document.querySelector("canvas")||document.body;' +
-      'var o={key:' + JSON.stringify(k) + ',code:' + JSON.stringify(code) + ',keyCode:' + kc +
-      ',which:' + kc + ',bubbles:true,cancelable:true,composed:true};' +
-      'c.dispatchEvent(new KeyboardEvent("keydown",o));' +
-      'document.dispatchEvent(new KeyboardEvent("keydown",o));' +
-      'setTimeout(function(){c.dispatchEvent(new KeyboardEvent("keyup",o));document.dispatchEvent(new KeyboardEvent("keyup",o));},60);' +
-      'return true;})()';
-    try { await send('Runtime.evaluate', { expression: expr, returnByValue: true }); }
-    catch (e) { console.log('synth ' + k + ' threw: ' + e.message); }
-  };
-  // Every key goes through here and every key says which route carried it, success or not. The
-  // next read of the log has to answer whether the canvas click or the synthetic dispatch is
-  // doing the work, so the route is printed for the keys that worked too, not only the failures.
-  const pressVerified = async (k, label) => {
+  //
+  // The bigger fault is the frame rate. This box renders on SwiftShader: the game's own heartbeat
+  // read 287 samples, median 4173 ms a frame, 90th percentile 11015 ms, max 22011 ms, and every
+  // sample fps=1.0. Unity polls input once a frame, so a keyDown held for 80 ms between two
+  // frames that are four to twenty-two seconds apart is a key the game never sees. That is why
+  // 5, 6, 1 and 2 never reached the switch, and why a fixed hold would still miss the p90.
+  //
+  // So the key is HELD until the game acknowledges it. The page prints one posekey line per key
+  // that reaches it, naming the key and the pose it produced; that line is the acknowledgement.
+  // Release on the acknowledgement, or at 30 s, and log the hold and the frames that passed.
+  const pressUntilAck = async (k, label) => {
     const before = await activeTag();
     if (before.indexOf('CANVAS') !== 0) { await clickCentre(); await sleep(400); }
     const s0 = poseSeq;
-    await press(k);
-    let route = 'cdp';
-    let ack = await waitPose(s0, 15000);
-    if (!ack) {
-      await synthKey(k);
-      route = 'synthetic';
-      ack = await waitPose(s0, 15000);
+    const f0 = frameSeq;
+    const t0 = Date.now();
+    await keyDown(k);
+    let ack = null;
+    while (Date.now() - t0 < 30000) {
+      if (poseSeq > s0) { ack = lastPose; break; }
+      await sleep(250);
     }
-    if (!ack) route = 'none';
-    console.log('keyroute ' + k + ' (' + label + ') -> ' + route
+    const heldMs = Date.now() - t0;
+    const frames = frameSeq - f0;
+    await keyUp(k);
+    await sleep(300);
+    const route = ack ? 'ack' : 'noack';
+    console.log('keyhold ' + k + ' (' + label + ') -> ' + route
+      + ' held=' + heldMs + 'ms frames=' + frames
       + ' focus=' + before + '->' + (await activeTag())
-      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no posekey line'));
+      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no posekey line in 30 s'));
     return route;
   };
   // Wait for a camera line printed AFTER this call started. A software-rendered frame here is
@@ -511,12 +511,12 @@ async function main() {
   const poseTo = async (key, label, expectGround, clear) => {
     let ref = lastCam;
     if (clear) {
-      await pressVerified('Escape', label + '-clear');
+      await pressUntilAck('Escape', label + '-clear');
       const cleared = await waitForCam(c => camGround(c) === '0', 30000);
       if (cleared) { lastCam = cleared; ref = cleared; }
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
     }
-    const route = await pressVerified(key, label);
+    const route = await pressUntilAck(key, label);
     // One wait, not two. Build 21 pressed every pose key twice and still declared all four
     // unmeasured, while the plates underneath came out on exactly the right camera - the line
     // arrives late, not never, and the second press bought nothing but another minute. A camera
