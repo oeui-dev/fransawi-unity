@@ -139,12 +139,6 @@ async function main() {
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
     const buf = Buffer.from(r.data, 'base64');
     fs.writeFileSync(path.join(out, name + '.jpg'), buf);
-    // A lossless copy beside every JPEG: the jpeg's ringing sits in the 0.004-0.030 band and
-    // makes a p1/p5 measurement argue instead of settle. A png write never fails the frame.
-    try {
-      const pr = await send('Page.captureScreenshot', { format: 'png' });
-      fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(pr.data, 'base64'));
-    } catch (e) { console.log('png copy failed for ' + name + ': ' + (e && e.message)); }
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);
