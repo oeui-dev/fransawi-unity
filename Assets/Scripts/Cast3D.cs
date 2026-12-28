@@ -357,10 +357,10 @@ namespace L7it
                 // The body mesh is Z-up: b.size.y is its DEPTH (0.44 m), not its height, so
                 // `Max(0.5f, b.size.y)` reported every character as 0.50 m tall and the log line
                 // said so all night. Height and sole both come off the up axis now.
-                int up = CharacterArt.UpAxisFromTransform(smr);
+                int upAxis = CharacterArt.UpAxisFromTransform(smr);
                 var b = smr.localBounds;
-                h = Mathf.Max(0.5f, b.size[up]);
-                FootOffset = -b.min[up];
+                h = Mathf.Max(0.5f, b.size[upAxis]);
+                FootOffset = -b.min[upAxis];
                 var foot = go.GetComponent<CharacterFoot>();
                 if (foot == null) foot = go.AddComponent<CharacterFoot>();
                 foot.Offset = FootOffset;   // per instance: this body's own sole, not the last one's
