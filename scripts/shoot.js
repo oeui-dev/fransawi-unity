@@ -61,7 +61,7 @@ async function main() {
       // warnings - and made a quiet log look like a system that had done nothing. The file
       // is capped at the last 20000 lines, never by dropping a prefix.
       gameLog.push(text);
-      if (text.indexOf('[L7it] cam pos=') >= 0) lastCam = text.replace(/^.*\[L7it\] cam /, 'cam ');
+      if (text.indexOf('[L7it] cam pos=') >= 0) { lastCam = text.replace(/^.*\[L7it\] cam /, 'cam '); camSeq++; }
       if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
       if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
       if (gameLog.length % 50 === 0) {
@@ -128,6 +128,14 @@ async function main() {
   const burstHash = {};
   const burstCam = {};
   let lastCam = null;
+  // Every cam line PlayerRig prints bumps this. A pose check has to see the number move, not
+  // just compare two reads of the same variable: on build 14 lastCam only changed when a cam
+  // line arrived, poseTo never asked for one, so `lastCam === before` was true every time and
+  // all ten pose plates were failed whether or not the camera had moved.
+  let camSeq = 0;
+  // Plates whose camera could not be measured at all (no cam line inside the wait). They are
+  // reported by name instead of being compared against a stale reading.
+  const camUnknown = [];
   // Which frames this build needs. One build, one prompt: the four frames that answer the
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
   // overrides it for a one-off run.
@@ -138,7 +146,7 @@ async function main() {
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
   // was written black. So the script keeps its own clock and stops taking frames with time
   // to spare: the street pass always completes, the optional passes only run when they fit.
-  const DEADLINE = Date.now() + 780000;
+  const DEADLINE = Date.now() + 1250000;
   const left = () => DEADLINE - Date.now();
   const shot = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
@@ -153,7 +161,17 @@ async function main() {
     // `[L7it] vis visible=N of M` on F2, so the number lands right above this plate's marker.
     // The per-frame cam log only fires when the camera is blocked, which is why build 8 produced
     // exactly one count for seven plates. F2 and not 0: CinematicLook binds Alpha0 to a closeup.
-    try { await press('F2'); await sleep(260); } catch (e) { console.log('vis key failed for ' + name); }
+    try {
+      await press('F2');
+      const c = await waitForNewCam(60000);
+      if (!c) {
+        // No fresh line. Use the last reading if there is one: nothing has been pressed between
+        // that line and this frame, so it still describes this camera - and say so, so nobody
+        // reads an inherited reading as a fresh one.
+        if (lastCam) console.log('no new cam line for ' + name + ' in 60 s; inheriting ' + lastCam);
+        else { camUnknown.push(name); console.log('camera unreadable for ' + name + ' (no [L7it] cam line at all)'); }
+      }
+    } catch (e) { console.log('vis key failed for ' + name); }
     // A marker in the page console before every frame.
     try {
       await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' });
@@ -190,6 +208,18 @@ async function main() {
     return k;
   }
   const press = async (k) => { await keyDown(k); await sleep(80); await keyUp(k); await sleep(400); };
+  // Wait for a camera line printed AFTER this call started. A software-rendered frame here is
+  // 20-60 s, so the wait is in minutes, not milliseconds: the old 260 ms sleep read the camera
+  // from before the pose had been applied and then failed the plate for not having moved.
+  const waitForNewCam = async (ms) => {
+    const s0 = camSeq;
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (camSeq > s0) return lastCam;
+      await sleep(250);
+    }
+    return null;
+  };
   // Six frames 150 ms apart from one fixed camera: the only honest way to judge a walk. Stride
   // match, foot contact and give-way all show up in a sequence, and none of them show up in a
   // still. It skips cleanPage and the F2 count on purpose - a burst that spends 300 ms between
@@ -250,31 +280,56 @@ async function main() {
   // actually moved. A pose key that is swallowed used to cost a plate that looked like a shot -
   // that is how four plates came out as one frame. If the camera has not moved the key is pressed
   // once more, and if it still has not moved the run is failed rather than photographed.
-  const poseTo = async (key, label) => {
+  const poseTo = async (key, label, clear) => {
     const before = lastCam;
-    await press('F4'); await sleep(350);
-    await press(key); await sleep(1300);
-    if (lastCam === before) {
-      console.log('pose ' + label + ': camera did not move on ' + key + ', pressing again');
-      await press('F4'); await sleep(350);
-      await press(key); await sleep(1600);
+    // What the camera must differ FROM. After a reset it is the reset camera, not the pose before
+    // it: otherwise a pose key that did nothing would pass on the reset's movement alone.
+    let ref = before;
+    if (clear) {
+      // Clearing has to be its own frame. F4 and the pose key delivered into the same frame end
+      // at whatever order Tick happens to run them in, and F4 runs last in Tick, so a
+      // "reset then pose" pair sent 350 ms apart can land as reset-only. Press, then wait for the
+      // cleared camera to be printed before pressing the pose key.
+      await press('F4');
+      await press('F2');
+      const cleared = await waitForNewCam(60000);
+      if (cleared) { lastCam = cleared; ref = cleared; }
+      else console.log('pose ' + label + ': the reset printed no camera line');
     }
-    if (lastCam === before) {
-      failed.push('pose-' + label + ' (camera never moved from ' + before + ')');
+    let now = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await press(key);
+      await press('F2');
+      now = await waitForNewCam(60000);
+      if (now && now !== ref) break;
+      console.log('pose ' + label + ': no camera change after ' + key + ' (attempt ' + attempt + ')');
+    }
+    if (!now) {
+      camUnknown.push('pose-' + label);
+      failed.push('pose-' + label + ' (no cam line within 60 s of key ' + key + ')');
+      console.error('SHOT FAILED pose-' + label + ': no camera line arrived for key ' + key);
+    } else if (now === ref) {
+      failed.push('pose-' + label + ' (camera never moved from ' + ref + ')');
       console.error('SHOT FAILED pose-' + label + ': the camera did not move for key ' + key);
     }
     return lastCam;
   };
 
-  await poseTo('7', 'ground-centre'); await shot('05-ground-centre');
-  await poseTo('8', 'ground-derb'); await shot('06-ground-derb');
+  await poseTo('7', 'ground-centre', false); await shot('05-ground-centre');
+  await poseTo('8', 'ground-derb', false); await shot('06-ground-derb');
   // the road under the camera, pitched down: the one frame that answers the texture question
-  await poseTo('F3', 'ground-spawn'); await shot('07-ground-spawn'); await press('F4'); await sleep(400);
+  await poseTo('F3', 'ground-spawn', false); await shot('07-ground-spawn'); await press('F4'); await sleep(400);
 
   // The crossing sequence: one fixed side-on camera at the derb mouth, six frames 150 ms apart.
   // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
   // plate is worth more than the first frame of a sequence.
   await press('F5'); await sleep(1500);
+  // The burst is judged on the camera, so the camera has to be read on the crossing pose before
+  // the six frames start. It used to inherit lastCam from the previous plate, which is how six
+  // frames from a camera nobody had set were reported as "not from the crossing camera".
+  await press('F2');
+  const crossCam = await waitForNewCam(60000);
+  if (!crossCam) { console.log('crossing camera unreadable before the burst'); camUnknown.push('burst'); }
   await burst('08-cross', 6, 150);
   // F4, not a second F5: F5 is absolute now, so pressing it again would leave the crossing camera
   // on for whatever comes next. F4 is the unconditional way out.
@@ -286,13 +341,13 @@ async function main() {
   await press('f'); await sleep(1800); await shot('04-photo-mode');
   await press('f'); await sleep(1000);
 
-  await poseTo('1', 'beat-matin'); await sleep(1200); await shot('10-beat-matin');
+  await poseTo('1', 'beat-matin', true); await sleep(1200); await shot('10-beat-matin');
   await press('e'); await sleep(1600); await shot('11-beat-matin-dialogue'); await press('Escape'); await sleep(800);
 
-  await poseTo('2', 'beat-omar'); await sleep(1200); await shot('12-beat-omar');
+  await poseTo('2', 'beat-omar', true); await sleep(1200); await shot('12-beat-omar');
   await press('e'); await sleep(1600); await shot('13-beat-omar-dialogue'); await press('Escape'); await sleep(800);
 
-  await poseTo('3', 'beat-salma'); await sleep(1200); await shot('14-beat-salma');
+  await poseTo('3', 'beat-salma', true); await sleep(1200); await shot('14-beat-salma');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
 
   // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
@@ -372,7 +427,19 @@ async function main() {
     if (byHash.has(h)) failed.push(n + ' (identical pixels to ' + byHash.get(h) + ', md5 ' + h + ')');
     else byHash.set(h, n);
   }
-  const camNames = plateNames.filter(n => plateCam[n]);
+  // A plate whose camera could not be read is named, not compared against a stale reading.
+  // 00-cast-sheet is exempt by name and for a stated reason: CastSheet sets that camera itself
+  // (CastSheet.cs:50, FreezeCamera to y = 401.58, fov 34) and PlayerRig does not tick while the
+  // lineup is up, so no cam line can arrive for it. It is a reference image, not a film plate.
+  const CAST_EXEMPT = '00-cast-sheet';
+  if (camUnknown.includes(CAST_EXEMPT))
+    console.log('00-cast-sheet camera is set by CastSheet itself (CastSheet.cs:50 FreezeCamera y=401.58 fov=34) - not compared, not failed');
+  const unreadable = camUnknown.filter(n => n !== CAST_EXEMPT && n !== 'burst');
+  if (unreadable.length) {
+    failed.push(unreadable.join(', ') + ' (camera unreadable: no [L7it] cam line arrived)');
+    console.error('SHOT FAILED camera: no camera line for ' + unreadable.join(', '));
+  }
+  const camNames = plateNames.filter(n => plateCam[n] && !camUnknown.includes(n));
   if (camNames.length >= 2) {
     const byCam = new Map();
     for (const n of camNames) {
@@ -381,10 +448,11 @@ async function main() {
       else byCam.set(c, n);
     }
   } else {
-    console.log('WARNING: no [L7it] cam lines seen - the camera identity of the plates was not checked');
+    console.log('WARNING: fewer than two plates had a readable camera - the camera identity of the plates was not checked');
   }
   console.log('plate summary: ' + plateNames.length + ' plates, ' + byHash.size + ' distinct images, '
-              + new Set(camNames.map(n => plateCam[n])).size + ' distinct cameras');
+              + new Set(camNames.map(n => plateCam[n])).size + ' distinct cameras'
+              + (camUnknown.length ? ', ' + camUnknown.length + ' unreadable (' + camUnknown.join(',') + ')' : ''));
   for (const n of plateNames) console.log('  ' + n + '  md5=' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'));
   try { fs.writeFileSync(path.join(out, 'plates.txt'), plateNames.map(n => n + '  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown')).join('\n') + '\n'); } catch (e) { }
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }

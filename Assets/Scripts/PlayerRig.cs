@@ -55,6 +55,10 @@ namespace L7it
         Vector3 _camPos;
         bool _camInit;
         float _targetY;
+        // A camera line is only worth reading if it describes the frame that gets photographed.
+        // The old print ran in Tick, before LateUpdate had applied the pose, so the line carried
+        // the previous frame's camera. This flag defers it to the end of the frame.
+        bool _camPrint;
 
         public void Init()
         {
@@ -83,6 +87,7 @@ namespace L7it
             // and every one of them came back on pose 1's camera, because F4 - the reset - never
             // arrived and the toggles then flipped back to where they started. Pressing 7 now
             // always means pose 1, 8 always pose 2, F3 always pose 3. F4 still clears.
+            int gsBefore = GroundShot;
             if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = 1;
             if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = 2;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
@@ -98,6 +103,9 @@ namespace L7it
             // frames from this camera and nothing else, so a missed keystroke must not leave it
             // somewhere else - and a second F5 must not switch it off. F4 clears.
             if (Input.GetKeyDown(KeyCode.F5)) GroundShot = 4;
+            // A pose change prints its camera on the frame it takes effect, with no key press from
+            // the harness: that is the reading that says whether the pose key did anything at all.
+            if (GroundShot != gsBefore) _camPrint = true;
             // A frame's first question is whether the things in it are drawn at all, and the answer
             // belongs next to the picture, not in an argument afterwards. shoot.js presses 0
             // immediately before every shot, so `[L7it] vis visible=N of M` lands on its own line
@@ -113,11 +121,12 @@ namespace L7it
                 // one frame and nothing in the log said the camera had not moved, so the harness
                 // believed it. shoot.js now reads this line and fails the run when two plates share
                 // a camera; a plate that did not move is a fault, not a picture.
-                if (Cam != null)
-                    Debug.Log("[L7it] cam pos=" + Cam.transform.position.ToString("F3")
-                              + " rot=" + Cam.transform.eulerAngles.ToString("F2")
-                              + " fov=" + Cam.fieldOfView.ToString("F1")
-                              + " ground=" + GroundShot + " frozen=" + Frozen);
+                //
+                // Printed at the end of LateUpdate, not here. Build 14 read this line as proof that
+                // a pose key had moved the camera and got the camera from before the pose: Tick runs
+                // before LateUpdate, and the ground poses are applied in LateUpdate, so every pose
+                // plate was measured one frame behind the frame it was photographing.
+                _camPrint = true;
             }
             if (Frozen) return;
             if (PhotoMode && FreeCamera)
@@ -206,6 +215,18 @@ namespace L7it
         }
 
         public void LateUpdate()
+        {
+            LateUpdateCamera();
+            if (!_camPrint) return;
+            _camPrint = false;
+            if (Cam == null) return;
+            Debug.Log("[L7it] cam pos=" + Cam.transform.position.ToString("F3")
+                      + " rot=" + Cam.transform.eulerAngles.ToString("F2")
+                      + " fov=" + Cam.fieldOfView.ToString("F1")
+                      + " ground=" + GroundShot + " frozen=" + Frozen);
+        }
+
+        void LateUpdateCamera()
         {
             if (Cam == null) return;
 
