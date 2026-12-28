@@ -179,21 +179,38 @@ jobs:
             echo "::error::the web build is not being served at 8080"; exit 1
           fi
           echo "--- run capture (CDP, no npm) ---"
-          # Never let a hung CDP session eat the job. The cap is 25 minutes because the capture
-          # itself is budgeted inside shoot.js (a 780 s deadline that skips the optional passes),
-          # and a 900 s outer cap killed a good run at 12:12 on a tree that had already compiled.
+          # Never let a hung CDP session eat the job. The cap is 40 minutes because the capture
+          # itself is budgeted inside shoot.js (a 2100 s deadline that skips the optional passes),
+          # and the outer cap has now killed two good runs: 900 s at 12:12 and 1500 s at 14:13,
+          # the second one mid-beat with every plate before it written and measured.
           # A capture that loses a plate, writes one frame under two names, or shoots a pose from
           # the wrong camera is a failed build, not a green one. This used to end in
           # `|| echo "capture exited $?"`, which swallowed the status: the guard in shoot.js could
           # fire, print its reason, exit 1, and the job still reported success. The deadline skips
           # in shoot.js exit 0, so a dropped 2D art pass stays a budget trade and not a fault.
+          # The annotation has to name the plate. shoot.js prints `SHOT FAILED <plate>: <reason>` for
+          # every fault and one `CAPTURE INCOMPLETE:` line naming all of them, but this step used to
+          # replace all of that with one generic sentence - so a red run read the same whether the
+          # camera never moved, a frame repeated another, or the pose was swallowed, and the only way
+          # to find out which was to open a 1.4 MB log. The output is teed so the annotation can
+          # quote the first fault while the log still streams.
           set +e
-          timeout 1500 node scripts/capture.js http://127.0.0.1:8080/index.html shots
-          capture_rc=$?
+          timeout 2400 node scripts/capture.js http://127.0.0.1:8080/index.html shots 2>&1 | tee /tmp/capture.log
+          capture_rc=${PIPESTATUS[0]}
           set -e
           echo "capture exited $capture_rc"
           if [ "$capture_rc" -ne 0 ]; then
-            echo "::error::capture exited $capture_rc - a plate failed, repeated another plate, or did not move the camera"
+            first=$(grep -m1 '^SHOT FAILED ' /tmp/capture.log | cut -c1-400 || true)
+            total=$(grep -c '^SHOT FAILED ' /tmp/capture.log || true)
+            [ -n "$total" ] || total=0
+            if [ -z "$first" ]; then
+              first=$(grep -m1 '^CAPTURE INCOMPLETE: ' /tmp/capture.log | cut -c1-400 || true)
+            fi
+            if [ -n "$first" ]; then
+              echo "::error::capture exited $capture_rc - $total plate(s) failed. First: $first"
+            else
+              echo "::error::capture exited $capture_rc - a plate failed, repeated another plate, or did not move the camera"
+            fi
             exit 1
           fi
           echo "--- what we got ---"
