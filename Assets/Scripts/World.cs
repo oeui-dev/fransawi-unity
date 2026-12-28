@@ -832,7 +832,7 @@ namespace L7it
             }
 
             // Bennis at the board
-            var bennis = Cast3D.Spawn("bennis", new Vector3(side * (FacadeX + 1.05f), SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
+            var bennis = Cast3D.Spawn("bennis", new Vector3(xIn - side * 0.95f, SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
             if (bennis != null)
             {
                 bennis.transform.SetParent(Root, true);
@@ -841,14 +841,14 @@ namespace L7it
             }
 
             // Salma at the front desk
-            var salma = Cast3D.Spawn("salma", new Vector3(side * (FacadeX + 2.0f), SidewalkY, cz - rw * 0.26f), side > 0 ? 270f : 90f);
+            var salma = Cast3D.Spawn("salma", new Vector3(xIn - side * 4.0f, SidewalkY, cz - rw * 0.26f), side > 0 ? 270f : 90f);
             if (salma != null) salma.transform.SetParent(Root, true);
 
             // two other students
             for (int i = 0; i < 2; i++)
             {
                 var st = Cast3D.Spawn(i == 0 ? "mehdi" : "karim",
-                    new Vector3(side * (FacadeX + 3.4f + i * 1.4f), SidewalkY, cz + (i == 0 ? rw * 0.26f : -rw * 0.26f)), side > 0 ? 270f : 90f);
+                    new Vector3(xIn - side * (4.5f - i * 1.5f), SidewalkY, cz + (i == 0 ? rw * 0.26f : -rw * 0.26f)), side > 0 ? 270f : 90f);
                 if (st != null) st.transform.SetParent(Root, true);
             }
 

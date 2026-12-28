@@ -63,9 +63,12 @@ namespace L7it
                     // of twelve characters ever reached "settled". Skip it, and say so once.
                     if (!mf.sharedMesh.isReadable)
                     {
+                        // A warning, not a log, and it says what was not done. A guard that gives up
+                        // quietly is a guard that reports success by not measuring: six characters
+                        // printed "skip" on the street plates while their plates were called settled.
                         if (_unreadable.Add(mf.sharedMesh.name))
-                            Debug.Log("[L7it] footplant skip " + mf.sharedMesh.name
-                                      + " on " + name + " - mesh is not readable, so its vertices cannot be measured");
+                            Debug.LogWarning("[L7it] footplant skip " + mf.sharedMesh.name
+                                             + " on " + name + " - mesh is not readable, the foot was NOT measured for this character");
                         continue;
                     }
                     var v = mf.sharedMesh.vertices;
@@ -100,9 +103,13 @@ namespace L7it
                 {
                     Done = true;
                     Note = "settled";
+                    // ground= and posY= are here because one character settled at min=400.002 while
+                    // every other settled at 0.160, and nothing in the line said which ground it had
+                    // been asked to stand on. Now the line carries the question and the answer.
                     Debug.Log("[L7it] footplant " + name + " settled min=" + minY.ToString("0.000")
                               + " h=" + LastHeight.ToString("0.000") + " scale=" + LastScale.ToString("0.000")
-                              + " verts=" + verts + " renderers=" + renderers);
+                              + " verts=" + verts + " renderers=" + renderers
+                              + " ground=" + GroundY.ToString("0.000") + " posY=" + transform.position.y.ToString("0.000"));
                 }
                 return;
             }

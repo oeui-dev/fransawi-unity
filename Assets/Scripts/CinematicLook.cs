@@ -58,10 +58,11 @@ namespace L7it
             // The user's spec, applied verbatim: Directional light rotation X 35, Y -40, colour #FFD9B0,
             // intensity 2.5, soft shadows. Elevation/Azimuth feed the same forward vector Unity's Euler
             // (35,-40,0) produces, so these are his numbers, not a lookalike.
-            // 35 is also the right number for this street: the facades are 16.8 m apart (World.FacadeX
-            // 8.4), so a 12 m facade needs atan(12/16.8) = 35.5 degrees to clear the road. Below that the
-            // whole street floor sits in the opposite building's shadow, which is why 8 and 16 degrees
-            // measured a black road no matter what the exposure was.
+            // 35 is also the right number for this street: the facades are 2 x World.FacadeX apart, so a
+            // 12 m facade needs atan(12 / (2 x FacadeX)) to clear the road - 35.5 degrees on the 8.4 m
+            // street and about 63 on the re-cut 3.0 m one. Below that the whole street floor sits in the
+            // opposite building's shadow, which is why 8 and 16 degrees measured a black road no matter
+            // what the exposure was.
             p.Elevation = 35f; p.Azimuth = -40f;
             p.SunColor = new Color(1f, 0.851f, 0.690f);      // #FFD9B0
             p.SunIntensity = 2.5f;
@@ -623,6 +624,40 @@ namespace L7it
             return p;
         }
 
+        // Writing ambientMode every frame invalidates Unity's ambient probe, and the probe is only
+        // rebuilt when DynamicGI.UpdateEnvironment() runs - so most frames rendered against a zero
+        // probe and every shaded surface landed on the film-black floor (measured: p25 = 0.027 on the
+        // ground plates, which is exactly the floor, while a 0.40 albedo under #7A8BA8 cannot be).
+        // Write the ambient only when it actually changes, rebuild the probe once, and log the DC term
+        // so the next console states whether the probe is real instead of raising another theory.
+        AmbientMode _ambMode = (AmbientMode)(-1);
+        Color _ambSky, _ambEquator, _ambGround;
+        float _ambIntensity = -1f;
+
+        void SetAmbient(AmbientMode mode, Color sky, Color equator, Color ground, float intensity)
+        {
+            if (mode == _ambMode
+                && Mathf.Approximately(intensity, _ambIntensity)
+                && sky == _ambSky && equator == _ambEquator && ground == _ambGround) return;
+
+            _ambMode = mode; _ambIntensity = intensity;
+            _ambSky = sky; _ambEquator = equator; _ambGround = ground;
+
+            RenderSettings.ambientMode = mode;
+            RenderSettings.ambientIntensity = intensity;
+            RenderSettings.ambientSkyColor = sky;
+            RenderSettings.ambientEquatorColor = equator;
+            RenderSettings.ambientGroundColor = ground;
+            DynamicGI.UpdateEnvironment();
+
+            var probe = RenderSettings.ambientProbe;
+            Debug.Log("[L7it] ambient set: mode=" + mode
+                      + " intensity=" + intensity.ToString("0.00")
+                      + " sky=" + sky.r.ToString("0.000") + "/" + sky.g.ToString("0.000") + "/" + sky.b.ToString("0.000")
+                      + " ground=" + ground.r.ToString("0.000") + "/" + ground.g.ToString("0.000") + "/" + ground.b.ToString("0.000")
+                      + " probeDC=" + probe[0, 0].ToString("0.000") + "/" + probe[1, 0].ToString("0.000") + "/" + probe[2, 0].ToString("0.000"));
+        }
+
         void Apply(Preset p)
         {
             float e = p.Elevation * Mathf.Deg2Rad;
@@ -676,26 +711,25 @@ namespace L7it
 
             if (p.SkyboxAmbient > 0.5f)
             {
-                RenderSettings.ambientMode = AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = p.Ambient * 0.85f * Mathf.Max(0.35f, Settings.brightness);
+                SetAmbient(AmbientMode.Skybox, p.AmbientTint, p.AmbientTint, p.AmbientTint,
+                           p.Ambient * 0.85f * Mathf.Max(0.35f, Settings.brightness));
+            }
+            else if (p.AmbientIntensity > 0f)
+            {
+                // Hemisphere: sky above, warm ground below, equator between them. A shadowed wall
+                // still picks up the sky half and a shadowed floor picks up the warm half, which is
+                // what stops the shade going to a single flat grey.
+                SetAmbient(AmbientMode.Trilight,
+                           p.AmbientTint * p.AmbientIntensity,
+                           Color.Lerp(p.AmbientTint, p.AmbientGround, 0.5f) * p.AmbientIntensity,
+                           p.AmbientGround * p.AmbientIntensity,
+                           1f);
             }
             else
             {
+                // Night and the interior keep the old flat path untouched.
                 RenderSettings.ambientMode = AmbientMode.Flat;
-                if (p.AmbientIntensity > 0f)
-                {
-                    // Hemisphere: sky above, warm ground below, equator between them. A shadowed wall
-                    // still picks up the sky half and a shadowed floor picks up the warm half, which is
-                    // what stops the shade going to a single flat grey.
-                    RenderSettings.ambientMode = AmbientMode.Trilight;
-                    RenderSettings.ambientSkyColor = p.AmbientTint * p.AmbientIntensity;
-                    RenderSettings.ambientEquatorColor = Color.Lerp(p.AmbientTint, p.AmbientGround, 0.5f) * p.AmbientIntensity;
-                    RenderSettings.ambientGroundColor = p.AmbientGround * p.AmbientIntensity;
-                }
-                else
-                {
-                    RenderSettings.ambientLight = p.AmbientTint * (p.Ambient * 3.2f);
-                }
+                RenderSettings.ambientLight = p.AmbientTint * (p.Ambient * 3.2f);
             }
             RenderSettings.reflectionIntensity = Mathf.Lerp(0.18f, 0.55f, p.SkyboxAmbient);
 
@@ -834,17 +868,24 @@ namespace L7it
                 case 0: // a face, lit by whatever is on
                     Game.Player.FreezeCamera(pp + new Vector3(0f, 1.58f, -1.7f), pp + new Vector3(0f, 1.56f, 0f), 34f);
                     break;
+                // These three used to be hard-coded at x -6.0, -7.4 and -4.6 looking at -8.4, which
+                // was the west facade when FacadeX was 8.4. The street was re-cut to FacadeX 3.0, so all
+                // three cameras ended up inside the building pointing at masonry. They are now written
+                // against World.FacadeX and stay in front of the wall at any street width.
                 case 1: // Hassan's door
-                    Game.Player.FreezeCamera(new Vector3(-6.0f, 1.62f, -39.6f), new Vector3(-8.4f, 1.75f, -42.6f), 40f);
+                    Game.Player.FreezeCamera(new Vector3(-(World.FacadeX - 1.6f), 1.62f, -39.6f),
+                                             new Vector3(-World.FacadeX, 1.75f, -42.6f), 40f);
                     break;
                 case 2: // the zellij round the door
-                    Game.Player.FreezeCamera(new Vector3(-7.4f, 1.45f, -41.2f), new Vector3(-8.4f, 2.30f, -42.9f), 32f);
+                    Game.Player.FreezeCamera(new Vector3(-(World.FacadeX - 1.0f), 1.45f, -41.2f),
+                                             new Vector3(-World.FacadeX, 2.30f, -42.9f), 32f);
                     break;
                 case 3: // the plaque at the derb mouth
                     Game.Player.FreezeCamera(new Vector3(1.9f, 1.75f, -73.6f), new Vector3(-2.5f, 2.55f, -75.6f), 42f);
                     break;
                 default: // Fatima's stall
-                    Game.Player.FreezeCamera(new Vector3(-4.6f, 1.45f, -41.0f), new Vector3(-6.8f, 1.05f, -43.2f), 40f);
+                    Game.Player.FreezeCamera(new Vector3(-(World.FacadeX - 2.0f), 1.45f, -41.0f),
+                                             new Vector3(-World.FacadeX, 1.05f, -43.2f), 40f);
                     break;
             }
             Debug.Log("[L7it] look closeup=" + _closeup);

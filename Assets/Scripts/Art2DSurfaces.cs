@@ -47,6 +47,13 @@ namespace L7it
                     sample.Add(mat.name + " -> " + (probe == null ? "none" : probe));
                 }
 
+                // If this renderer already wears a real texture - the film surfaces EnvArt put
+                // on it, or an artist's own - leave it alone. Without this the pass hands a
+                // 1024 placeholder back over a 2048 film surface and calls it a fill, which is
+                // exactly what it did to the road on the first build that ran it.
+                var current = mat.mainTexture as Texture2D;
+                if (current != null && current.width >= 2048) { skipped++; continue; }
+
                 string slot = Mats.SlotFor(mat.name);
                 if (slot == null && mat.name.StartsWith("photo_")) slot = mat.name.Substring(6);
                 if (slot == null) continue;

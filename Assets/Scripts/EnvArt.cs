@@ -676,27 +676,60 @@ namespace L7it
         // cobble in the derb, then Surfaces textures them by slot as it does everything else.
         static void GroundSkin(Transform root)
         {
-            // 45% black on an already dark asphalt photograph made the road a black plane in the
-            // ground plates: it swallowed the markings and read as absence, not as tarmac.
-            var road = Mats.Tinted("Asphalt033_v0", Palette.Tint(Palette.WallOchre) * 0.82f + Color.black * 0.18f);
+            // The road was one 156 m box with one material, and tinting asphalt 82% ochre turned it
+            // tan: that is the "flat tan panels" in the ground plate. Three changes, none of which
+            // moves the map: a near-neutral asphalt tint, and the road surface rebuilt as eleven
+            // segments cycling four tints with alternate UV direction, so no two neighbours repeat.
+            var rng = new System.Random(881);
+            Color baseTint = new Color(0.62f, 0.61f, 0.58f);
+            var roadM = new Material[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float k = 0.88f + i * 0.06f;
+                roadM[i] = Mats.Tinted("Asphalt033_v" + i, new Color(baseTint.r * k, baseTint.g * k, baseTint.b * (k - 0.015f)));
+            }
             var walk = Mats.Tinted("PavingStones152_v0", new Color(0.80f, 0.77f, 0.71f));
-            // film_cobble resolves now, so the derb floor is cobble again, tinted warm: a derb is
-            // worn stone underfoot with earth at the edges, not concrete.
             var derb = Mats.Tinted("Cobble001_v0", new Color(0.80f, 0.73f, 0.62f));
-            int r = 0, w = 0, d = 0;
+
+            int r = 0, w = 0, d = 0, seg = 0;
             var rends = root.GetComponentsInChildren<MeshRenderer>(true);
+            var roadBounds = new List<Bounds>();
             for (int i = 0; i < rends.Length; i++)
             {
                 var b = rends[i].bounds;
-                if (b.size.y > 0.30f) continue;                 // not a horizontal slab
-                if (b.size.z < 18f || b.size.x < 0.5f) continue; // not a street-long surface (a 0.8 m pavement counts)
+                if (b.size.y > 0.30f) continue;
+                if (b.size.z < 18f || b.size.x < 0.5f) continue;
                 if (b.center.y > 0.40f) continue;
-                if (b.center.z < World.ZMin + 1.0f) { rends[i].sharedMaterial = derb; d++; }
-                else if (Mathf.Abs(b.center.x) < World.RoadHalf * 0.6f && b.size.x > World.RoadHalf)
-                { rends[i].sharedMaterial = road; r++; }
-                else { rends[i].sharedMaterial = walk; w++; }
+                if (b.center.z < World.ZMin + 1.0f) { rends[i].sharedMaterial = derb; d++; continue; }
+                if (Mathf.Abs(b.center.x) < World.RoadHalf * 0.6f && b.size.x > World.RoadHalf)
+                {
+                    roadBounds.Add(b);
+                    rends[i].enabled = false;                 // its collider is a separate object
+                    r++;
+                    continue;
+                }
+                rends[i].sharedMaterial = walk; w++;
             }
-            Debug.Log("[L7it] EnvArt ground skin: asphalt " + r + ", paving " + w + ", derb " + d);
+
+            // rebuild each road run as segments: same footprint, four tints, alternating direction
+            for (int i = 0; i < roadBounds.Count; i++)
+            {
+                var b = roadBounds[i];
+                float z0 = b.min.z, z1 = b.max.z;
+                float len = (z1 - z0) / 11f;
+                for (int k = 0; k < 11; k++)
+                {
+                    float zc = z0 + len * (k + 0.5f);
+                    var q = B.Box(root, roadM[(k + i) % 4],
+                                  new Vector3(b.center.x, 0.001f, zc),
+                                  new Vector3(b.size.x, 0.02f, len + 0.12f),
+                                  Quaternion.Euler(0f, (k % 2 == 0) ? 0f : 180f, 0f));
+                    seg++;
+                }
+            }
+
+            Debug.Log("[L7it] EnvArt ground skin: asphalt " + r + " runs in " + seg + " segments, paving "
+                      + w + ", derb " + d);
         }
 
         public static void Surfaces(Transform root)

@@ -56,6 +56,26 @@ namespace L7it
             }
         }
 
+        // A flat tangent-space normal: (0.5, 0.5, 1) unpacks to straight out of the surface. Same
+        // reason as White. A shader that samples a null normal map gets black, UnpackNormal turns
+        // black into a normal pointing down into the body, and the whole character is lit as if its
+        // surface faced somewhere else - which is what flattened every face into an egg.
+        static Texture2D _flatN;
+        static Texture2D FlatNormal
+        {
+            get
+            {
+                if (_flatN == null)
+                {
+                    _flatN = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                    _flatN.SetPixel(0, 0, new Color(0.5f, 0.5f, 1f, 1f));
+                    _flatN.Apply();
+                    _flatN.name = "flat_normal";
+                }
+                return _flatN;
+            }
+        }
+
         static Material Make(string key, string texName, string normalName, Color tint, float smooth, float bump)
         {
             if (Cache.TryGetValue(key, out var cached)) return cached;
@@ -109,6 +129,27 @@ namespace L7it
         // The skin material: L7it/Skin, which is wrap diffuse, a red transmission term, pores and
         // an oil band across the forehead and nose. oilY and oilBand are in object space, taken
         // from the body's own bounds so it follows the height of whoever wears it.
+        // The skin normal map the code asked for was never in the project: `skin_f_normal` and
+        // `skin_m_normal` do not exist, so SetTexture("_BumpMap", null) unbound the map and the
+        // shader sampled black. UnpackNormal(black) is a normal pointing into the body, so every
+        // character was lit as if the surface faced somewhere it does not - which is why a head
+        // with a 49 mm nose and a real jaw rendered as a smooth egg, and why the arms ended in
+        // tubes. Ask for the body's own normal atlas, then a flat one, and never bind null.
+        static Texture2D ResolveSkinNormal(bool female)
+        {
+            var t = Resources.Load<Texture2D>(BodyDir + (female ? "skin_f_normal" : "skin_m_normal"));
+            if (t == null) t = Resources.Load<Texture2D>(BodyDir + "T_Body_Normal");
+            if (t == null) t = FlatNormal;
+            if (!LoggedNormals)
+            {
+                LoggedNormals = true;
+                Debug.Log("[L7it] skin normal <- " + t.name);
+            }
+            return t;
+        }
+
+        static bool LoggedNormals;
+
         public static Material Skin(string id, Color skin, bool female, float oilY, float oilBand)
         {
             string normal = BodyDir + (female ? "skin_f_normal" : "skin_m_normal");
@@ -145,7 +186,7 @@ namespace L7it
                 var m = new Material(shader) { name = key };
                 var albedoTex = string.IsNullOrEmpty(albedoPath) ? null : Resources.Load<Texture2D>(albedoPath);
                 m.SetTexture("_MainTex", albedoTex != null ? albedoTex : White);
-                m.SetTexture("_BumpMap", Resources.Load<Texture2D>(normal));
+                m.SetTexture("_BumpMap", ResolveSkinNormal(female));
                 var pores = Resources.Load<Texture2D>(BodyDir + "pores_normal");
                 if (pores != null) m.SetTexture("_PoreMap", pores);
                 m.SetColor("_Color", tintSh);
@@ -486,6 +527,7 @@ namespace L7it
 
             if (head != null && !string.IsNullOrEmpty(look.hairMesh) && look.headwear == Headwear.None) GraftHair(go, body, head, look, hair);
             if (head != null && !string.IsNullOrEmpty(look.beardMesh)) GraftHair(go, body, head, look, hair, look.beardMesh, true);
+            if (head != null) FaceReport(go, body, head, look);
 
             // A robe or a coat is silhouette, not colour: a skirt hanging from the hips.
             if (pelvis != null && look.skirt > 0.01f && SkirtsEnabled)
@@ -623,15 +665,28 @@ namespace L7it
 
             var dominant = DominantBones(body);
 
-            // Folds: a low-frequency push along the normal, so the garment has soft creases
-            // instead of following the skin like shrink-wrap. Two waves at different scales.
+            // Folds: cloth hangs and creases. The first version used p.y as height and p.x/p.z as
+            // girth, which means nothing on a Z-up mesh - the creases ran across the body instead
+            // of down it - and 6 mm of amplitude is invisible at three metres. Now the up axis
+            // decides what a crease is: folds run vertically around the girth, they drift as they
+            // climb, they open out toward the hem where the cloth is free, and a coat creases
+            // deeper than a tee.
             var folded = new Vector3[verts.Length];
+            int h0 = up == 0 ? 1 : 0;
+            int h1 = up == 2 ? 1 : 2;
+            float foldAmp = name == "coat" ? 0.014f
+                          : name == "trousers" ? 0.010f
+                          : name == "shirt" ? 0.009f
+                          : 0.002f;
             for (int i = 0; i < verts.Length; i++)
             {
                 var p = verts[i];
-                float f = Mathf.Sin(p.y * 22f + p.x * 9f) * Mathf.Sin(p.z * 17f + p.y * 6f);
-                float g = Mathf.Sin(p.y * 7f + p.z * 5f) * 0.6f;
-                folded[i] = norms[i] * ((f * 0.6f + g) * 0.006f);
+                float h = UpOf(p, up);
+                float a = Mathf.Atan2(p[h1], p[h0]);
+                float t = refY > bottomY ? Mathf.Clamp01((refY - h) / Mathf.Max(0.05f, refY - bottomY)) : 0.4f;
+                float crease = Mathf.Sin(a * 11f + h * 3.1f) * 0.65f + Mathf.Sin(a * 19f - h * 5.3f) * 0.35f;
+                float band = Mathf.Sin(h * 34f) * 0.25f;
+                folded[i] = norms[i] * ((crease + band) * foldAmp * (0.55f + 0.45f * t));
             }
 
             int[] remap = new int[verts.Length];
@@ -853,13 +908,11 @@ namespace L7it
                     mesh = sm.sharedMesh;
                     baked = new Mesh();
                     sm.BakeMesh(baked);
-                    // BakeMesh answers in the renderer's own space, and the pack's hair prefab is
-                    // not at the origin with no rotation. Move the vertices into the body
-                    // renderer's space once, here, so everything below is one coordinate system.
-                    var toBody = body.transform.worldToLocalMatrix * sm.transform.localToWorldMatrix;
-                    var mv = baked.vertices;
-                    for (int i = 0; i < mv.Length; i++) mv[i] = toBody.MultiplyPoint3x4(mv[i]);
-                    baked.vertices = mv;
+                    // No transform here on purpose. The pack's hair vertices are already in the same
+                    // model space as the body mesh - identity parenting in build 9 put the caps
+                    // upright, just 0.4 m too high - so the only thing that needs correcting is
+                    // the offset, and that is the snap below. Applying the prefab's own renderer
+                    // transform here is what threw the hair 400 units out of the frame in v5.
                     baked.RecalculateBounds();
                     break;
                 }
@@ -883,7 +936,7 @@ namespace L7it
             var hb = baked.bounds;
             float width = 0.02f;
             for (int a = 0; a < 3; a++) if (a != up) width = Mathf.Max(width, hb.size[a]);
-            float scale = Mathf.Clamp(2.15f * skullR / width, 0.35f, isBeard ? 1.6f : 2.5f);
+            float scale = Mathf.Clamp(2.15f * skullR / width, 0.90f, 1.15f);
             // A cap sits on the crown; a beard hangs on the jaw. Both are the skull, offset along up.
             Vector3 target = skullC + upv * (skullR * (isBeard ? -0.30f : 0.34f));
 
@@ -898,11 +951,54 @@ namespace L7it
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
             Object.Destroy(inst);
+            // Build 11 put hair on every character and no frame ever showed any. This line says
+            // what the hair object actually became: how many renderers it carries, what material
+            // and shader, whether Unity considers it visible, and where it sits in the world. A
+            // hair that is built, named, positioned and invisible reads differently from a hair
+            // that was never built, and only this separates the two.
+            var hbw = mr.bounds;
+            Debug.Log("[L7it] hairdraw " + look.id + " <- " + name
+                      + " renderers=" + holder.GetComponentsInChildren<Renderer>(true).Length
+                      + " mat=" + (mr.sharedMaterial != null ? mr.sharedMaterial.name : "none")
+                      + " shader=" + (mr.sharedMaterial != null && mr.sharedMaterial.shader != null ? mr.sharedMaterial.shader.name : "none")
+                      + " visible=" + mr.isVisible + " enabled=" + mr.enabled
+                      + " readable=" + baked.isReadable + " verts=" + baked.vertexCount
+                      + " wbC=" + hbw.center.ToString("F3") + " wbS=" + hbw.size.ToString("F3")
+                      + " wbToSkull=" + (hbw.center - skullC).magnitude.ToString("F3"));
             Debug.Log("[L7it] hair " + look.id + " <- " + name + " verts=" + mesh.vertexCount
                       + " hbC=" + hb.center.ToString("F3") + " hbS=" + hb.size.ToString("F3")
                       + " scale=" + scale.ToString("F3") + " skullC=" + skullC.ToString("F3")
                       + " skullR=" + skullR.ToString("F3") + " at=" + target.ToString("F3")
                       + (isBeard ? " beard" : " hair"));
+        }
+
+        // Is there a face on this head, or only a skull? Two causes look identical from outside -
+        // the body mesh has no nose and no mouth, or it has them and they are not drawn - so count
+        // the vertices that would have to be a nose. Charart's own measurement says 403 midline
+        // vertices sit more than 15 mm forward of the eye plane, so a correct build prints a few
+        // hundred here. A near-zero count means the geometry is gone, not that the light is wrong.
+        static void FaceReport(GameObject go, SkinnedMeshRenderer body, Transform head, Look look)
+        {
+            if (body == null || body.sharedMesh == null) { Debug.Log("[L7it] face " + look.id + " no body mesh"); return; }
+            var mesh = body.sharedMesh;
+            if (!mesh.isReadable) { Debug.Log("[L7it] face " + look.id + " body mesh not readable"); return; }
+            Vector3 skullC; float skullR;
+            if (!HeadSphere(body, out skullC, out skullR)) { skullC = Vector3.zero; skullR = 0.13f; }
+            var v = mesh.vertices;
+            float plane = skullC.z - skullR * 0.65f;
+            int band = 0, forward = 0;
+            float minZ = float.MaxValue;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (Mathf.Abs(v[i].y - skullC.y) > skullR * 0.55f) continue;
+                band++;
+                if (v[i].z < minZ) minZ = v[i].z;
+                if (v[i].z < plane) forward++;
+            }
+            Debug.Log("[L7it] face " + look.id + " verts=" + v.Length + " headband=" + band
+                      + " forward=" + forward + " minZ=" + minZ.ToString("F3")
+                      + " plane=" + plane.ToString("F3") + " skullC=" + skullC.ToString("F3")
+                      + " skullR=" + skullR.ToString("F3"));
         }
 
         // The head's own bounds, taken from the vertices the skeleton says belong to the head.

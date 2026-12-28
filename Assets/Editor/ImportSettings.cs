@@ -18,6 +18,14 @@ namespace L7it.EditorTools
         const string TakeList = "Assets/Resources/animtakes.txt";
         const string ImportNote = "Assets/Resources/animimport.txt";
 
+        // Bump this whenever the import rules change. Unity only runs OnPreprocessModel when it
+        // (re)imports an asset, and an asset imported before a rule existed keeps the old settings
+        // for ever - which is why the eight Mixamo files imported as one-frame clips and kept the
+        // take name `mixamo.com` instead of the Mx_ name the rule gives them. The animation
+        // director found this; the 2K normal rule in this same file needs the same bump, so one
+        // version covers both and the next build reimports every model once.
+        public override uint GetVersion() { return 4; }
+
         void OnPreprocessModel()
         {
             var mi = (ModelImporter)assetImporter;
@@ -269,7 +277,7 @@ namespace L7it.EditorTools
             var ti = (TextureImporter)assetImporter;
             string p = assetPath.Replace('\\', '/');
 
-            bool art = p.Contains("/Art/") || p.Contains("/Models/");
+            bool art = p.Contains("/Art/") || p.Contains("/Models/") || p.Contains("/Resources/Textures/");
             if (!art) return;
 
             ti.mipmapEnabled = true;
@@ -285,11 +293,16 @@ namespace L7it.EditorTools
                 ti.wrapMode = TextureWrapMode.Clamp;
                 ti.mipmapEnabled = false;
             }
-            else if (p.Contains("_Normal") || p.Contains("NormalGL"))
+            else if (p.Contains("_Normal") || p.Contains("NormalGL") || p.EndsWith("_n.jpg") || p.EndsWith("_n.png"))
             {
+                // 2K, not 4K. The first packed-asset table off build 11 said the top thirty assets
+                // were all normal maps at 21.3 MB and 10.6 MB, 554 MB of a 974 MB build, and a 4K
+                // normal on a 3 m wall read at 2 m is detail nobody sees - it shows up as the
+                // stretched paving in 16-day-hud. Albedo stays at 4K: colour is what the eye reads.
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.sRGBTexture = false;
-                ti.maxTextureSize = 4096;
+                ti.maxTextureSize = 2048;
+                ti.anisoLevel = 8;
             }
             else if (p.Contains("_Roughness") || p.Contains("_Displacement"))
             {

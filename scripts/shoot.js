@@ -4,6 +4,7 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const url = process.argv[2] || 'http://127.0.0.1:8080/index.html';
 const out = process.argv[3] || 'shots';
@@ -60,6 +61,7 @@ async function main() {
       // warnings - and made a quiet log look like a system that had done nothing. The file
       // is capped at the last 20000 lines, never by dropping a prefix.
       gameLog.push(text);
+      if (text.indexOf('[L7it] cam pos=') >= 0) lastCam = text.replace(/^.*\[L7it\] cam /, 'cam ');
       if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
       if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
       if (gameLog.length % 50 === 0) {
@@ -117,11 +119,18 @@ async function main() {
   };
 
   const failed = [];
+  // What every plate actually was. A frame written under four names is the failure mode this
+  // build exists to kill: build 11 reported success while 06, 07, 10 and 12 were one image. Two
+  // guards, both structural - the pixels by hash, and the camera from the line PlayerRig prints
+  // on F2 immediately above each plate marker.
+  const plateHash = {};
+  const plateCam = {};
+  let lastCam = null;
   // Which frames this build needs. One build, one prompt: the four frames that answer the
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
   // overrides it for a one-off run.
   const WANT = new Set((process.env.SHOT_FRAMES ||
-    '16-day-hud,00-cast-sheet,01-spawn,07-ground-spawn,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
+    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
@@ -150,6 +159,9 @@ async function main() {
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
     const buf = Buffer.from(r.data, 'base64');
     fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+    plateHash[name] = crypto.createHash('md5').update(buf).digest('hex');
+    plateCam[name] = lastCam;
+    console.log('plate ' + name + ' md5=' + plateHash[name] + ' cam=' + (lastCam || 'unknown'));
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);
@@ -176,6 +188,22 @@ async function main() {
     return k;
   }
   const press = async (k) => { await keyDown(k); await sleep(80); await keyUp(k); await sleep(400); };
+  // Six frames 150 ms apart from one fixed camera: the only honest way to judge a walk. Stride
+  // match, foot contact and give-way all show up in a sequence, and none of them show up in a
+  // still. It skips cleanPage and the F2 count on purpose - a burst that spends 300 ms between
+  // frames is not a sequence.
+  const burst = async (prefix, n, gapMs) => {
+    for (let i = 0; i < n; i++) {
+      const name = prefix + '-' + i;
+      if (!WANT.has(name)) continue;
+      try { await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' }); } catch (e) { }
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
+      const buf = Buffer.from(r.data, 'base64');
+      fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+      console.log('shot ' + name + ' ' + buf.length + ' bytes');
+      await sleep(gapMs);
+    }
+  };
   const clickCentre = async () => {
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 640, y: 360, button: 'left', clickCount: 1 });
     await sleep(80);
@@ -214,10 +242,37 @@ async function main() {
   // Every ground pose is cleared with F4, not by pressing the same key again. A missed toggle
   // leaves the camera in the ground pose for the rest of the run, which is how 10-beat-matin came
   // out identical to 06-ground-derb on build 9 with no HUD on either.
-  await press('7'); await sleep(1200); await shot('05-ground-centre'); await press('F4'); await sleep(400);
-  await press('8'); await sleep(1200); await shot('06-ground-derb'); await press('F4'); await sleep(400);
+  // Every pose is entered the same way: clear with F4, press the key, and confirm the camera
+  // actually moved. A pose key that is swallowed used to cost a plate that looked like a shot -
+  // that is how four plates came out as one frame. If the camera has not moved the key is pressed
+  // once more, and if it still has not moved the run is failed rather than photographed.
+  const poseTo = async (key, label) => {
+    const before = lastCam;
+    await press('F4'); await sleep(350);
+    await press(key); await sleep(1300);
+    if (lastCam === before) {
+      console.log('pose ' + label + ': camera did not move on ' + key + ', pressing again');
+      await press('F4'); await sleep(350);
+      await press(key); await sleep(1600);
+    }
+    if (lastCam === before) {
+      failed.push('pose-' + label + ' (camera never moved from ' + before + ')');
+      console.error('SHOT FAILED pose-' + label + ': the camera did not move for key ' + key);
+    }
+    return lastCam;
+  };
+
+  await poseTo('7', 'ground-centre'); await shot('05-ground-centre');
+  await poseTo('8', 'ground-derb'); await shot('06-ground-derb');
   // the road under the camera, pitched down: the one frame that answers the texture question
-  await press('F3'); await sleep(1200); await shot('07-ground-spawn'); await press('F4'); await sleep(400);
+  await poseTo('F3', 'ground-spawn'); await shot('07-ground-spawn'); await press('F4'); await sleep(400);
+
+  // The crossing sequence: one fixed side-on camera at the derb mouth, six frames 150 ms apart.
+  // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
+  // plate is worth more than the first frame of a sequence.
+  await press('F5'); await sleep(1500);
+  await burst('08-cross', 6, 150);
+  await press('F5'); await sleep(400);
 
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
   await keyDown('Shift'); await keyDown('w'); await sleep(3200); await shot('03-run'); await keyUp('w'); await keyUp('Shift'); await sleep(900);
@@ -225,13 +280,13 @@ async function main() {
   await press('f'); await sleep(1800); await shot('04-photo-mode');
   await press('f'); await sleep(1000);
 
-  await press('1'); await sleep(2500); await shot('10-beat-matin');
+  await poseTo('1', 'beat-matin'); await sleep(1200); await shot('10-beat-matin');
   await press('e'); await sleep(1600); await shot('11-beat-matin-dialogue'); await press('Escape'); await sleep(800);
 
-  await press('2'); await sleep(2500); await shot('12-beat-omar');
+  await poseTo('2', 'beat-omar'); await sleep(1200); await shot('12-beat-omar');
   await press('e'); await sleep(1600); await shot('13-beat-omar-dialogue'); await press('Escape'); await sleep(800);
 
-  await press('3'); await sleep(2500); await shot('14-beat-salma');
+  await poseTo('3', 'beat-salma'); await sleep(1200); await shot('14-beat-salma');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
 
   // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
@@ -279,6 +334,31 @@ async function main() {
   }
   } else { console.log('skip the 2D art pass (deadline: ' + Math.round(left() / 1000) + ' s left)'); }
 
+  // The guard the whole build exists for: a plate that repeats another plate is not a shot.
+  // Reported per plate, failed loudly, and the run goes red - a green run that writes one frame
+  // under four names is worse than a red one, because it is believed.
+  const plateNames = Object.keys(plateHash);
+  const byHash = new Map();
+  for (const n of plateNames) {
+    const h = plateHash[n];
+    if (byHash.has(h)) failed.push(n + ' (identical pixels to ' + byHash.get(h) + ', md5 ' + h + ')');
+    else byHash.set(h, n);
+  }
+  const camNames = plateNames.filter(n => plateCam[n]);
+  if (camNames.length >= 2) {
+    const byCam = new Map();
+    for (const n of camNames) {
+      const c = plateCam[n];
+      if (byCam.has(c)) failed.push(n + ' (same camera as ' + byCam.get(c) + ': ' + c + ')');
+      else byCam.set(c, n);
+    }
+  } else {
+    console.log('WARNING: no [L7it] cam lines seen - the camera identity of the plates was not checked');
+  }
+  console.log('plate summary: ' + plateNames.length + ' plates, ' + byHash.size + ' distinct images, '
+              + new Set(camNames.map(n => plateCam[n])).size + ' distinct cameras');
+  for (const n of plateNames) console.log('  ' + n + '  md5=' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'));
+  try { fs.writeFileSync(path.join(out, 'plates.txt'), plateNames.map(n => n + '  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown')).join('\n') + '\n'); } catch (e) { }
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }
   try { ws.close(); } catch (e) {}
   proc.kill('SIGKILL');

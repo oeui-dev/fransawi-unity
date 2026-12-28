@@ -61,6 +61,10 @@ namespace L7it
             if (materialName.StartsWith("Plaster001")) return "wall_painted";
             if (materialName.StartsWith("Plaster")) return "wall_plaster";
             if (materialName.StartsWith("Metal")) return "shutter_metal";
+            // The shutters are not named Metal - they are five materials called CorrugatedSteel,
+            // three of them tinted variants, and none of them matched a rule, so the shutters were
+            // the one surface on the street with no photo on them at all.
+            if (materialName.StartsWith("CorrugatedSteel")) return "shutter_metal";
             if (materialName.StartsWith("Wood")) return "door_wood";
             if (materialName.StartsWith("Tiles")) return "zellige_tiles";
             if (materialName.StartsWith("PavingStones")) return "paving";

@@ -87,6 +87,9 @@ namespace L7it
             // which is what happened on build 9 - 10-beat-matin came out as 06-ground-derb. This
             // is the unconditional way out, and the capture presses it after every ground plate.
             if (Input.GetKeyDown(KeyCode.F4)) GroundShot = 0;
+            // 4 is the crossing camera: fixed, side-on to the derb mouth, for judging a walk as a
+            // sequence rather than a still. F5 flips it, F4 still clears everything.
+            if (Input.GetKeyDown(KeyCode.F5)) GroundShot = GroundShot == 4 ? 0 : 4;
             // A frame's first question is whether the things in it are drawn at all, and the answer
             // belongs next to the picture, not in an argument afterwards. shoot.js presses 0
             // immediately before every shot, so `[L7it] vis visible=N of M` lands on its own line
@@ -98,6 +101,15 @@ namespace L7it
             {
                 CountVisible();
                 Debug.Log("[L7it] vis visible=" + _rendVis + " of " + _rendTotal);
+                // The plate's camera, printed with the plate. Build 11 wrote four plates that were
+                // one frame and nothing in the log said the camera had not moved, so the harness
+                // believed it. shoot.js now reads this line and fails the run when two plates share
+                // a camera; a plate that did not move is a fault, not a picture.
+                if (Cam != null)
+                    Debug.Log("[L7it] cam pos=" + Cam.transform.position.ToString("F3")
+                              + " rot=" + Cam.transform.eulerAngles.ToString("F2")
+                              + " fov=" + Cam.fieldOfView.ToString("F1")
+                              + " ground=" + GroundShot + " frozen=" + Frozen);
             }
             if (Frozen) return;
             if (PhotoMode && FreeCamera)
@@ -199,6 +211,17 @@ namespace L7it
                 // The third pose is the one the road has been argued about without: standing where
                 // the player stands, pitched down at the ground under the camera. Every other plate
                 // looks at the horizon, where the road is a thin band at the bottom of the frame.
+                // The crossing camera. The derb's mouth is at x = -3.42 and the alley runs west,
+                // so this stands eight metres south of the mouth at eye height looking north across
+                // it: anyone walking in or out crosses the frame side-on. First attempt - the plate
+                // decides, and if it shows a wall the number that moves is the z of this position.
+                if (GroundShot == 4)
+                {
+                    Cam.transform.position = new Vector3(-3.42f, 1.55f, -50f);
+                    Cam.transform.rotation = Quaternion.Euler(5f, 180f, 0f);
+                    Cam.fieldOfView = 50f;
+                    return;
+                }
                 if (GroundShot == 3)
                 {
                     Cam.transform.position = transform.position + Vector3.up * 1.55f;

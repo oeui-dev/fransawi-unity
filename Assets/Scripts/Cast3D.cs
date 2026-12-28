@@ -487,6 +487,26 @@ namespace L7it
 
             Debug.Log("[L7it] cast " + look.id + " h=" + h.ToString("F2") + " head=" + (head != null) + " spine=" + (spine != null) +
                       " neck=" + (neck != null) + " hair=" + look.hair + " top=" + look.top);
+            // What this character actually hangs off, and what the footplant guard will walk. Every
+            // cast member reports a renderer whose mesh is "Combined Mesh (root: Street) N", which
+            // cannot be read, so the guard cannot measure its feet - and nothing in the project
+            // says how a street batch ends up inside a character. The parent chain answers it in
+            // one line whether it reads "< Street" or "< scene root".
+            var chain = new System.Text.StringBuilder();
+            for (var tr = go.transform; tr != null; tr = tr.parent) chain.Append(tr.name).Append(" < ");
+            chain.Append("end");
+            var meshes = new System.Text.StringBuilder();
+            int nr = 0;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                nr++;
+                string mn = "none";
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) mn = mf.sharedMesh.name;
+                else if (r is SkinnedMeshRenderer s2 && s2.sharedMesh != null) mn = s2.sharedMesh.name;
+                meshes.Append(mn).Append(';');
+            }
+            Debug.Log("[L7it] casttree " + look.id + " chain=" + chain + " renderers=" + nr + " meshes=" + meshes);
             return go;
         }
 
