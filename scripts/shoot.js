@@ -168,7 +168,7 @@ async function main() {
     try { return JSON.parse(r.result.value); } catch (e) { return { c: false, w: 0 }; }
   };
 
-  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114 };
+  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   function codeOf(k) {
@@ -211,10 +211,13 @@ async function main() {
 
   // Ground level, looking down the street, for checking texture tiling. The pose lives in
   // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
-  await press('7'); await sleep(1200); await shot('05-ground-centre'); await press('7'); await sleep(400);
-  await press('8'); await sleep(1200); await shot('06-ground-derb'); await press('8'); await sleep(400);
+  // Every ground pose is cleared with F4, not by pressing the same key again. A missed toggle
+  // leaves the camera in the ground pose for the rest of the run, which is how 10-beat-matin came
+  // out identical to 06-ground-derb on build 9 with no HUD on either.
+  await press('7'); await sleep(1200); await shot('05-ground-centre'); await press('F4'); await sleep(400);
+  await press('8'); await sleep(1200); await shot('06-ground-derb'); await press('F4'); await sleep(400);
   // the road under the camera, pitched down: the one frame that answers the texture question
-  await press('F3'); await sleep(1200); await shot('07-ground-spawn'); await press('F3'); await sleep(400);
+  await press('F3'); await sleep(1200); await shot('07-ground-spawn'); await press('F4'); await sleep(400);
 
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
   await keyDown('Shift'); await keyDown('w'); await sleep(3200); await shot('03-run'); await keyUp('w'); await keyUp('Shift'); await sleep(900);

@@ -353,7 +353,7 @@ namespace L7it.EditorTools
                 for (int j = 0; j < contents.Length; j++)
                 {
                     long bytes = (long)contents[j].packedSize;
-                    var path = contents[j].sourcePath;
+                    var path = contents[j].sourceAssetPath;
                     if (string.IsNullOrEmpty(path)) path = "(no source path)";
                     long cur;
                     merged.TryGetValue(path, out cur);

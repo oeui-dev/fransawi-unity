@@ -23,6 +23,7 @@ namespace L7it
 
         int _frames, _stable;
         Mesh _baked;
+        readonly System.Collections.Generic.HashSet<string> _unreadable = new System.Collections.Generic.HashSet<string>();
 
         void LateUpdate()
         {
@@ -56,6 +57,17 @@ namespace L7it
                 {
                     var mf = r.GetComponent<MeshFilter>();
                     if (mf == null || mf.sharedMesh == null) continue;
+                    // A mesh from a non-readable FBX throws on .vertices, and the throw aborts this
+                    // whole LateUpdate - so that character never settles and nobody is told. Hair and
+                    // the stand-in bodies were exactly this: 3,707 throws in one console, and only two
+                    // of twelve characters ever reached "settled". Skip it, and say so once.
+                    if (!mf.sharedMesh.isReadable)
+                    {
+                        if (_unreadable.Add(mf.sharedMesh.name))
+                            Debug.Log("[L7it] footplant skip " + mf.sharedMesh.name
+                                      + " on " + name + " - mesh is not readable, so its vertices cannot be measured");
+                        continue;
+                    }
                     var v = mf.sharedMesh.vertices;
                     if (v == null || v.Length == 0) continue;
                     var m = r.transform.localToWorldMatrix;

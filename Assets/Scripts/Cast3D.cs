@@ -82,7 +82,10 @@ namespace L7it
             new Look { id = "larbi", skin = new Color(0.58f, 0.44f, 0.34f), hair = HairStyle.Crop,
                 hairColor = new Color(0.55f, 0.54f, 0.52f), beard = Beard.Both, headWidth = 1.04f, headLength = 1.02f, jaw = 1.05f,
                 height = 1.01f, shoulders = 1.07f, torso = 1.08f, top = Top.Overcoat,
-                topColor = new Color(0.26f, 0.27f, 0.30f), bottomColor = new Color(0.42f, 0.42f, 0.44f),
+                // He was slate on grey and read as a black silhouette in the plate, which the user
+                // forbade in those words. Slate blue over sand trousers: the coat is a colour, and
+                // the light trousers break the mass at the bottom of the frame.
+                topColor = new Color(0.30f, 0.33f, 0.46f), bottomColor = new Color(0.60f, 0.57f, 0.50f),
                 collarColor = new Color(0.86f, 0.87f, 0.88f), collar = true, age = 0.82f },
 
             new Look { id = "joundy", skin = new Color(0.48f, 0.34f, 0.25f), hair = HairStyle.Buzz,

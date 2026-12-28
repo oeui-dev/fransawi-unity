@@ -178,7 +178,17 @@ namespace L7it
 
         public static Material Eyes(string id)
         {
-            return Make("eyes_" + id, BodyDir + "eyes", null, Color.white, 0.92f, 1f);   // wet: a tight highlight is the whole read
+            // Wet: a tight highlight is the whole read. But at head distance a mirror gloss on a
+            // small sphere under a dawn sky has nothing to reflect, and the eye line then reads as
+            // a dark band - which is exactly what build 9's faces look like. Softer gloss, plus a
+            // small emissive floor, so an eye stays an eye even when the light misses it.
+            var m = Make("eyes_" + id, BodyDir + "eyes", null, Color.white, 0.70f, 1f);
+            if (m.HasProperty("_EmissionColor"))
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", new Color(0.15f, 0.13f, 0.11f, 1f));
+            }
+            return m;
         }
 
         public static Material HairMat(string id, Color hairColor)
@@ -287,6 +297,15 @@ namespace L7it
             var eyes = Eyes(look.id);
             var hair = HairMat(look.id, look.hairColor);
 
+            // The faces read as a mask in build 9: a dark band across the eye line on every
+            // character, no brows, no visible eyeballs. Three renderers per body means the eye and
+            // brow meshes are there, so the question is whether they are on the skull and what
+            // they are wearing. This line answers it from the console alone.
+            var eyeTex = eyes.GetTexture("_MainTex");
+            Debug.Log("[L7it] eyes " + look.id + " tex=" + (eyeTex != null ? eyeTex.name : "null")
+                      + " col=" + eyes.GetColor("_Color").ToString("F2")
+                      + " gloss=" + eyes.GetFloat("_Glossiness").ToString("F2"));
+
             int assigned = 0;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
@@ -296,6 +315,11 @@ namespace L7it
                     if (n.Contains("eye") && !n.Contains("brow")) smr.sharedMaterial = eyes;
                     else if (n.Contains("brow")) smr.sharedMaterial = hair;
                     else smr.sharedMaterial = skin;
+                    var lb = smr.localBounds;
+                    Debug.Log("[L7it] rend " + look.id + " " + r.gameObject.name
+                              + " mat=" + (r.sharedMaterial != null ? r.sharedMaterial.name : "null")
+                              + " lbC=" + lb.center.ToString("F3") + " lbS=" + lb.size.ToString("F3")
+                              + (r.enabled ? "" : " DISABLED"));
                 }
                 else
                 {
@@ -305,6 +329,20 @@ namespace L7it
                 r.receiveShadows = true;
                 assigned++;
             }
+            // Whether the eye geometry is actually on the face: measure it against the skull.
+            Vector3 skC; float skR;
+            if (HeadSphere(body, out skC, out skR))
+            {
+                foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if (r.sharedMesh == null || !r.gameObject.name.ToLowerInvariant().Contains("eye")) continue;
+                    float d = (r.localBounds.center - skC).magnitude;
+                    Debug.Log("[L7it] eyecheck " + look.id + " " + r.gameObject.name
+                              + " dist=" + d.ToString("F3") + " skullR=" + skR.ToString("F3")
+                              + (d > skR * 1.8f ? " OFF" : " on"));
+                }
+            }
+
             // Whether a body draws at all is the first question anyone asks of a frame, and the
             // answer is one line: where the body renderer is and how big it is in world space.
             var wb = body.bounds;
@@ -447,7 +485,7 @@ namespace L7it
             }
 
             if (head != null && !string.IsNullOrEmpty(look.hairMesh) && look.headwear == Headwear.None) GraftHair(go, body, head, look, hair);
-            if (head != null && !string.IsNullOrEmpty(look.beardMesh)) GraftHair(go, body, head, look, hair, look.beardMesh);
+            if (head != null && !string.IsNullOrEmpty(look.beardMesh)) GraftHair(go, body, head, look, hair, look.beardMesh, true);
 
             // A robe or a coat is silhouette, not colour: a skirt hanging from the hips.
             if (pelvis != null && look.skirt > 0.01f && SkirtsEnabled)
@@ -794,7 +832,7 @@ namespace L7it
 
         // The pack's hair is authored in the same space as the body, so it only has to be put
         // where the body's own mesh sits and then hung off the head bone.
-        static void GraftHair(GameObject go, SkinnedMeshRenderer body, Transform head, Look look, Material mat, string meshName = null)
+        static void GraftHair(GameObject go, SkinnedMeshRenderer body, Transform head, Look look, Material mat, string meshName = null, bool isBeard = false)
         {
             string name = meshName != null ? meshName : look.hairMesh;
             var prefab = Resources.Load<GameObject>(HairDir + name);
@@ -802,37 +840,69 @@ namespace L7it
             var inst = Object.Instantiate(prefab);
             inst.name = "hair_" + name;
 
+            // The pack's hair and beard FBX import with Read/Write off, so their vertices cannot be
+            // read and any code that measures them throws - FootPlant scans every MeshRenderer on
+            // the character and called .vertices on the hair, 2,415 exceptions in one build. Bake
+            // through the prefab's own renderer: BakeMesh is the readable path (it is the same one
+            // the body uses) and it hands back a mesh we own.
             Mesh mesh = null;
-            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
-                if (mf.sharedMesh != null && mf.sharedMesh.vertexCount > 200) { mesh = mf.sharedMesh; break; }
+            Mesh baked = null;
+            foreach (var sm in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (sm.sharedMesh != null && sm.sharedMesh.vertexCount > 200)
+                {
+                    mesh = sm.sharedMesh;
+                    baked = new Mesh();
+                    sm.BakeMesh(baked);
+                    // BakeMesh answers in the renderer's own space, and the pack's hair prefab is
+                    // not at the origin with no rotation. Move the vertices into the body
+                    // renderer's space once, here, so everything below is one coordinate system.
+                    var toBody = body.transform.worldToLocalMatrix * sm.transform.localToWorldMatrix;
+                    var mv = baked.vertices;
+                    for (int i = 0; i < mv.Length; i++) mv[i] = toBody.MultiplyPoint3x4(mv[i]);
+                    baked.vertices = mv;
+                    baked.RecalculateBounds();
+                    break;
+                }
             if (mesh == null)
-                foreach (var sm in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    if (sm.sharedMesh != null && sm.sharedMesh.vertexCount > 200) { mesh = sm.sharedMesh; break; }
+                foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null && mf.sharedMesh.vertexCount > 200) { mesh = mf.sharedMesh; break; }
             if (mesh == null) { Object.Destroy(inst); Debug.LogWarning("[L7it] hair mesh empty: " + name); return; }
+            if (baked == null) baked = mesh;
+            baked.name = "hairbaked_" + name;
 
-            // The hair mesh is authored in the same space as the body mesh, so the correct place for
-            // it is a child of the body renderer with an identity local transform: same parent, same
-            // vertices, same coordinates, and it cannot drift.
-            //
-            // It used to be parented to the head BONE with the world pose preserved, which is only
-            // right when the body renderer sits at the model origin with no rotation. When it does
-            // not, the hair lands wherever the difference puts it - on the branch it pooled at road
-            // level, and then FootPlant measured the hair as the lowest vertex under the character
-            // and lifted the whole body 0.42 m so the hair could touch the pavement. A body standing
-            // on its own hair. The cost of this version is that the hair does not follow the head
-            // bone; the benefit is that it is where the model put it, every time.
+            // Where the hair goes: the pack's hair is authored on a reference rig that is taller
+            // than the body it is being grafted onto, so its own coordinates put it about 0.4 m
+            // over the skull (the three floating caps in build 9). Orientation survives identity
+            // parenting; height does not. So measure both ends and snap: the hair's own bounds
+            // centre lands on the measured skull centre, and its width is scaled to the skull.
+            int up = UpAxisFromTransform(body);
+            Vector3 upv = UpVector(up);
+            Vector3 skullC; float skullR;
+            if (!HeadSphere(body, out skullC, out skullR)) { skullC = head != null ? head.position : body.transform.position; skullR = 0.13f; }
+
+            var hb = baked.bounds;
+            float width = 0.02f;
+            for (int a = 0; a < 3; a++) if (a != up) width = Mathf.Max(width, hb.size[a]);
+            float scale = Mathf.Clamp(2.15f * skullR / width, 0.35f, isBeard ? 1.6f : 2.5f);
+            // A cap sits on the crown; a beard hangs on the jaw. Both are the skull, offset along up.
+            Vector3 target = skullC + upv * (skullR * (isBeard ? -0.30f : 0.34f));
+
             var holder = new GameObject("hair_" + name);
             holder.transform.SetParent(body.transform, false);
-            holder.transform.localPosition = Vector3.zero;
+            holder.transform.localScale = Vector3.one * scale;
+            holder.transform.localPosition = target - hb.center * scale;
             holder.transform.localRotation = Quaternion.identity;
-            holder.transform.localScale = Vector3.one;
-            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
+            holder.AddComponent<MeshFilter>().sharedMesh = baked;
             var mr = holder.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
             Object.Destroy(inst);
-            Debug.Log("[L7it] hair " + look.id + " <- " + name + " verts=" + mesh.vertexCount);
+            Debug.Log("[L7it] hair " + look.id + " <- " + name + " verts=" + mesh.vertexCount
+                      + " hbC=" + hb.center.ToString("F3") + " hbS=" + hb.size.ToString("F3")
+                      + " scale=" + scale.ToString("F3") + " skullC=" + skullC.ToString("F3")
+                      + " skullR=" + skullR.ToString("F3") + " at=" + target.ToString("F3")
+                      + (isBeard ? " beard" : " hair"));
         }
 
         // The head's own bounds, taken from the vertices the skeleton says belong to the head.

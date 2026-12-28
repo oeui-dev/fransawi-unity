@@ -60,6 +60,7 @@ namespace L7it
                 StreetGrit(root);
                 GroundDetail(root);
                 FacadeSkin(root);
+                StreetLife(root);
                 Dressing(root);
                 StaticBatchingUtility.Combine(root.gameObject);
                 Debug.Log("[L7it] EnvArt tones: " + ToneCount + " shared colour materials for the whole street");
@@ -675,7 +676,9 @@ namespace L7it
         // cobble in the derb, then Surfaces textures them by slot as it does everything else.
         static void GroundSkin(Transform root)
         {
-            var road = Mats.Tinted("Asphalt033_v0", Palette.Tint(Palette.WallOchre) * 0.55f + Color.black * 0.45f);
+            // 45% black on an already dark asphalt photograph made the road a black plane in the
+            // ground plates: it swallowed the markings and read as absence, not as tarmac.
+            var road = Mats.Tinted("Asphalt033_v0", Palette.Tint(Palette.WallOchre) * 0.82f + Color.black * 0.18f);
             var walk = Mats.Tinted("PavingStones152_v0", new Color(0.80f, 0.77f, 0.71f));
             // film_cobble resolves now, so the derb floor is cobble again, tinted warm: a derb is
             // worn stone underfoot with earth at the edges, not concrete.
@@ -1189,14 +1192,18 @@ namespace L7it
             // 2.4 m of canvas reaching to x=0.65 in a 3 m half-street was a green beam hanging
             // over the lane with five 5 cm posts under it that nobody could see. A derb awning is
             // narrow, low, braced back to the wall, and it ends in a valance so it has a thickness.
+            // 7.2 m of canvas on a 1.32 m deep box ran corner to corner across the whole frame in
+            // the cafe beat. The nine StreetBand awnings were clamped to 3.4 m and that fixed the
+            // tangle there; this is the same clamp for the same reason.
             float awnOut = World.FacadeX - 1.30f;          // outer edge, 1.3 m off the wall
-            var awn = B.Box(parent, green, new Vector3(World.FacadeX - 0.68f, 2.62f, zc), new Vector3(1.32f, 0.06f, 7.2f));
+            float awnLen = 3.4f;
+            var awn = B.Box(parent, green, new Vector3(World.FacadeX - 0.68f, 2.62f, zc), new Vector3(1.32f, 0.06f, awnLen));
             awn.transform.localRotation = Quaternion.Euler(0f, 0f, -16f);
-            B.Box(parent, green, new Vector3(awnOut, 2.40f, zc), new Vector3(0.05f, 0.26f, 7.2f));   // valance
-            B.Box(parent, canvasUnder, new Vector3(World.FacadeX - 0.05f, 2.86f, zc), new Vector3(0.06f, 0.20f, 7.2f));
-            for (int i = 0; i < 5; i++)
+            B.Box(parent, green, new Vector3(awnOut, 2.40f, zc), new Vector3(0.05f, 0.26f, awnLen));   // valance
+            B.Box(parent, canvasUnder, new Vector3(World.FacadeX - 0.05f, 2.86f, zc), new Vector3(0.06f, 0.20f, awnLen));
+            for (int i = 0; i < 4; i++)
             {
-                float pz2 = zc - 3.2f + i * 1.6f;
+                float pz2 = zc - 1.35f + i * 0.9f;
                 B.Box(parent, iron, new Vector3(awnOut + 0.04f, 1.20f, pz2), new Vector3(0.07f, 2.42f, 0.07f));
                 B.Box(parent, iron, new Vector3(awnOut + 0.04f, 2.30f, pz2), new Vector3(0.05f, 0.05f, 0.05f));
                 var brace = B.Box(parent, iron, new Vector3(World.FacadeX - 0.66f, 2.20f, pz2), new Vector3(1.30f, 0.045f, 0.045f));
@@ -2526,7 +2533,9 @@ namespace L7it
             {
                 var dm = rends[i].sharedMaterial;
                 if (dm == null || dm.name != "InteriorDark") continue;
-                dm.color = new Color(0.115f, 0.093f, 0.075f, 1f);
+                // 0.115 still read as a black hole from 3 m away in the ground plates, because a
+                // bay 8 m wide at that distance fills half the frame. A shop is dim, not black.
+                dm.color = new Color(0.185f, 0.150f, 0.118f, 1f);
                 if (dm.HasProperty("_Glossiness")) dm.SetFloat("_Glossiness", 0.12f);
                 break;
             }
@@ -3190,6 +3199,225 @@ namespace L7it
 
             Debug.Log("[L7it] EnvArt facade skin: " + bands + " paint bands, " + damps + " damp streaks, "
                       + cracks + " wall cracks, " + meters + " meters, " + shutters + " roller shutters");
+        }
+
+        // ---------------------------------------------------------------- street life
+        // Prompt 3. The rule is placement logic, not quantity: a bin beside a cafe, crates in
+        // front of a hanout, nothing in the middle of the carriageway. The road here is 4.4 m
+        // between kerbs, so a car on each side would leave 0.9 m and the street would be shut.
+        // Cars therefore park on ONE side, nose to tail with gaps, and the lane stays clear.
+        static void StreetLife(Transform parent)
+        {
+            var rng = new System.Random(6031);
+            var iron = Tone("EnvBandIron", new Color(0.11f, 0.12f, 0.13f), 0.42f, 0.55f);
+            var tyre = Tone("EnvTyre", new Color(0.075f, 0.072f, 0.070f), 0.20f, 0f);
+            var glassD = Tone("GlassDark", new Color(0.055f, 0.075f, 0.09f), 0.90f, 0.55f);
+            var chrome = Tone("EnvChrome", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.75f);
+            var plate = Tone("EnvPlate", new Color(0.86f, 0.85f, 0.80f), 0.30f, 0f);
+            var lamp = Tone("EnvLampHead", new Color(0.70f, 0.71f, 0.70f), 0.40f, 0.45f);
+            var wood = Mats.Get("Wood099_v2");
+            var canvas = Tone("EnvParasol", new Color(0.86f, 0.83f, 0.72f), 0.14f, 0f);
+            var terra = Tone("EnvTerracotta", new Color(0.66f, 0.38f, 0.26f), 0.12f, 0f);
+            var leaf = Tone("EnvPotLeaf", new Color(0.20f, 0.36f, 0.16f), 0.10f, 0f);
+            var cloth = Tone("EnvLaundry", new Color(0.88f, 0.86f, 0.80f), 0.10f, 0f);
+            var fur = Tone("EnvCat", new Color(0.24f, 0.19f, 0.15f), 0.10f, 0f);
+            var crateM = Tone("EnvBayCrate", new Color(0.28f, 0.21f, 0.13f), 0.18f, 0f);
+            var green = Tone("EnvBandGreen", new Color(0.16f, 0.31f, 0.25f), 0.10f, 0f);
+            Color[] carCols = {
+                new Color(0.88f, 0.88f, 0.86f), new Color(0.72f, 0.73f, 0.74f),
+                new Color(0.30f, 0.32f, 0.35f), new Color(0.60f, 0.20f, 0.18f),
+                new Color(0.20f, 0.28f, 0.42f), new Color(0.82f, 0.78f, 0.62f)
+            };
+
+            int cars = 0, motos = 0, bikes = 0, lamps = 0, signs = 0, benches = 0, carts = 0, cats = 0;
+
+            // --- parked cars: east kerb, nose to tail with gaps, centre and corniche only
+            for (float z = World.ZMin + 14f; z < World.ZMax - 12f; z += 7.6f)
+            {
+                if (rng.NextDouble() < 0.28) continue;                 // gaps, not a car park
+                if (Mathf.Abs(z - 17.5f) < 3.5f) continue;             // keep the Centre de francais clear
+                if (Mathf.Abs(z + 13.35f) < 4f) continue;              // keep the cafe front clear
+                var body = Tone("EnvCar" + (cars % carCols.Length), carCols[cars % carCols.Length], 0.55f, 0.25f);
+                float x = World.RoadHalf - 0.98f;
+                B.Box(parent, body, new Vector3(x, 0.52f, z), new Vector3(1.74f, 0.62f, 4.05f));
+                B.Box(parent, body, new Vector3(x, 1.02f, z - 0.15f), new Vector3(1.60f, 0.52f, 2.10f));
+                B.Box(parent, glassD, new Vector3(x, 1.04f, z - 0.15f), new Vector3(1.63f, 0.40f, 2.02f));
+                B.Box(parent, chrome, new Vector3(x, 0.46f, z + 2.02f), new Vector3(1.60f, 0.14f, 0.06f));
+                B.Box(parent, plate, new Vector3(x, 0.52f, z + 2.06f), new Vector3(0.44f, 0.12f, 0.03f));
+                for (int w = 0; w < 4; w++)
+                {
+                    float dx = (w % 2 == 0 ? -0.78f : 0.78f);
+                    float dz = (w < 2 ? 1.32f : -1.32f);
+                    B.Cyl(parent, tyre, new Vector3(x + dx, 0.30f, z + dz), 0.30f, 0.20f, Quaternion.Euler(0f, 0f, 90f));
+                }
+                cars++;
+            }
+
+            // --- motos: centre and corniche against the kerb, and in the derb against the walls
+            for (int i = 0; i < 12; i++)
+            {
+                int sd = i % 2 == 0 ? -1 : 1;
+                float z = World.ZMin + 16f + i * ((World.ZMax - World.ZMin - 32f) / 12f);
+                float x = sd * (World.RoadHalf + 0.42f);
+                B.Box(parent, iron, new Vector3(x, 0.62f, z), new Vector3(0.30f, 0.26f, 1.60f));
+                B.Box(parent, iron, new Vector3(x, 0.86f, z - 0.45f), new Vector3(0.26f, 0.22f, 0.60f));
+                B.Cyl(parent, tyre, new Vector3(x, 0.30f, z + 0.66f), 0.30f, 0.10f, Quaternion.Euler(0f, 0f, 90f));
+                B.Cyl(parent, tyre, new Vector3(x, 0.30f, z - 0.66f), 0.30f, 0.10f, Quaternion.Euler(0f, 0f, 90f));
+                B.Box(parent, chrome, new Vector3(x, 1.06f, z + 0.66f), new Vector3(0.62f, 0.04f, 0.04f));
+                motos++;
+            }
+            float dxW = -2.6f, dxE = 0.2f;
+            for (int i = 0; i < 5; i++)
+            {
+                float z = World.ZMin - 3.5f - i * 2.6f;
+                int sd = i % 2 == 0 ? 1 : -1;
+                float x = sd > 0 ? dxE - 0.30f : dxW + 0.30f;
+                B.Box(parent, iron, new Vector3(x, 0.55f, z), new Vector3(0.26f, 0.24f, 1.45f), Quaternion.Euler(0f, sd * 74f, 0f));
+                B.Cyl(parent, tyre, new Vector3(x, 0.28f, z + 0.60f), 0.28f, 0.09f, Quaternion.Euler(0f, 0f, 90f));
+                B.Cyl(parent, tyre, new Vector3(x, 0.28f, z - 0.60f), 0.28f, 0.09f, Quaternion.Euler(0f, 0f, 90f));
+                motos++;
+            }
+            // --- bicycles leaning on the derb walls
+            for (int i = 0; i < 4; i++)
+            {
+                float z = World.ZMin - 5.0f - i * 3.1f;
+                int sd = i % 2 == 0 ? -1 : 1;
+                float x = sd > 0 ? dxE - 0.26f : dxW + 0.26f;
+                B.Cyl(parent, tyre, new Vector3(x, 0.34f, z + 0.52f), 0.34f, 0.045f, Quaternion.Euler(0f, 0f, 90f));
+                B.Cyl(parent, tyre, new Vector3(x, 0.34f, z - 0.52f), 0.34f, 0.045f, Quaternion.Euler(0f, 0f, 90f));
+                B.Box(parent, chrome, new Vector3(x, 0.62f, z), new Vector3(0.04f, 0.04f, 1.02f), Quaternion.Euler(0f, 0f, sd * 8f));
+                B.Box(parent, chrome, new Vector3(x, 0.86f, z + 0.34f), new Vector3(0.42f, 0.035f, 0.035f));
+                bikes++;
+            }
+
+            // --- street lamps down both kerbs, one every 13 m, centre and corniche
+            for (float z = World.ZMin + 20f; z < World.ZMax - 8f; z += 13f)
+            {
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    if (((int)Mathf.Round(z) % 2) == 0 && sd < 0) continue;   // staggered, not a mirror
+                    float x = sd * (World.RoadHalf + 0.34f);
+                    B.Cyl(parent, iron, new Vector3(x, 0.16f + 2.5f, z), 0.075f, 5.0f);
+                    B.Box(parent, iron, new Vector3(x - sd * 0.55f, 5.10f, z), new Vector3(1.15f, 0.07f, 0.07f));
+                    B.Box(parent, lamp, new Vector3(x - sd * 1.05f, 5.02f, z), new Vector3(0.42f, 0.14f, 0.26f));
+                    B.Box(parent, iron, new Vector3(x, 0.16f + 0.12f, z), new Vector3(0.24f, 0.24f, 0.24f));
+                    lamps++;
+                }
+            }
+
+            // --- road signs: a stop, a no-entry, a parking sign, on the same poles as the world
+            string[] signKind = { "stop", "noentry", "park", "stop", "park", "noentry" };
+            for (int i = 0; i < signKind.Length; i++)
+            {
+                int sd = i % 2 == 0 ? 1 : -1;
+                float z = World.ZMin + 24f + i * 17f;
+                float x = sd * (World.RoadHalf + 0.30f);
+                B.Cyl(parent, lamp, new Vector3(x, 0.16f + 1.15f, z), 0.04f, 2.3f);
+                var face = (signKind[i] == "stop") ? Tone("EnvSignRed", new Color(0.62f, 0.12f, 0.11f), 0.35f, 0f)
+                         : (signKind[i] == "noentry") ? Tone("EnvSignRed2", new Color(0.55f, 0.10f, 0.10f), 0.35f, 0f)
+                         : Tone("EnvSignBlue", new Color(0.14f, 0.26f, 0.52f), 0.35f, 0f);
+                B.Box(parent, face, new Vector3(x, 0.16f + 2.15f, z), new Vector3(0.02f, 0.62f, 0.62f), Quaternion.Euler(0f, sd > 0 ? 90f : 270f, 0f));
+                B.Box(parent, plate, new Vector3(x, 0.16f + 2.15f, z), new Vector3(0.03f, 0.50f, 0.10f), Quaternion.Euler(0f, sd > 0 ? 90f : 270f, 0f));
+                signs++;
+            }
+
+            // --- benches on the promenade only, facing the sea
+            for (int i = 0; i < 5; i++)
+            {
+                float z = 44f + i * 7.0f;
+                float x = World.RoadHalf + 0.62f;
+                B.Box(parent, wood, new Vector3(x, 0.46f, z), new Vector3(0.52f, 0.07f, 1.90f));
+                B.Box(parent, wood, new Vector3(x + 0.24f, 0.78f, z), new Vector3(0.07f, 0.46f, 1.90f));
+                B.Box(parent, iron, new Vector3(x, 0.24f, z - 0.78f), new Vector3(0.46f, 0.46f, 0.06f));
+                B.Box(parent, iron, new Vector3(x, 0.24f, z + 0.78f), new Vector3(0.46f, 0.46f, 0.06f));
+                benches++;
+            }
+
+            // --- parasols and extra tables at the cafe, and a bin beside them
+            for (int i = 0; i < 2; i++)
+            {
+                float z = -13.6f + i * 3.0f;
+                float x = World.FacadeX - 1.55f;
+                B.Cyl(parent, iron, new Vector3(x, 1.30f, z), 0.035f, 2.20f);
+                B.Cyl(parent, canvas, new Vector3(x, 2.44f, z), 1.25f, 0.06f);
+                B.Cyl(parent, canvas, new Vector3(x, 2.30f, z), 0.22f, 0.26f);
+            }
+            B.Cyl(parent, green, new Vector3(World.FacadeX - 2.05f, 0.16f + 0.34f, -16.2f), 0.24f, 0.68f);
+
+            // --- vendors with a karossa: a cart, two wheels, a canopy, goods on top
+            float[] cartZ = { -24f, 6f, 31f, 52f };
+            for (int i = 0; i < cartZ.Length; i++)
+            {
+                int sd = i % 2 == 0 ? -1 : 1;
+                float x = sd * (World.RoadHalf + 0.72f);
+                float z = cartZ[i];
+                B.Box(parent, wood, new Vector3(x, 0.74f, z), new Vector3(0.86f, 0.10f, 1.55f));
+                B.Box(parent, wood, new Vector3(x, 0.98f, z), new Vector3(0.80f, 0.30f, 1.45f));
+                B.Cyl(parent, tyre, new Vector3(x + 0.44f, 0.34f, z - 0.42f), 0.34f, 0.07f, Quaternion.Euler(0f, 0f, 90f));
+                B.Cyl(parent, tyre, new Vector3(x + 0.44f, 0.34f, z + 0.42f), 0.34f, 0.07f, Quaternion.Euler(0f, 0f, 90f));
+                for (int p = 0; p < 4; p++)
+                {
+                    float px = x + (p % 2 == 0 ? -0.34f : 0.34f);
+                    float pz = z + (p < 2 ? -0.60f : 0.60f);
+                    B.Cyl(parent, iron, new Vector3(px, 1.52f, pz), 0.022f, 0.92f);
+                }
+                B.Box(parent, canvas, new Vector3(x, 2.02f, z), new Vector3(1.05f, 0.05f, 1.75f));
+                B.Box(parent, terra, new Vector3(x, 1.22f, z - 0.35f), new Vector3(0.34f, 0.22f, 0.40f));
+                B.Box(parent, green, new Vector3(x, 1.20f, z + 0.30f), new Vector3(0.40f, 0.18f, 0.46f));
+                carts++;
+            }
+
+            // --- the derb: karossat, crates, pots by the doors, laundry, and cats
+            for (int i = 0; i < 2; i++)
+            {
+                float z = World.ZMin - 6.5f - i * 5.2f;
+                float x = dxW + 0.62f;
+                B.Box(parent, wood, new Vector3(x, 0.72f, z), new Vector3(0.70f, 0.09f, 1.20f));
+                B.Cyl(parent, tyre, new Vector3(x + 0.38f, 0.34f, z - 0.32f), 0.34f, 0.07f, Quaternion.Euler(0f, 0f, 90f));
+                B.Cyl(parent, tyre, new Vector3(x + 0.38f, 0.34f, z + 0.32f), 0.34f, 0.07f, Quaternion.Euler(0f, 0f, 90f));
+                B.Box(parent, crateM, new Vector3(x - 0.10f, 0.94f, z), new Vector3(0.50f, 0.30f, 0.80f));
+                carts++;
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float z = World.ZMin - 3.0f - i * 2.2f;
+                int sd = i % 2 == 0 ? 1 : -1;
+                float x = sd > 0 ? dxE - 0.34f : dxW + 0.34f;
+                B.Cyl(parent, terra, new Vector3(x, 0.24f + 0.19f, z), 0.19f, 0.38f);
+                for (int k = 0; k < 3; k++)
+                    B.Box(parent, leaf, new Vector3(x, 0.24f + 0.52f, z),
+                          new Vector3(0.05f, 0.34f, 0.07f), Quaternion.Euler(-14f, k * 120f, 0f));
+                if (i % 2 == 0)
+                {
+                    B.Box(parent, crateM, new Vector3(x, 0.24f + 0.16f, z + 0.9f), new Vector3(0.42f, 0.28f, 0.36f));
+                    B.Box(parent, crateM, new Vector3(x, 0.24f + 0.44f, z + 0.9f), new Vector3(0.36f, 0.24f, 0.32f));
+                }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float z = World.ZMin - 5.0f - i * 4.0f;
+                B.Box(parent, iron, new Vector3((dxW + dxE) * 0.5f, 5.10f, z), new Vector3(2.8f, 0.02f, 0.02f));
+                for (int c = 0; c < 5; c++)
+                {
+                    if (rng.NextDouble() < 0.25) continue;
+                    float w = 0.30f + (float)rng.NextDouble() * 0.34f;
+                    B.Box(parent, cloth, new Vector3((dxW + dxE) * 0.5f - 1.3f + c * 0.62f, 4.86f, z),
+                          new Vector3(w, 0.46f, 0.02f));
+                }
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float z = World.ZMin - 4.0f - i * 3.3f;
+                int sd = i % 2 == 0 ? -1 : 1;
+                float x = sd > 0 ? dxE - 0.20f : dxW + 0.20f;
+                B.Box(parent, fur, new Vector3(x, 0.24f + 0.16f, z), new Vector3(0.18f, 0.22f, 0.36f));
+                B.Box(parent, fur, new Vector3(x, 0.24f + 0.30f, z + 0.20f), new Vector3(0.14f, 0.14f, 0.14f));
+                cats++;
+            }
+
+            Debug.Log("[L7it] EnvArt street life: " + cars + " cars, " + motos + " motos, " + bikes
+                      + " bikes, " + lamps + " lamps, " + signs + " signs, " + benches + " benches, "
+                      + carts + " carts, " + cats + " cats");
         }
 
         static void ApplyShot()
