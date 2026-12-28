@@ -81,7 +81,9 @@ async function main() {
   function send(method, params) {
     const id = nextId++;
     return new Promise((res, rej) => {
-      const timer = setTimeout(() => { pending.delete(id); rej(new Error('timeout ' + method)); }, 60000);
+      // A software-rendered frame now takes up to two minutes; 60 s turned a slow frame into a
+      // dead run. Three minutes lets the frame land, and the deadline below decides what to skip.
+      const timer = setTimeout(() => { pending.delete(id); rej(new Error('timeout ' + method)); }, 180000);
       pending.set(id, (m) => { clearTimeout(timer); if (m.error) rej(new Error(method + ': ' + JSON.stringify(m.error))); else res(m.result); });
       ws.send(JSON.stringify({ id, method, params: params || {} }));
     });
@@ -136,6 +138,11 @@ async function main() {
     // every frame gets the clean page, so a reload cannot bring the furniture back
     await cleanPage();
     await sleep(400);
+    // A marker in the page console before every frame, so the engine's per-frame visible= counts
+    // can be tied to the plate they were taken on instead of guessed at from camera position.
+    try {
+      await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' });
+    } catch (e) { console.log('plate marker failed for ' + name + ': ' + (e && e.message)); }
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
     const buf = Buffer.from(r.data, 'base64');
     fs.writeFileSync(path.join(out, name + '.jpg'), buf);
