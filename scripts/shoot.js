@@ -71,6 +71,7 @@ async function main() {
       // is capped at the last 20000 lines, never by dropping a prefix.
       gameLog.push(text);
       if (text.indexOf('[L7it] cam pos=') >= 0) { lastCam = text.replace(/^.*\[L7it\] cam /, 'cam '); camSeq++; }
+      if (text.indexOf('[L7it] posekey') >= 0) { poseSeq++; lastPose = text; }
       if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
       if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
       if (gameLog.length % 50 === 0) {
@@ -166,6 +167,12 @@ async function main() {
   // line arrived, poseTo never asked for one, so `lastCam === before` was true every time and
   // all ten pose plates were failed whether or not the camera had moved.
   let camSeq = 0;
+  // Every posekey line the page prints means a key actually reached Unity. Build 26 could not
+  // tell "the key arrived and the switch ignored it" from "the key never arrived" for 5, 6, 1
+  // and 2, and the two need different fixes. The page acknowledges each key it receives, so the
+  // acknowledgement is the delivery receipt: count it, and wait on it.
+  let poseSeq = 0;
+  let lastPose = null;
   // Plates whose camera could not be measured at all (no cam line inside the wait). They are
   // reported by name instead of being compared against a stale reading.
   const camUnknown = [];
@@ -338,7 +345,13 @@ async function main() {
   // dispatched and neither ever reached the page in any build, which is why the crossing camera
   // and the shaded-lane camera never arrived while 7 and 8 moved the camera every time. Do not
   // map a pose to a browser-reserved key - F1, F3, F5, F6, F7, F11 and F12 are all spoken for.
-  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117, F7: 118 };
+  // Complete, not a subset. Build 26 pressed 5 and 6 for the shaded-lane and walk cameras and
+  // neither was in this table, so both went out with windowsVirtualKeyCode 0 and Unity dropped
+  // them silently - the same way F5 was dropped before it. A pose key that is not here is a pose
+  // that cannot work, whatever the dispatch says it did.
+  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, Escape: 27, Shift: 16,
+    '0': 48, '1': 49, '2': 50, '3': 51, '4': 52, '5': 53, '6': 54, '7': 55, '8': 56, '9': 57,
+    F1: 112, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117, F7: 118, F8: 119, F9: 120, F10: 121, F11: 122, F12: 123 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   function codeOf(k) {
@@ -346,6 +359,65 @@ async function main() {
     return k;
   }
   const press = async (k) => { await keyDown(k); await sleep(80); await keyUp(k); await sleep(400); };
+  // The page prints one posekey line for every key that reaches it, so that line is the delivery
+  // receipt. Waiting on it is what makes "the key arrived and did nothing" different from "the
+  // key never arrived" - and only one of those is a harness bug.
+  const waitPose = async (s0, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (poseSeq > s0) return lastPose;
+      await sleep(250);
+    }
+    return null;
+  };
+  const activeTag = async () => {
+    try {
+      const r = await send('Runtime.evaluate', {
+        expression: '(document.activeElement && (document.activeElement.tagName + "#" + (document.activeElement.id || ""))) || "none"',
+        returnByValue: true
+      });
+      return String((r.result && r.result.value) || 'none');
+    } catch (e) { return 'unknown'; }
+  };
+  // Unity WebGL reads the keyboard only while the canvas has focus, so a run that loses focus
+  // keeps rendering plates whose pose never changed. That is four of build 26's plates.
+  // The synthetic route is the fallback for a dispatch that never lands: Unity listens for
+  // keydown on the canvas and on the document and reads keyCode, so the event carries both the
+  // modern key/code and the legacy numbers.
+  const synthKey = async (k) => {
+    const code = codeOf(k);
+    const kc = KEYCODES[k] || 0;
+    const expr = '(function(){var c=document.querySelector("canvas")||document.body;' +
+      'var o={key:' + JSON.stringify(k) + ',code:' + JSON.stringify(code) + ',keyCode:' + kc +
+      ',which:' + kc + ',bubbles:true,cancelable:true,composed:true};' +
+      'c.dispatchEvent(new KeyboardEvent("keydown",o));' +
+      'document.dispatchEvent(new KeyboardEvent("keydown",o));' +
+      'setTimeout(function(){c.dispatchEvent(new KeyboardEvent("keyup",o));document.dispatchEvent(new KeyboardEvent("keyup",o));},60);' +
+      'return true;})()';
+    try { await send('Runtime.evaluate', { expression: expr, returnByValue: true }); }
+    catch (e) { console.log('synth ' + k + ' threw: ' + e.message); }
+  };
+  // Every key goes through here and every key says which route carried it, success or not. The
+  // next read of the log has to answer whether the canvas click or the synthetic dispatch is
+  // doing the work, so the route is printed for the keys that worked too, not only the failures.
+  const pressVerified = async (k, label) => {
+    const before = await activeTag();
+    if (before.indexOf('CANVAS') !== 0) { await clickCentre(); await sleep(400); }
+    const s0 = poseSeq;
+    await press(k);
+    let route = 'cdp';
+    let ack = await waitPose(s0, 15000);
+    if (!ack) {
+      await synthKey(k);
+      route = 'synthetic';
+      ack = await waitPose(s0, 15000);
+    }
+    if (!ack) route = 'none';
+    console.log('keyroute ' + k + ' (' + label + ') -> ' + route
+      + ' focus=' + before + '->' + (await activeTag())
+      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no posekey line'));
+    return route;
+  };
   // Wait for a camera line printed AFTER this call started. A software-rendered frame here is
   // 20-60 s, so the wait is in minutes, not milliseconds: the old 260 ms sleep read the camera
   // from before the pose had been applied and then failed the plate for not having moved.
@@ -439,12 +511,12 @@ async function main() {
   const poseTo = async (key, label, expectGround, clear) => {
     let ref = lastCam;
     if (clear) {
-      await press('Escape');
+      await pressVerified('Escape', label + '-clear');
       const cleared = await waitForCam(c => camGround(c) === '0', 30000);
       if (cleared) { lastCam = cleared; ref = cleared; }
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
     }
-    await press(key);
+    const route = await pressVerified(key, label);
     // One wait, not two. Build 21 pressed every pose key twice and still declared all four
     // unmeasured, while the plates underneath came out on exactly the right camera - the line
     // arrives late, not never, and the second press bought nothing but another minute. A camera
@@ -456,8 +528,8 @@ async function main() {
       // The pose is the thing that can be wrong, so the pose is what fails. Build 21 reported
       // these as unmeasured notes and published the previous camera under the plate's name.
       camUnknown.push('pose-' + label);
-      failed.push('pose-' + label + ' (key ' + key + ' never produced a camera line with ground=' + expectGround + '; the plate is the previous camera)');
-      console.error('SHOT FAILED pose-' + label + ': key ' + key + ' produced no camera line with ground=' + expectGround + ' within 90 s');
+      failed.push('pose-' + label + ' (key ' + key + ' never produced a camera line with ground=' + expectGround + '; route ' + route + '; the plate is the previous camera)');
+      console.error('SHOT FAILED pose-' + label + ': key ' + key + ' produced no camera line with ground=' + expectGround + ' within 90 s, route ' + route);
     }
     return lastCam;
   };
