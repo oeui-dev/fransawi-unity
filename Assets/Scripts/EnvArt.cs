@@ -23,7 +23,7 @@ namespace L7it
             go.AddComponent<EnvArtWait>();
         }
 
-        static void Run()
+        internal static void Run()
         {
             try
             {
