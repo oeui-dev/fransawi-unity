@@ -20,6 +20,15 @@ function findChrome() {
 
 async function main() {
   fs.mkdirSync(out, { recursive: true });
+  // Belt and braces behind process.exit: if anything at all stalls, this fires before the job's cap
+  // and leaves the log saying where the run stopped, instead of a kill with no evidence.
+  const WATCHDOG_MS = 2100000;
+  const watchdog = setTimeout(() => {
+    console.error('CAPTURE WATCHDOG: ' + Math.round(WATCHDOG_MS / 1000) + ' s elapsed, last plate ' + (lastName || 'none') + ' - exiting deliberately');
+    try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); } catch (e) {}
+    process.exit(1);
+  }, WATCHDOG_MS);
+  watchdog.unref && watchdog.unref();
   const chrome = findChrome();
   console.log('chrome: ' + chrome);
   const args = [
@@ -127,6 +136,10 @@ async function main() {
   const plateCam = {};
   const burstHash = {};
   const burstCam = {};
+  const T0 = Date.now();
+  // The name of the last plate the run reached. Everything that can hang prints it before it does,
+  // and the watchdog and the workflow both quote it, so a killed run still says where it died.
+  let lastName = null;
   let lastCam = null;
   // Every cam line PlayerRig prints bumps this. A pose check has to see the number move, not
   // just compare two reads of the same variable: on build 14 lastCam only changed when a cam
@@ -148,8 +161,9 @@ async function main() {
   // to spare: the street pass always completes, the optional passes only run when they fit.
   const DEADLINE = Date.now() + 2100000;
   const left = () => DEADLINE - Date.now();
-  const shot = async (name, minBytes) => {
+  const shotInner = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
+    lastName = name;
     if (left() < 45000) {
       console.log('skip ' + name + ' (deadline: ' + Math.round(left() / 1000) + ' s left)');
       return false;
@@ -189,6 +203,24 @@ async function main() {
     }
     console.log('shot ' + name + ' ' + buf.length + ' bytes');
     return true;
+  };
+  // A plate that never comes back must not take the run with it. Three builds in a row were killed
+  // at the job's cap with nothing to show; a plate that stalls now says so and the run moves on.
+  const withTimeout = async (promise, ms, label) => {
+    let timer;
+    const bomb = new Promise((_, rej) => {
+      timer = setTimeout(() => rej(new Error(label + ' timed out after ' + Math.round(ms / 1000) + ' s')), ms);
+    });
+    try { return await Promise.race([promise, bomb]); } finally { clearTimeout(timer); }
+  };
+  const shot = async (name, minBytes) => {
+    try {
+      return await withTimeout(shotInner(name, minBytes), 300000, 'plate ' + name);
+    } catch (e) {
+      console.log('PLATE TIMEOUT ' + name + ': ' + (e && e.message));
+      failed.push(name + ' (' + (e && e.message) + ')');
+      return false;
+    }
   };
 
   // A page with no canvas is not a frame: say so instead of writing a black rectangle.
@@ -236,6 +268,7 @@ async function main() {
     for (let i = 0; i < n; i++) {
       const name = prefix + '-' + i;
       if (!WANT.has(name)) continue;
+      lastName = name;
       try { await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' }); } catch (e) { }
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
       const buf = Buffer.from(r.data, 'base64');
@@ -459,6 +492,7 @@ async function main() {
   for (const n of plateNames) console.log('  ' + n + '  md5=' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'));
   try { fs.writeFileSync(path.join(out, 'plates.txt'), plateNames.map(n => n + '  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown')).join('\n') + '\n'); } catch (e) { }
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }
+  console.log('[L7it] capture complete: ' + plateNames.length + ' plates, ' + failed.length + ' failed, last plate ' + (lastName || 'none') + ', ' + Math.round((Date.now() - T0) / 1000) + ' s');
   try { ws.close(); } catch (e) {}
   proc.kill('SIGKILL');
   if (failed.length) {
@@ -466,6 +500,11 @@ async function main() {
     process.exit(1);
   }
   console.log('done');
+  // Exit, do not wait. The plates are written, the summary is printed, and the chrome child and the
+  // devtools socket keep node's event loop alive after the last line: build 15, 16 and 17 each
+  // finished their plates and then hung until the job's cap killed them, which is why every build
+  // looked slow and no build ever published.
+  process.exit(0);
 }
 
 main().catch(e => { console.error('CAPTURE FAILED: ' + (e && e.stack ? e.stack : e)); process.exit(1); });
