@@ -180,7 +180,20 @@ jobs:
           fi
           echo "--- run capture (CDP, no npm) ---"
           # Never let a hung CDP session eat the job: the capture gets ten minutes, then it dies.
-          timeout 900 node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "capture exited $?"
+          # A capture that loses a plate, writes one frame under two names, or shoots a pose from
+          # the wrong camera is a failed build, not a green one. This used to end in
+          # `|| echo "capture exited $?"`, which swallowed the status: the guard in shoot.js could
+          # fire, print its reason, exit 1, and the job still reported success. The deadline skips
+          # in shoot.js exit 0, so a dropped 2D art pass stays a budget trade and not a fault.
+          set +e
+          timeout 900 node scripts/capture.js http://127.0.0.1:8080/index.html shots
+          capture_rc=$?
+          set -e
+          echo "capture exited $capture_rc"
+          if [ "$capture_rc" -ne 0 ]; then
+            echo "::error::capture exited $capture_rc - a plate failed, repeated another plate, or did not move the camera"
+            exit 1
+          fi
           echo "--- what we got ---"
           ls -l shots || true
           # A run that cannot produce proof must be red, not green with junk in it.
