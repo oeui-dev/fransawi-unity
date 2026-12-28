@@ -415,16 +415,14 @@ jobs:
           echo "files written by this push:"
           cat /tmp/partmd5.txt
           { echo "### Files written by this push's parts"; echo ""; echo '```'; cat /tmp/partmd5.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          mkdir -p LegacyStory
-          moved=0
-          for f in Assets/Scripts/*.cs; do
-            [ -e "$f" ] || continue
-            b=$(basename "$f")
-            if [ ! -f "/tmp/proj/Assets/Scripts/$b" ]; then
-              git mv "$f" "LegacyStory/$b" && moved=$((moved+1)) || true
-            fi
-          done
-          echo "moved $moved legacy scripts out of the compile path"
+          # There used to be a retire pass here: any script in Assets/Scripts that the unpacked
+          # project did not contain was moved to LegacyStory, on the theory that a full-project
+          # upload that omitted a file meant the file was retired. That theory died with the
+          # incremental unpack - /tmp/proj now holds only the parts this push brought, so the pass
+          # retired every script the push did not carry. On build 10 it moved 53 of the 56 files
+          # out of the compile path and the build failed with `Game`, `World` and `EnvArtKit`
+          # undefined. Under the tree-is-the-record rule a part only adds: a file absent from a
+          # part is unchanged, not deleted. The pass has nothing left to decide, so it is gone.
           # The zip carries its own copy of .github/workflows/street3d.yml. Copying it back reverts
           # every workflow change committed to the branch, and it also makes the push fail: the
           # App token has no workflows permission, so GitHub refuses a commit that touches a
