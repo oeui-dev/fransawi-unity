@@ -114,7 +114,7 @@ SLOTS = [
     ("kerb_paint",       "Concrete046"),
     ("paving",           "PavingStones152"),
     ("zellige_tiles",    "Tiles074"),
-    ("road",             "Asphalt033"),
+    ("road",             "PavingStones138"),
     ("awning_cloth",     "Fabric066"),
 ]
 
@@ -159,6 +159,7 @@ ENV_SLOTS = [
     ("plaster",  "Plaster007"),
     ("tiles",    "Tiles007"),
     ("asphalt",  "Asphalt033"),
+    ("road",     "PavingStones138"),
     ("paving",   "PavingStones152"),
     ("cobble",   "PavingStones131"),
     ("brick",    "Bricks097"),

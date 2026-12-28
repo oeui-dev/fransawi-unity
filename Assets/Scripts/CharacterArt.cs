@@ -161,8 +161,17 @@ namespace L7it
             const bool UseBakedFaces = false;
             // Off: the atlas carries label text on the head island. See the albedo note below.
             const bool FlatSkin = true;
-            var shader = Resources.Load<Shader>("Shaders/Skin");
-            if (shader == null) shader = Shader.Find("L7it/Skin");
+            // THE DIVERGENCE, build 20: the in-game vendor has a real face and the six cast members
+            // do not, and the only material difference between them is this. The vendor goes through
+            // People.Spawn, which uses the pack's own material; the cast goes through Skin() and my
+            // custom L7it/Skin shader, which REPLACES the interpolated normal with the bump map's:
+            //     o.Normal = normalize(float3(baseN.xy + pores.xy * _PoreStrength, max(0.30, baseN.z)));
+            // If T_Body_Normal is not the normal map for these UVs - or is imported as a plain texture
+            // so UnpackNormal misreads it - every pixel is lit as if the surface faced somewhere it
+            // does not, and a nose stops reading while the silhouette stays. The vendor proves the
+            // mesh and the atlas are fine. So stop overriding the normal: take the Standard path, the
+            // same one the vendor uses, and let the geometry speak.
+            Shader shader = null;   // deliberately null: take the Standard path below
             if (shader != null)
             {
                 var key = "skinsh_" + id;
@@ -1334,7 +1343,12 @@ namespace L7it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
             holder.transform.localPosition = Vector3.zero;
-            holder.transform.localRotation = Quaternion.identity;
+            // The cloth is authored in body-MESH space, the hair in the renderer's rotated space:
+            // an identity local rotation therefore turns the hijab with the character and lands it
+            // up and to the left of the skull. Cancelling the renderer's rotation puts the cloth
+            // where its own vertices say. This is the artist's own cheap test, not the proper fix
+            // (building the mesh in the renderer's space); the plate decides whether it holds.
+            holder.transform.localRotation = Quaternion.Inverse(body.transform.rotation);
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
                       + " body=" + body.transform.position.ToString("F3")
@@ -1439,7 +1453,9 @@ namespace L7it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
             holder.transform.localPosition = Vector3.zero;
-            holder.transform.localRotation = Quaternion.identity;
+            // Same one-line correction as the hijab: the turban's vertices are in body-mesh space,
+            // so the renderer's own rotation has to be cancelled or the wrap tilts off the crown.
+            holder.transform.localRotation = Quaternion.Inverse(body.transform.rotation);
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }

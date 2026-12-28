@@ -530,6 +530,10 @@ namespace L7it
             else if (name.StartsWith("Tiles143")) { s.Slot = "tiles"; s.Scale = 0.80f; s.Smooth = 0.50f; s.Bump = 0.9f; }
             else if (name.StartsWith("Tiles007")) { s.Slot = "tiles"; s.Scale = 0.80f; s.Smooth = 0.58f; s.Bump = 0.9f; }
             else if (name.StartsWith("Asphalt033")) { s.Slot = "asphalt"; s.Scale = 0.18f; s.Smooth = 0.24f; s.Bump = 1.0f; }
+            // The road surface is a warm light paving set, not asphalt: a medina lane, and the
+            // plate is judged on how the light lands on it. Own prefix so it takes the road slot
+            // rather than the PavingStones branch above, which is the pavement.
+            else if (name.StartsWith("RoadStone")) { s.Slot = "road"; s.Scale = 0.33f; s.Smooth = 0.28f; s.Bump = 1.0f; }
             else if (name.StartsWith("PavingStones")) { s.Slot = "paving"; s.Scale = 0.33f; s.Smooth = 0.30f; s.Bump = 1.0f; }
             else if (name.StartsWith("Cobble")) { s.Slot = "cobble"; s.Scale = 0.55f; s.Smooth = 0.22f; s.Bump = 1.0f; }
             else if (name.StartsWith("Bricks097")) { s.Slot = "brick"; s.Scale = 0.50f; s.Smooth = 0.18f; s.Bump = 1.0f; }
@@ -681,13 +685,24 @@ namespace L7it
             // moves the map: a near-neutral asphalt tint, and the road surface rebuilt as eleven
             // segments cycling four tints with alternate UV direction, so no two neighbours repeat.
             var rng = new System.Random(881);
-            Color baseTint = new Color(0.62f, 0.61f, 0.58f);
+            // Asphalt033 is 0.0847 linear and the old tint (0.62/0.61/0.58, scaled 0.88-1.06)
+            // multiplied it down to 0.045-0.054: the road rendered as a flat orange plane no
+            // matter what the light did. PavingStones138 is 0.2919 linear on its own, so the tint
+            // stays at or below 1.0 and only breaks up the eleven segments - the albedo is doing
+            // the work, not a dark surface pushed up.
+            Color baseTint = new Color(0.97f, 0.95f, 0.90f);
             var roadM = new Material[4];
             for (int i = 0; i < 4; i++)
             {
-                float k = 0.88f + i * 0.06f;
-                roadM[i] = Mats.Tinted("Asphalt033_v" + i, new Color(baseTint.r * k, baseTint.g * k, baseTint.b * (k - 0.015f)));
+                float k = 0.94f + i * 0.02f;
+                roadM[i] = Mats.Tinted("RoadStone138_v" + i, new Color(baseTint.r * k, baseTint.g * k, baseTint.b * (k - 0.01f)));
             }
+            // Name and tint next to the measured luma, so the plate and the log can be checked
+            // against each other by anyone: the material the road actually carries, and what its
+            // colour was set to, are two of the four numbers that decide how light the surface is.
+            Debug.Log("[L7it] road material " + roadM[0].name
+                      + " tint=" + roadM[0].color.r.ToString("F2") + "/" + roadM[0].color.g.ToString("F2") + "/" + roadM[0].color.b.ToString("F2")
+                      + " (four tints " + roadM[0].color.r.ToString("F2") + ".." + roadM[3].color.r.ToString("F2") + ", slot road, set PavingStones138)");
             var walk = Mats.Tinted("PavingStones152_v0", new Color(0.80f, 0.77f, 0.71f));
             var derb = Mats.Tinted("Cobble001_v0", new Color(0.80f, 0.73f, 0.62f));
 
@@ -732,6 +747,43 @@ namespace L7it
                       + w + ", derb " + d);
         }
 
+        // Mean linear luma of a texture, read off the GPU: a Resources texture is not
+        // CPU-readable, so blit it into a linear render target and read that back. Any failure
+        // returns -1 rather than throwing, because a measurement must never kill a build.
+        public static float MeanLinearLuma(Texture2D tex)
+        {
+            if (tex == null) return -1f;
+            RenderTexture rt = null;
+            RenderTexture prev = RenderTexture.active;
+            Texture2D read = null;
+            try
+            {
+                rt = RenderTexture.GetTemporary(32, 32, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                Graphics.Blit(tex, rt);
+                RenderTexture.active = rt;
+                read = new Texture2D(32, 32, TextureFormat.RGBA32, false, true);
+                read.ReadPixels(new Rect(0f, 0f, 32f, 32f), 0, 0);
+                read.Apply();
+                Color[] px = read.GetPixels();
+                if (px == null || px.Length == 0) return -1f;
+                double sum = 0.0;
+                for (int i = 0; i < px.Length; i++)
+                    sum += 0.2126 * px[i].r + 0.7152 * px[i].g + 0.0722 * px[i].b;
+                return (float)(sum / px.Length);
+            }
+            catch (System.Exception e)
+            {
+                Debug.Log("[L7it] road albedo not measured: " + e.Message);
+                return -1f;
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                if (rt != null) RenderTexture.ReleaseTemporary(rt);
+                if (read != null) UnityEngine.Object.Destroy(read);
+            }
+        }
+
         public static void Surfaces(Transform root)
         {
             var seen = new HashSet<Material>();
@@ -757,6 +809,15 @@ namespace L7it
                 touched++;
             }
             Debug.Log("[L7it] EnvArt surfaces: " + touched + " materials textured, " + noTex + " had no slot file, of " + seen.Count);
+            // The road is the surface the plates are judged on, so its albedo is measured here
+            // rather than argued about: mean linear luma of the texture the road materials
+            // actually got, Rec.709 weights, read back off the GPU.
+            var roadTex = SlotTexture("road");
+            if (roadTex == null)
+                Debug.Log("[L7it] road albedo slot=road MISSING: no Textures/Slots/env_road - the road keeps its material tint only");
+            else
+                Debug.Log("[L7it] road albedo slot=road tex=" + roadTex.name + " " + roadTex.width + "x" + roadTex.height
+                          + " luma=" + MeanLinearLuma(roadTex).ToString("F4") + " (linear Rec.709, measured on the assigned texture)");
         }
 
         // ---------------------------------------------------------------- graffiti

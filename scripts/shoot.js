@@ -89,7 +89,7 @@ async function main() {
   });
   await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', rej); });
 
-  function send(method, params) {
+  function sendOnce(method, params) {
     const id = nextId++;
     return new Promise((res, rej) => {
       // A software-rendered frame now takes up to two minutes; 60 s turned a slow frame into a
@@ -98,6 +98,26 @@ async function main() {
       pending.set(id, (m) => { clearTimeout(timer); if (m.error) rej(new Error(method + ': ' + JSON.stringify(m.error))); else res(m.result); });
       ws.send(JSON.stringify({ id, method, params: params || {} }));
     });
+  }
+
+  // Build 20 wrote thirteen plates and then died on the way to the fourteenth:
+  //   CAPTURE FAILED: Error: Input.dispatchMouseEvent: {"code":-32603,"message":"Internal error"}
+  // -32603 is the browser's own internal error, not the page's, and it took the whole report with
+  // it: no plates.txt, no summary, no accounting for what had already landed. A dispatch the
+  // browser itself failed is worth asking for again; a page error is not. Three tries, then the
+  // error stands and the finally below still reports what was written.
+  async function send(method, params) {
+    const tries = 3;
+    for (let i = 0; i < tries; i++) {
+      try { return await sendOnce(method, params); }
+      catch (e) {
+        const msg = String((e && e.message) || e);
+        const transient = msg.indexOf('-32603') >= 0 || msg.indexOf('Internal error') >= 0;
+        if (!transient || i === tries - 1) throw e;
+        console.log('retry ' + (i + 1) + '/' + tries + ' ' + method + ': ' + msg);
+        await sleep(1500);
+      }
+    }
   }
 
   await send('Page.enable');
@@ -164,7 +184,7 @@ async function main() {
   // build spent tonight proved that by dying on the clock. --plates=ci8 is the set that proves what
   // the frames cannot show by themselves; --plates=full renders everything, off CI, with time.
   const PLATE_SETS = {
-    ci8: '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,'
+    ci8: '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,09-ground-shade,'
        + '08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5,10-beat-matin,12-beat-omar',
     full: '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
         + '07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5',
@@ -175,7 +195,7 @@ async function main() {
     process.exit(2);
   }
   const WANT = new Set((process.env.SHOT_FRAMES || PLATE_SETS[platesArg] ||
-    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
+    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
   console.log('plate set: ' + (platesArg || 'default') + ' (' + WANT.size + ' frames)');
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
@@ -372,11 +392,19 @@ async function main() {
     return lastCam;
   };
 
+  // Everything from here on writes plates, and the accounting below must survive a throw:
+  // build 20's thirteen frames were on disk and the run reported nothing, which is worse than
+  // a red build because the plates could not be counted.
+  try {
   if (WANT.has('05-ground-centre')) { await poseTo('7', 'ground-centre', 1, false); await shot('05-ground-centre'); }
   if (WANT.has('06-ground-derb')) { await poseTo('8', 'ground-derb', 2, false); await shot('06-ground-derb'); }
+  // Eye height on the centreline, three-quarter onto the shaded side of the lane. Every other
+  // ground pose looks at the sunlit half or down the road, so the surface the plates are
+  // judged on had no view of its own. Key 9, ground=5.
+  if (WANT.has('09-ground-shade')) { await poseTo('9', 'ground-shade', 5, false); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
-  if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn')) { await press('F4'); await sleep(400); }
+  if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('F4'); await sleep(400); }
 
   // The crossing sequence: one fixed side-on camera at the derb mouth, six frames 150 ms apart.
   // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
@@ -488,6 +516,11 @@ async function main() {
     if (distinctCams.size > 1) console.log('WARNING: burst camera changed mid-sequence (' + distinctCams.size + ' distinct cameras)');
   }
 
+  } catch (capErr) {
+    const msg = String((capErr && capErr.message) || capErr);
+    console.error('CAPTURE FAILED: ' + msg);
+    failed.push('capture threw: ' + msg);
+  } finally {
   const plateNames = Object.keys(plateHash);
   const byHash = new Map();
   for (const n of plateNames) {
@@ -529,6 +562,7 @@ async function main() {
               + Math.round((Date.now() - T0) / 1000) + ' s');
   if (notes.length) console.log('NOTES: ' + notes.join('; '));
   if (unmeasured.length) console.log('UNMEASURED PLATES: ' + unmeasured.join('; '));
+  }
   try { ws.close(); } catch (e) {}
   proc.kill('SIGKILL');
   if (failed.length) {

@@ -90,6 +90,10 @@ namespace L7it
             int gsBefore = GroundShot;
             if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = 1;
             if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = 2;
+            // 5 is the shaded-lane plate: eye height on the centreline, three-quarter onto the
+            // shaded side of the lane. Every other ground pose looks at the sunlit half or down
+            // the road, so the surface the plates are judged on had no view of its own.
+            if (Input.GetKeyDown(KeyCode.Alpha9)) GroundShot = 5;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
@@ -251,6 +255,13 @@ namespace L7it
                     Cam.fieldOfView = 50f;
                     return;
                 }
+                if (GroundShot == 5)
+                {
+                    Cam.transform.position = new Vector3(0f, 1.58f, -30f);
+                    Cam.transform.rotation = Quaternion.Euler(8f, 65f, 0f);
+                    Cam.fieldOfView = 60f;
+                    return;
+                }
                 if (GroundShot == 3)
                 {
                     Cam.transform.position = transform.position + Vector3.up * 1.55f;
@@ -258,10 +269,16 @@ namespace L7it
                     Cam.fieldOfView = 55f;
                     return;
                 }
-                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(-8f, 1.10f, -58f);
+                // The derb camera stood at (-8, 1.10, -58) yaw 90, facing +x into the alley's side
+                // wall eight metres south of the mouth. Every plate taken on it - 06, 08-cross-0
+                // through 5, 10 and 12 - was the same dark image (med 0.031, three of them
+                // byte-identical), because nothing that moves is ever in that frame. Same spot,
+                // same alley, now at eye height and yawed 30 degrees onto the mouth at
+                // x = -3.42, z = -50, so the cast crosses it and the sunlit lane is behind them.
+                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(-8f, 1.55f, -58f);
                 Cam.transform.position = gp;
-                Cam.transform.rotation = GroundShot == 1 ? Quaternion.Euler(3f, 0f, 0f) : Quaternion.Euler(3f, 90f, 0f);
-                Cam.fieldOfView = 55f;
+                Cam.transform.rotation = GroundShot == 1 ? Quaternion.Euler(3f, 0f, 0f) : Quaternion.Euler(2f, 30f, 0f);
+                Cam.fieldOfView = GroundShot == 1 ? 55f : 50f;
                 return;
             }
 
