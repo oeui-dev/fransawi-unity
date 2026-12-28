@@ -48,9 +48,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: Lib-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Lib-Android-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Lib-Android-
+            Lib-Android-v2-
 
       - name: Build APK
         uses: game-ci/unity-builder@v6
@@ -92,6 +92,15 @@ jobs:
           path: stage
           if-no-files-found: error
 
+      - name: Attach the APK to a release
+        if: success()
+        run: |
+          gh release create "v0.1-$(date -u +%Y%m%d-%H%M)" stage/oued.apk --latest \
+            --title "oued $(date -u +%Y-%m-%d %H:%M)Z" \
+            --notes "APK from run ${{ github.run_number }}, $(stat -c%s stage/oued.apk) bytes"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   webgl:
     name: WebGL preview and capture
     runs-on: ubuntu-22.04
@@ -128,9 +137,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: Lib-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Lib-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Lib-WebGL-
+            Lib-WebGL-v2-
 
       - name: Build WebGL
         uses: game-ci/unity-builder@v6
@@ -204,22 +213,6 @@ jobs:
             rm -f shots/play.mp4.b64
           fi
           ls -l shots || true
-
-      - name: Publish the build to builds/oued
-        if: always() && github.ref_name == 'street3d'
-        continue-on-error: true
-        run: |
-          if [ ! -d build/WebGL ]; then echo "no WebGL output"; exit 0; fi
-          (cd build/WebGL && zip -qr /tmp/oued-webgl.zip .) || true
-          git config user.name "street3d-bot" || true
-          git config user.email "actions@users.noreply.github.com" || true
-          git checkout -B builds/oued || true
-          mkdir -p builds || true
-          cp /tmp/oued-webgl.zip builds/oued-webgl.zip || true
-          git add -f builds/oued-webgl.zip || true
-          git commit -m "WebGL build from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin builds/oued || echo "push failed"
-          echo "RAW ZIP: https://github.com/${{ github.repository }}/raw/builds/oued/builds/oued-webgl.zip"
 
       - name: Keep shots on a branch
         if: always()
@@ -296,7 +289,8 @@ jobs:
 
       - name: Add it to the l7it-pages branch
         run: |
-          ls -la collect-web | head -20
+          mv collect-web /tmp/collect-web
+          ls -la /tmp/collect-web | head -20
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
           git fetch origin l7it-pages || true
@@ -308,7 +302,7 @@ jobs:
             find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web -exec rm -rf {} + || true
           fi
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web ! -name l7it.apk -exec rm -rf {} + || true
-          cp -r collect-web/. . || true
+          cp -r /tmp/collect-web/. . || true
           touch .nojekyll
           git add -A
           git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
