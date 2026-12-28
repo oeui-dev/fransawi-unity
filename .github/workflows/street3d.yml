@@ -18,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     needs: [materialize]
+    # Intermediate builds skip the APK: the frame is what is judged, and the APK is
+    # 31 minutes of the run. Any commit whose summary carries [no-apk] skips it.
+    if: ${{ !contains(github.event.head_commit.message, '[no-apk]') }}
     steps:
       - uses: actions/checkout@v4
         with:
