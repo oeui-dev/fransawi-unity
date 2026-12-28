@@ -125,6 +125,8 @@ async function main() {
   // on F2 immediately above each plate marker.
   const plateHash = {};
   const plateCam = {};
+  const burstHash = {};
+  const burstCam = {};
   let lastCam = null;
   // Which frames this build needs. One build, one prompt: the four frames that answer the
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
@@ -200,7 +202,9 @@ async function main() {
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
       const buf = Buffer.from(r.data, 'base64');
       fs.writeFileSync(path.join(out, name + '.jpg'), buf);
-      console.log('shot ' + name + ' ' + buf.length + ' bytes');
+      burstHash[name] = crypto.createHash('md5').update(buf).digest('hex');
+      burstCam[name] = lastCam;
+      console.log('shot ' + name + ' ' + buf.length + ' bytes md5=' + burstHash[name] + ' ' + (lastCam || 'cam unknown'));
       await sleep(gapMs);
     }
   };
@@ -272,7 +276,9 @@ async function main() {
   // plate is worth more than the first frame of a sequence.
   await press('F5'); await sleep(1500);
   await burst('08-cross', 6, 150);
-  await press('F5'); await sleep(400);
+  // F4, not a second F5: F5 is absolute now, so pressing it again would leave the crossing camera
+  // on for whatever comes next. F4 is the unconditional way out.
+  await press('F4'); await sleep(400);
 
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
   await keyDown('Shift'); await keyDown('w'); await sleep(3200); await shot('03-run'); await keyUp('w'); await keyUp('Shift'); await sleep(900);
@@ -337,6 +343,28 @@ async function main() {
   // The guard the whole build exists for: a plate that repeats another plate is not a shot.
   // Reported per plate, failed loudly, and the run goes red - a green run that writes one frame
   // under four names is worse than a red one, because it is believed.
+  // The burst is not a still and must not be judged like one. Six frames 150 ms apart from one
+  // fixed camera are the SAME PICTURE whenever nothing in the scene moves, and a static scene is
+  // what this build has until the animation is wired in. So the fault to catch is the camera: the
+  // crossing frames must come from the crossing camera. The hashes are printed for all six so the
+  // day they start differing - the day animation lands - the log says so without anyone looking.
+  const burstNames = Object.keys(burstHash);
+  if (burstNames.length) {
+    const cams = burstNames.map(n => burstCam[n] || 'unknown');
+    const distinctCams = new Set(cams);
+    const distinctHashes = new Set(burstNames.map(n => burstHash[n]));
+    for (const n of burstNames) console.log('  burst ' + n + ' md5=' + burstHash[n] + ' ' + (burstCam[n] || 'cam unknown'));
+    const notCrossing = burstNames.filter(n => !/ground=4\b/.test(burstCam[n] || ''));
+    if (notCrossing.length) {
+      failed.push('burst (' + notCrossing.length + ' of ' + burstNames.length + ' frames not from the crossing camera: ' + (burstCam[notCrossing[0]] || 'unknown') + ')');
+      console.error('SHOT FAILED burst: ' + notCrossing.length + ' of ' + burstNames.length
+                    + ' frames did not come from the crossing camera (ground=4). First: ' + (burstCam[notCrossing[0]] || 'unknown'));
+    }
+    if (distinctHashes.size === 1) console.log('burst static: no animation in the scene (' + burstNames.length + ' frames, 1 distinct image)');
+    else console.log('burst moving: ' + distinctHashes.size + ' distinct images across ' + burstNames.length + ' frames');
+    if (distinctCams.size > 1) console.log('WARNING: burst camera changed mid-sequence (' + distinctCams.size + ' distinct cameras)');
+  }
+
   const plateNames = Object.keys(plateHash);
   const byHash = new Map();
   for (const n of plateNames) {

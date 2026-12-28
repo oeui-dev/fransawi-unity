@@ -6,7 +6,7 @@
 #   drink_tea, carry_basket, open_door, knock, pay, greet, argue, laugh, sweep, repair,
 #   gesture_point, gesture_shrug, gesture_hand_on_heart
 idle = Idle_Loop
-walk = Walk_Loop
+walk = Mx_Walk
 run = Sprint_Loop
 talk = Idle_Talking_Loop
 sit = Sitting_Idle_Loop

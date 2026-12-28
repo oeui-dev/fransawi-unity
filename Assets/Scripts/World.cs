@@ -67,6 +67,10 @@ namespace L7it
             _rng = new System.Random(20261227);
             Root = new GameObject("Street").transform;
             Root.SetParent(transform, false);
+            // Root is the static-batch root: World.Build ends with StaticBatchingUtility.Combine(Root)
+            // and everything under it is baked into one mesh. Characters must never be parented
+            // here - see the six SetParent(transform, true) calls in the beats and the one for
+            // Fatima. They live under this transform instead, inside the world and outside the batch.
 
             _road = Mats.Tinted("Concrete046_v1", Palette.Tint(Palette.WallOchre));   // no lane paint in a derb
             _walk = Mats.Get("PavingStones152_v0");   // paving underfoot; concrete here was a workaround for the old timber paving
@@ -835,21 +839,21 @@ namespace L7it
             var bennis = Cast3D.Spawn("bennis", new Vector3(xIn - side * 0.95f, SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
             if (bennis != null)
             {
-                bennis.transform.SetParent(Root, true);
+                bennis.transform.SetParent(transform, true);
                 var an = bennis.GetComponent<Animator>();
                 if (an != null) an.SetFloat("speed", 0.15f);
             }
 
             // Salma at the front desk
             var salma = Cast3D.Spawn("salma", new Vector3(xIn - side * 4.0f, SidewalkY, cz - rw * 0.26f), side > 0 ? 270f : 90f);
-            if (salma != null) salma.transform.SetParent(Root, true);
+            if (salma != null) salma.transform.SetParent(transform, true);
 
             // two other students
             for (int i = 0; i < 2; i++)
             {
                 var st = Cast3D.Spawn(i == 0 ? "mehdi" : "karim",
                     new Vector3(xIn - side * (4.5f - i * 1.5f), SidewalkY, cz + (i == 0 ? rw * 0.26f : -rw * 0.26f)), side > 0 ? 270f : 90f);
-                if (st != null) st.transform.SetParent(Root, true);
+                if (st != null) st.transform.SetParent(transform, true);
             }
 
             // Stand in the aisle between the desks, facing the board and Bennis. The old
@@ -903,7 +907,7 @@ namespace L7it
             var omar = Cast3D.Spawn("omar", new Vector3(x - 0.15f, SidewalkY, z - 0.55f), side > 0 ? 200f : 340f);
             if (omar != null)
             {
-                omar.transform.SetParent(Root, true);
+                omar.transform.SetParent(transform, true);
                 var oa = omar.GetComponent<Animator>();
                 if (oa != null) oa.SetFloat("speed", 0.9f);   // mid-stride at the basin, not a statue
             }
@@ -913,7 +917,7 @@ namespace L7it
             // opposite wall on one side of the street: keep every actor inside the walking surface
             float linaX = Mathf.Clamp(x - 1.9f, -(FacadeX - 0.6f), FacadeX - 0.6f);
             var lina = Cast3D.Spawn("lina", new Vector3(linaX, SidewalkY, z + 1.4f), side > 0 ? 150f : 30f);
-            if (lina != null) lina.transform.SetParent(Root, true);
+            if (lina != null) lina.transform.SetParent(transform, true);
 
             var marker = new GameObject("Jour1ApresMidi");
             marker.transform.SetParent(Root, false);
@@ -944,7 +948,7 @@ namespace L7it
 
             BeatSoir = new Vector3(x - 0.2f, SidewalkY + 0.05f, z + 0.6f);
             var salma = Cast3D.Spawn("salma", new Vector3(x, SidewalkY, z), 90f);
-            if (salma != null) salma.transform.SetParent(Root, true);
+            if (salma != null) salma.transform.SetParent(transform, true);
 
             var marker = new GameObject("Jour1Soir");
             marker.transform.SetParent(Root, false);
@@ -1049,7 +1053,11 @@ namespace L7it
             var go = Cast3D.Spawn("fatima", new Vector3(x - 0.55f, SidewalkY, z + 0.2f), 250f);
             if (go != null)
             {
-                go.transform.SetParent(parent, true);
+                // Not the stall either: the stall is under Root, and Root is the static-batch
+                // root that Combine() bakes. Parented here, every renderer this character owns - the
+                // eyebrows, the hair holder, the clothes - is folded into one unreadable
+                // "Combined Mesh (root: Street)" and FootPlant can never measure her feet.
+                go.transform.SetParent(transform, true);
                 var marker = new GameObject("Fatima");
                 marker.transform.SetParent(parent, false);
                 marker.transform.localPosition = new Vector3(x - 0.9f, 1.2f, z + 0.2f);

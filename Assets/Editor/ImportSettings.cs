@@ -24,7 +24,7 @@ namespace L7it.EditorTools
         // take name `mixamo.com` instead of the Mx_ name the rule gives them. The animation
         // director found this; the 2K normal rule in this same file needs the same bump, so one
         // version covers both and the next build reimports every model once.
-        public override uint GetVersion() { return 4; }
+        public override uint GetVersion() { return 5; }
 
         void OnPreprocessModel()
         {
@@ -50,6 +50,24 @@ namespace L7it.EditorTools
                 mi.importLights = false;
                 mi.importVisibility = false;
                 mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                // The game reads this mesh's vertices at runtime: FaceReport counts the ones forward
+                // of the eye plane, FootPlant measures the lowest one, HeadSphere measures the skull.
+                // With Read/Write off every one of those throws or gives up, which is why 69 of 69
+                // characters logged "body mesh not readable" and why the face pass never ran. It
+                // costs memory, and .data is 46% smaller since the 2K normals, so this is affordable.
+                mi.isReadable = true;
+            }
+            else if (p.Contains("/Models/Hair/") || p.Contains("/Models/Cloth/"))
+            {
+                // Hair, hijab, turban, beards and the garment meshes are measured and re-parented by
+                // CharacterArt, and FootPlant walks every renderer on a character. A mesh the game
+                // inspects must be readable, and the importer is where that is decided.
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+                mi.importCameras = false;
+                mi.importLights = false;
+                mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                mi.isReadable = true;
             }
             else if (p.Contains("/Models/Anim/"))
             {

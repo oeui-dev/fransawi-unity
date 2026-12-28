@@ -78,9 +78,14 @@ namespace L7it
 
         public void Tick(Vector2 move, bool run, Vector2 look, float dt)
         {
-            if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = GroundShot == 1 ? 0 : 1;
-            if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = GroundShot == 2 ? 0 : 2;
-            if (Input.GetKeyDown(KeyCode.F3)) GroundShot = GroundShot == 3 ? 0 : 3;
+            // Absolute, not toggles. A pose that a plate depends on must not be able to be left in
+            // a stale state by a missed keystroke: build 12 pressed 8, F3, 1 and 2 for four plates
+            // and every one of them came back on pose 1's camera, because F4 - the reset - never
+            // arrived and the toggles then flipped back to where they started. Pressing 7 now
+            // always means pose 1, 8 always pose 2, F3 always pose 3. F4 still clears.
+            if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = 1;
+            if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = 2;
+            if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
             // its state back. Toggling with the same key is one dropped keystroke away from that,
@@ -89,7 +94,10 @@ namespace L7it
             if (Input.GetKeyDown(KeyCode.F4)) GroundShot = 0;
             // 4 is the crossing camera: fixed, side-on to the derb mouth, for judging a walk as a
             // sequence rather than a still. F5 flips it, F4 still clears everything.
-            if (Input.GetKeyDown(KeyCode.F5)) GroundShot = GroundShot == 4 ? 0 : 4;
+            // Absolute too: F5 always means the crossing camera. The burst that judges a walk is six
+            // frames from this camera and nothing else, so a missed keystroke must not leave it
+            // somewhere else - and a second F5 must not switch it off. F4 clears.
+            if (Input.GetKeyDown(KeyCode.F5)) GroundShot = 4;
             // A frame's first question is whether the things in it are drawn at all, and the answer
             // belongs next to the picture, not in an argument afterwards. shoot.js presses 0
             // immediately before every shot, so `[L7it] vis visible=N of M` lands on its own line

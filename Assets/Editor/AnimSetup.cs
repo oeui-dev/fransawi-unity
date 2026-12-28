@@ -68,6 +68,19 @@ namespace L7it.EditorTools
                 report.AppendLine("clips after reimport: " + clips.Count);
             }
 
+            // Mixamo motion-only clips are imported from their own files, not from the pack above, so a
+            // registry line naming one (walk = Mx_Walk) would miss it and fall back to KayKit in silence.
+            // Merge them in under their own names: nothing collides with the pack, and the registry can
+            // then reach them. Length and retarget state per file are reported further down.
+            var mxClips = LoadClipsFrom("Assets/Art/Mixamo");
+            int mxAdded = 0;
+            foreach (var kv in mxClips)
+            {
+                if (!clips.ContainsKey(kv.Key)) { clips[kv.Key] = kv.Value; mxAdded++; }
+            }
+            runtime.Add("mixamo offered=" + mxClips.Count + " added=" + mxAdded);
+            report.AppendLine("mixamo clips offered to the registry: " + mxClips.Count + " (" + mxAdded + " new)");
+
             var names = new List<string>(clips.Keys);
             names.Sort();
             for (int i = 0; i < names.Count; i++)
@@ -86,14 +99,19 @@ namespace L7it.EditorTools
             var interact = Pick(clips, "Interact", "PickUp_Table");
 
             var registry = ReadRegistry();
-            idle = Override(registry, "idle", clips, idle);
-            walk = Override(registry, "walk", clips, walk);
-            run = Override(registry, "run", clips, run);
-            talk = Override(registry, "talk", clips, talk);
-            sit = Override(registry, "sit", clips, sit);
-            crouch = Override(registry, "crouch", clips, crouch);
-            interact = Override(registry, "interact", clips, interact);
+            idle = Override(registry, "idle", clips, idle, runtime);
+            walk = Override(registry, "walk", clips, walk, runtime);
+            run = Override(registry, "run", clips, run, runtime);
+            talk = Override(registry, "talk", clips, talk, runtime);
+            sit = Override(registry, "sit", clips, sit, runtime);
+            crouch = Override(registry, "crouch", clips, crouch, runtime);
+            interact = Override(registry, "interact", clips, interact, runtime);
             report.AppendLine("registry entries: " + registry.Count);
+            // What the build actually resolved, on the capture console, so the next judgement of the
+            // walk can start from the clip that is playing instead of from what the registry meant.
+            runtime.Add("role walk=" + Desc(walk) + " idle=" + Desc(idle) + " run=" + Desc(run)
+                        + " talk=" + Desc(talk) + " sit=" + Desc(sit) + " crouch=" + Desc(crouch)
+                        + " interact=" + Desc(interact));
 
             bool frozenIdle = false;
             if (idle == null && walk != null) { idle = walk; frozenIdle = true; }
@@ -336,6 +354,12 @@ namespace L7it.EditorTools
 
         static string Name(AnimationClip c) { return c == null ? "none" : c.name; }
 
+        static string Desc(AnimationClip c)
+        {
+            if (c == null) return "none";
+            return c.name + ":" + c.length.ToString("0.000", CultureInfo.InvariantCulture);
+        }
+
         static Dictionary<string, string> ReadRegistry()
         {
             var map = new Dictionary<string, string>();
@@ -355,13 +379,21 @@ namespace L7it.EditorTools
         }
 
         static AnimationClip Override(Dictionary<string, string> registry, string role,
-                                     Dictionary<string, AnimationClip> clips, AnimationClip fallback)
+                                     Dictionary<string, AnimationClip> clips, AnimationClip fallback,
+                                     List<string> runtime)
         {
             string name;
             if (!registry.TryGetValue(role, out name)) return fallback;
             AnimationClip c;
-            if (clips.TryGetValue(name, out c) && c != null && !c.empty && c.length > 0.05f) return c;
+            if (clips.TryGetValue(name, out c) && c != null && !c.empty && c.length > 0.05f)
+            {
+                runtime.Add("registry role " + role + "=" + name + " len=" + c.length.ToString("0.000", CultureInfo.InvariantCulture));
+                return c;
+            }
+            // A miss used to be an editor warning only, and an editor log never reaches the capture
+            // console, so a registry line that silently lost its clip looked exactly like success.
             Debug.LogWarning("[anim] registry wants " + name + " for " + role + " but it is not in the pack");
+            runtime.Add("registry miss " + role + "=" + name);
             return fallback;
         }
 

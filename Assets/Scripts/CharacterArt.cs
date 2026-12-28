@@ -391,6 +391,19 @@ namespace L7it
                       + " verts=" + body.sharedMesh.vertexCount
                       + " worldCentre=" + wb.center.ToString("F2") + " worldSize=" + wb.size.ToString("F2"));
 
+            // Build 12 measured Larbi at 2.95 m when his body is 1.96: something in his renderer
+            // set reaches a metre above his head and FootPlant believes it. One line names it.
+            {
+                Renderer top = null; float topY = float.NegativeInfinity;
+                foreach (var rr in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    float yy = rr.bounds.max.y;
+                    if (yy > topY) { topY = yy; top = rr; }
+                }
+                Debug.Log("[L7it] topmost " + look.id + " " + (top != null ? top.name : "none")
+                          + " y=" + topY.ToString("F2") + " bodyTop=" + wb.max.y.ToString("F2"));
+            }
+
             // Clothes from the body's own skin.
             // Offsets are cloth thickness, not skin: 2 cm reads as a bodysuit. A knit sits about
             // 3 cm off the body and widens toward the hem; a coat sits 6 cm off and widens to 14.
@@ -936,9 +949,14 @@ namespace L7it
             var hb = baked.bounds;
             float width = 0.02f;
             for (int a = 0; a < 3; a++) if (a != up) width = Mathf.Max(width, hb.size[a]);
-            float scale = Mathf.Clamp(2.15f * skullR / width, 0.90f, 1.15f);
+            // The cap has to be BIGGER than the skull, not the same size. Build 12: Hair_SimpleParted
+            // bounds are 0.187 m across, the skull is 0.244 m, and the clamp at 1.15 produced a
+            // 0.215 m cap - hair buried two centimetres inside a head three centimetres wider, which
+            // is why every character is bald while the console swears the mesh is readable. Aim the
+            // cap at 1.06 skull diameters and let the clamp reach 1.45.
+            float scale = Mathf.Clamp(2.12f * skullR / width, 0.95f, 1.45f);
             // A cap sits on the crown; a beard hangs on the jaw. Both are the skull, offset along up.
-            Vector3 target = skullC + upv * (skullR * (isBeard ? -0.30f : 0.34f));
+            Vector3 target = skullC + upv * (skullR * (isBeard ? -0.30f : 0.10f));
 
             var holder = new GameObject("hair_" + name);
             holder.transform.SetParent(body.transform, false);
@@ -961,15 +979,24 @@ namespace L7it
                       + " renderers=" + holder.GetComponentsInChildren<Renderer>(true).Length
                       + " mat=" + (mr.sharedMaterial != null ? mr.sharedMaterial.name : "none")
                       + " shader=" + (mr.sharedMaterial != null && mr.sharedMaterial.shader != null ? mr.sharedMaterial.shader.name : "none")
-                      + " visible=" + mr.isVisible + " enabled=" + mr.enabled
+                      + " enabled=" + mr.enabled
                       + " readable=" + baked.isReadable + " verts=" + baked.vertexCount
                       + " wbC=" + hbw.center.ToString("F3") + " wbS=" + hbw.size.ToString("F3")
-                      + " wbToSkull=" + (hbw.center - skullC).magnitude.ToString("F3"));
+                      + " visibleAtBuild=" + mr.isVisible
+                      + " wbToSkull=" + (hbw.center - body.transform.TransformPoint(skullC)).magnitude.ToString("F3")
+                      + " capW=" + (width * scale).ToString("F3") + " skullD=" + (skullR * 2f).ToString("F3"));
             Debug.Log("[L7it] hair " + look.id + " <- " + name + " verts=" + mesh.vertexCount
                       + " hbC=" + hb.center.ToString("F3") + " hbS=" + hb.size.ToString("F3")
                       + " scale=" + scale.ToString("F3") + " skullC=" + skullC.ToString("F3")
                       + " skullR=" + skullR.ToString("F3") + " at=" + target.ToString("F3")
                       + (isBeard ? " beard" : " hair"));
+            // isVisible means "a camera drew this in the last frame", so reading it in the frame
+            // the object was created always says false and once sent three people chasing a
+            // switch that does not exist. Read it a few frames later, once.
+            var probe = holder.AddComponent<HairProbe>();
+            probe.Target = mr;
+            probe.Id = look.id + "/" + name;
+            probe.ToSkull = (mr.bounds.center - body.transform.TransformPoint(skullC)).magnitude;
         }
 
         // Is there a face on this head, or only a skull? Two causes look identical from outside -
@@ -981,10 +1008,21 @@ namespace L7it
         {
             if (body == null || body.sharedMesh == null) { Debug.Log("[L7it] face " + look.id + " no body mesh"); return; }
             var mesh = body.sharedMesh;
-            if (!mesh.isReadable) { Debug.Log("[L7it] face " + look.id + " body mesh not readable"); return; }
             Vector3 skullC; float skullR;
             if (!HeadSphere(body, out skullC, out skullR)) { skullC = Vector3.zero; skullR = 0.13f; }
-            var v = mesh.vertices;
+            // An imported FBX has Read/Write off, so mesh.vertices throws and 69 of 69 characters
+            // reported "not readable" and measured nothing. BakeMesh is the readable path for
+            // exactly this case - it is what the shells use - so measure through it instead of
+            // giving up, and say which path answered.
+            Vector3[] v; string path;
+            if (mesh.isReadable) { v = mesh.vertices; path = "direct"; }
+            else
+            {
+                Vector3[] nn; Vector2[] uu; int[] tt;
+                if (!ReadBodyMesh(body, out v, out nn, out uu, out tt) || v == null || v.Length == 0)
+                { Debug.Log("[L7it] face " + look.id + " body mesh not readable and the bake failed"); return; }
+                path = "bake";
+            }
             float plane = skullC.z - skullR * 0.65f;
             int band = 0, forward = 0;
             float minZ = float.MaxValue;
@@ -995,7 +1033,7 @@ namespace L7it
                 if (v[i].z < minZ) minZ = v[i].z;
                 if (v[i].z < plane) forward++;
             }
-            Debug.Log("[L7it] face " + look.id + " verts=" + v.Length + " headband=" + band
+            Debug.Log("[L7it] face " + look.id + " path=" + path + " verts=" + v.Length + " headband=" + band
                       + " forward=" + forward + " minZ=" + minZ.ToString("F3")
                       + " plane=" + plane.ToString("F3") + " skullC=" + skullC.ToString("F3")
                       + " skullR=" + skullR.ToString("F3"));
@@ -1199,11 +1237,23 @@ namespace L7it
             // The mesh is in the body mesh's space. Parent it to the head bone with exactly the
             // transform that maps mesh space into the head bone's space, so it sits on the skull at
             // spawn and then turns with the head.
-            var toHead = head.worldToLocalMatrix * body.transform.localToWorldMatrix;
-            holder.transform.SetParent(head, false);
-            holder.transform.localPosition = toHead.GetColumn(3);
-            holder.transform.localRotation = toHead.rotation;
-            holder.transform.localScale = toHead.lossyScale;
+            // Make the holder's WORLD transform identical to the body renderer's, then re-parent to
+            // the head bone keeping that world pose. The mesh is in body-mesh space, so mapping it
+            // exactly as the body maps it is the only thing that can be right, and the head still
+            // carries the cloth when it turns.
+            //
+            // The old version decomposed `head.worldToLocalMatrix * body.localToWorldMatrix` into
+            // position, rotation and scale. That is only valid for a rigid transform. The cast is
+            // scaled non-uniformly per person (height, shoulders, torso), which puts shear in that
+            // matrix, and Matrix4x4.rotation / lossyScale then return something that is neither a
+            // rotation nor a scale. Fatima's hijab came out over her face with her crown bare.
+            holder.transform.position = body.transform.position;
+            holder.transform.rotation = body.transform.rotation;
+            holder.transform.localScale = body.transform.lossyScale;
+            holder.transform.SetParent(head, true);
+            Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
+                      + " body=" + body.transform.position.ToString("F3")
+                      + " skull=" + body.transform.TransformPoint(c).ToString("F3"));
 
             Debug.Log("[L7it] hijab " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3")
                       + " tris=" + kept + " fwd=" + fwd.ToString("F2") + " src=" + eyeSource
@@ -1289,11 +1339,10 @@ namespace L7it
             mr.sharedMaterial = Make("turban_" + colour.ToString(), null, "Models/Cloth/fabric_normal", colour, 0.16f, 0.30f);
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
-            var toHead = head.worldToLocalMatrix * body.transform.localToWorldMatrix;
-            holder.transform.SetParent(head, false);
-            holder.transform.localPosition = toHead.GetColumn(3);
-            holder.transform.localRotation = toHead.rotation;
-            holder.transform.localScale = toHead.lossyScale;
+            holder.transform.position = body.transform.position;
+            holder.transform.rotation = body.transform.rotation;
+            holder.transform.localScale = body.transform.lossyScale;
+            holder.transform.SetParent(head, true);
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }
 
@@ -1336,6 +1385,22 @@ namespace L7it
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
+        }
+    }
+
+    // Waits three frames so Renderer.isVisible means something, says it once, then goes away.
+    public class HairProbe : MonoBehaviour
+    {
+        public Renderer Target;
+        public string Id;
+        public float ToSkull;
+        int _frames;
+        void LateUpdate()
+        {
+            if (++_frames < 3 || Target == null) return;
+            Debug.Log("[L7it] hairvis " + Id + " visible=" + Target.isVisible
+                      + " enabled=" + Target.enabled + " toSkull=" + ToSkull.ToString("F3"));
+            Destroy(this);
         }
     }
 }

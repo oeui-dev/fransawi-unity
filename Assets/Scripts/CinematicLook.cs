@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -386,6 +387,7 @@ namespace L7it
 
             _ready = true;
             Apply(_applied);
+            DiagnoseMaterials();
 
             yield return null;
             yield return null;
@@ -622,6 +624,52 @@ namespace L7it
             p.AmbientIntensity = Mathf.Lerp(a.AmbientIntensity, b.AmbientIntensity, t);
             p.AmbientGround = Color.Lerp(a.AmbientGround, b.AmbientGround, t);
             return p;
+        }
+
+        // DIAGNOSTIC SWITCH. MUST BE false IN EVERY BUILD THAT IS JUDGED ON ITS LOOK.
+        // When true it replaces every renderer using the ground material with a plain Standard 0.4 grey,
+        // so one build can answer whether the ambient reaches the geometry at all: a 0.4 grey in shade
+        // should read about 0.20-0.35, and anything near 0.03 means the light is not arriving whatever
+        // the material is. The material scan below runs either way and costs nothing.
+        static readonly bool GroundFlatTest = false;
+        bool _diagDone;
+
+        void DiagnoseMaterials()
+        {
+            if (_diagDone) return;
+            _diagDone = true;
+            var seen = new List<string>();
+            Material road = null;
+            var rends = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);   // Unity 6: FindObjectsOfType is deprecated
+            foreach (var r in rends)
+            {
+                var m = r.sharedMaterial;
+                if (m == null || m.shader == null) continue;
+                string key = m.name + " -> " + m.shader.name;
+                if (!seen.Contains(key))
+                {
+                    seen.Add(key);
+                    if (m.name.Contains("road") || m.name.Contains("paving") || m.name.Contains("photo_"))
+                        Debug.Log("[L7it] material shader: " + key);
+                }
+                if (road == null && m.name.Contains("road")) road = m;
+            }
+            Debug.Log("[L7it] material scan: " + rends.Length + " renderers, " + seen.Count + " distinct material/shader pairs");
+            if (road != null) Debug.Log("[L7it] ground material is " + road.name + " shader=" + road.shader.name);
+            else Debug.Log("[L7it] ground material not found by name - the road may not use a photo slot");
+
+            if (GroundFlatTest && road != null)
+            {
+                var flat = new Material(Shader.Find("Standard"));
+                flat.name = "DIAG_flat_ground";
+                flat.color = new Color(0.4f, 0.4f, 0.4f);
+                flat.SetFloat("_Glossiness", 0.10f);
+                flat.SetFloat("_Metallic", 0f);
+                int n = 0;
+                foreach (var r in rends) if (r.sharedMaterial == road) { r.sharedMaterial = flat; n++; }
+                Debug.Log("[L7it] DIAG flat ground: " + n + " renderers switched from " + road.name
+                          + " to Standard 0.4 grey - this build's ground is a test surface");
+            }
         }
 
         // Writing ambientMode every frame invalidates Unity's ambient probe, and the probe is only
