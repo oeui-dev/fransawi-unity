@@ -180,7 +180,7 @@ jobs:
           fi
           echo "--- run capture (CDP, no npm) ---"
           # Never let a hung CDP session eat the job: the capture gets ten minutes, then it dies.
-          timeout 750 node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "capture exited $?"
+          timeout 900 node scripts/capture.js http://127.0.0.1:8080/index.html shots || echo "capture exited $?"
           echo "--- what we got ---"
           ls -l shots || true
           # A run that cannot produce proof must be red, not green with junk in it.
