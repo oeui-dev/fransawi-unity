@@ -9,30 +9,6 @@ namespace L7it
     public static class CastSheet
     {
         public static bool Built;
-        static GameObject _root;
-
-        public static bool IsOpen { get { return _root != null && _root.activeSelf; } }
-
-        // It opens by accident and must close by itself: a diagnostic that traps the player is a
-        // soft-lock, and this one sits on a key a hand can find in the first minute.
-        public static void Hide()
-        {
-            if (_root != null) _root.SetActive(false);
-            if (Game.Player != null)
-            {
-                Game.Player.PhotoMode = false;
-                Game.Player.FreeCamera = false;
-                Game.Player.Clear();
-            }
-            if (Game.Hud != null) Game.Hud.gameObject.SetActive(true);
-            Debug.Log("[L7it] cast sheet hidden");
-        }
-
-        public static void Toggle()
-        {
-            if (IsOpen) Hide();
-            else Show();
-        }
 
         public static void Show()
         {
@@ -48,16 +24,181 @@ namespace L7it
             Game.Player.FreeCamera = true;
             Game.Player.FreezeCamera(origin + new Vector3(0f, 2.5f, 14.2f), origin + new Vector3(0f, 1.05f, -1.2f), 36f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);   // no HUD in the sheet
-            if (_root != null) _root.SetActive(true);
-            // Say both numbers: the sheet draws bodies, the data holds records, and the difference
-            // has already cost one false alarm tonight.
-            Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length + " records=" + Cast.All.Count);
+            Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length);
+        }
+
+        // Three heads, close, so a face can actually be judged. Fourteen people across one frame
+        // at fourteen metres says nothing about whether a face reads.
+        public static bool CloseBuilt;
+
+        public static void ShowClose() { ShowCloseAt(0f); }
+
+        // The same plate from three-quarters: a hijab that reads from the front can still be a
+        // cone from the side, and a face is judged from both.
+        public static void ShowClose3Q() { ShowCloseAt(38f); }
+
+        static void ShowCloseAt(float yawDeg)
+        {
+            if (Game.Player == null) return;
+            var origin = new Vector3(0f, 400f, 60f);
+            if (!CloseBuilt) BuildClose(origin);
+            CloseBuilt = true;
+            // A close plate is not the place to photograph a painted fallback: at three metres it
+            // reads as a costume failure rather than a missing mesh. If any of the three is not in
+            // real geometry, leave the camera where it is and say so in the log.
+            if (!AllClothed()) { Debug.Log("[L7it] close plate skipped: garments are not on"); return; }
+
+            var cam = Game.Player.Cam;
+            if (cam == null) return;
+            Game.Player.PhotoMode = true;
+            Game.Player.FreeCamera = true;
+            float a = yawDeg * Mathf.Deg2Rad;
+            var camPos = origin + new Vector3(Mathf.Sin(a) * 2.35f, 1.55f, Mathf.Cos(a) * 2.35f);
+            Game.Player.FreezeCamera(camPos + new Vector3(0f, 0.1f, 0f), origin + new Vector3(0f, 1.42f, -0.45f), 38f);
+            if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
+            Debug.Log("[L7it] close cast plate shown");
+        }
+
+        // The whole cast on one stage: thirteen people, because six of the scenes' characters
+        // were carried in the data and not in the build. Height, build and palette have to do the
+        // work at this distance, so the labels are there to name a mistake, not to hide it.
+        public static bool RosterBuilt;
+
+        public static void ShowRoster()
+        {
+            if (Game.Player == null) return;
+            var origin = new Vector3(0f, 400f, 60f);
+            if (!RosterBuilt) BuildRoster(origin);
+            RosterBuilt = true;
+            if (!AllClothed()) { Debug.Log("[L7it] roster plate skipped: garments are not on"); return; }
+            var cam = Game.Player.Cam;
+            if (cam == null) return;
+            Game.Player.PhotoMode = true;
+            Game.Player.FreeCamera = true;
+            Game.Player.FreezeCamera(origin + new Vector3(0f, 1.55f, RosterCamDist), origin + new Vector3(0f, 1.15f, -0.60f), 42f);
+            if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
+            Debug.Log("[L7it] roster plate shown, count=" + Cast3D.Roster.Length);
+        }
+
+        // Rows are spaced in angle, not on the floor: a back row at the same floor spacing lands
+        // behind the front row's heads, because the perspective shrinks it toward the centre. Each
+        // row's spacing is multiplied by its own distance to the camera, and the back row is
+        // shifted half a slot so every head sits in a gap. The back row also stands one step up.
+        const float RosterCamDist = 5.7f;
+        const float RosterBase = 0.92f;
+        const float RosterRowGap = 0.95f;
+        const float RosterRiser = 0.15f;
+
+        static void BuildRoster(Vector3 o)
+        {
+            var root = new GameObject("CastRosterRoot");
+            root.transform.position = o;
+            Stage(root.transform, o);
+
+            string[][] rows =
+            {
+                new[] { "oued", "salma", "fatima", "karim", "hassan", "nadia", "amina" },
+                new[] { "bennis", "larbi", "joundy", "omar", "mehdi", "lina", "zineb" },
+            };
+
+            // the step the back row stands on
+            var step = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var sc = step.GetComponent<Collider>(); if (sc != null) Object.Destroy(sc);
+            step.name = "castroster_step";
+            step.transform.SetParent(root.transform, true);
+            step.transform.position = o + new Vector3(0f, RosterRiser * 0.5f, -RosterRowGap - 0.1f);
+            step.transform.localScale = new Vector3(RosterBase * 9f, RosterRiser, 1.2f);
+            var sr = step.GetComponent<Renderer>();
+            if (sr != null) sr.sharedMaterial = Mats.Flat("CastFloor", new Color(0.22f, 0.23f, 0.25f), 0.1f, 0f);
+
+            for (int r = 0; r < rows.Length; r++)
+            {
+                int n = rows[r].Length;
+                float dist = RosterCamDist + r * RosterRowGap;
+                float spacing = RosterBase * dist / RosterCamDist;
+                float xo = r == 0 ? 0f : spacing * 0.5f;     // half a slot, so heads interleave
+                float y = r * RosterRiser;
+                for (int i = 0; i < n; i++)
+                {
+                    var look = Cast3D.Get(rows[r][i]);
+                    var p = o + new Vector3((i - (n - 1) * 0.5f) * spacing + xo, y, -r * RosterRowGap);
+                    Cast3D.Spawn(look, p, 0f);
+                    Label(root.transform, look.id, p + new Vector3(0f, r == 0 ? 2.00f : 2.26f, 0f), false);
+                }
+            }
+            Debug.Log("[L7it] roster plate built rows=2 camDist=" + RosterCamDist + " riser=" + RosterRiser);
+        }
+
+        static bool AllClothed()
+        {
+            var found = Object.FindObjectsOfType<CharacterDress>();
+            if (found == null || found.Length == 0) return false;
+            for (int i = 0; i < found.Length; i++) if (!found[i].Clothed) return false;
+            return true;
+        }
+
+        static void BuildClose(Vector3 o)
+        {
+            var root = new GameObject("CastCloseRoot");
+            root.transform.position = o;
+            Stage(root.transform, o);
+            // Six of the named cast, front row and back row, so one plate can be checked for the
+            // same defects across more than three people.
+            // Three, in one row. Six put the back row behind the front row's heads at 2.9 m and
+            // in the plate's shadow, so it photographed three silhouettes and three faces. The
+            // plate exists to show faces, so it shows three faces.
+            string[][] rows =
+            {
+                new[] { "oued", "fatima", "salma" },
+            };
+            for (int r = 0; r < rows.Length; r++)
+            {
+                for (int i = 0; i < rows[r].Length; i++)
+                {
+                    var look = Cast3D.Get(rows[r][i]);
+                    var p = o + new Vector3((i - 1) * 0.58f, 0f, -r * 0.95f);
+                    Cast3D.Spawn(look, p, 0f);
+                    Label(root.transform, look.id, p + new Vector3(0f, 2.02f + (r == 1 ? 0.30f : 0f), 0f), r == 0 && i == 0);
+                }
+            }
+        }
+
+        // Floor, backdrop and one key light: the same stage both plates stand on.
+        static void Stage(Transform parent, Vector3 o)
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            var fc = floor.GetComponent<Collider>(); if (fc != null) Object.Destroy(fc);
+            floor.name = "castsheet_floor";
+            floor.transform.SetParent(parent, true);
+            floor.transform.position = o + new Vector3(0f, -0.02f, 0f);
+            floor.transform.localScale = new Vector3(2.8f, 1f, 2.4f);
+            var fr = floor.GetComponent<Renderer>();
+            if (fr != null) fr.sharedMaterial = Mats.Flat("CastFloor", new Color(0.22f, 0.23f, 0.25f), 0.1f, 0f);
+
+            var back = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var bc = back.GetComponent<Collider>(); if (bc != null) Object.Destroy(bc);
+            back.name = "castsheet_back";
+            back.transform.SetParent(parent, true);
+            back.transform.position = o + new Vector3(0f, 2.8f, -7.8f);
+            back.transform.localScale = new Vector3(30f, 10f, 0.1f);
+            var br = back.GetComponent<Renderer>();
+            if (br != null) br.sharedMaterial = Mats.Flat("CastBack", new Color(0.16f, 0.17f, 0.19f), 0.05f, 0f);
+
+            var lightGo = new GameObject("castsheet_light");
+            lightGo.transform.SetParent(parent, true);
+            lightGo.transform.position = o + new Vector3(2.2f, 3.4f, 3.2f);
+            lightGo.transform.rotation = Quaternion.Euler(48f, -28f, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.15f;
+            light.color = new Color(1f, 0.97f, 0.92f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.45f, 0.46f, 0.50f);
         }
 
         static void Build(Vector3 o)
         {
             var root = new GameObject("CastSheetRoot");
-            _root = root;
             root.transform.position = o;
 
             // neutral floor and backdrop, so nothing of the street reads behind the heads

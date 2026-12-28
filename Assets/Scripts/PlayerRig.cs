@@ -14,10 +14,10 @@ namespace L7it
 
         // camera rig
         public float Yaw = 0f;
-        public float Pitch = 10f;
-        public float Dist = 4.4f;
+        public float Pitch = 18f;
+        public float Dist = 2.6f;
         int _logFrames;
-        public float Height = 1.55f;
+        public float Height = 2.05f;
 
         // photo mode (driven by Hud)
         public bool PhotoMode;
@@ -52,7 +52,7 @@ namespace L7it
                 Cam = go.AddComponent<Camera>();
                 go.AddComponent<AudioListener>();
             }
-            Cam.fieldOfView = 62f;
+            Cam.fieldOfView = 55f;
             Cam.nearClipPlane = 0.12f;
             Cam.farClipPlane = 600f;
             Cam.allowHDR = true;
@@ -161,7 +161,7 @@ namespace L7it
                 return;
             }
 
-            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, 62f, 8f * Time.deltaTime);
+            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, 55f, 8f * Time.deltaTime);
 
             var r = Quaternion.Euler(Pitch, Yaw, 0f);
             var target = transform.position + Vector3.up * Height - r * Vector3.forward * Dist;
@@ -183,7 +183,17 @@ namespace L7it
                     if (hits[i].collider.transform.IsChildOf(transform)) continue;
                     if (hits[i].distance < nearest) nearest = hits[i].distance;
                 }
-                if (nearest < len - 0.01f) target = head + ray / len * Mathf.Max(0.45f, nearest - 0.25f);
+                if (nearest < len - 0.01f)
+                {
+                    // A wall must never put the camera inside the body: at 0.45 m the player's
+                    // back filled two thirds of the spawn frame. Hold a minimum pull-back, and
+                    // when the derb is too tight for it, lift the camera instead of shortening
+                    // it, so it looks down over the shoulder rather than through the player.
+                    float want = nearest - 0.25f;
+                    float pull = Mathf.Max(1.6f, want);
+                    target = head + ray / len * pull;
+                    if (pull > want) target.y += pull - want;
+                }
             }
 
             if (!_camInit) { _camPos = target; _camInit = true; }
@@ -313,7 +323,7 @@ namespace L7it
         {
             PhotoMode = false;
             FreeCamera = false;
-            Cam.fieldOfView = 62f;
+            Cam.fieldOfView = 55f;
         }
     }
 }

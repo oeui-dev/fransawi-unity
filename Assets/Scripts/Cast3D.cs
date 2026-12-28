@@ -8,7 +8,7 @@ namespace L7it
     public enum HairStyle { Buzz = 0, ShortCurls = 1, LooseCurls = 2, Crop = 3, Long = 4, Bun = 5, Bald = 6 }
     public enum Beard { None = 0, Moustache = 1, Chin = 2, Both = 3, Full = 4 }
     public enum Top { Sweater = 0, Overcoat = 1, Hoodie = 2, Knit = 3, Djellaba = 4, Apron = 5, Kaftan = 6 }
-    public enum Headwear { None = 0, Hijab = 1 }
+    public enum Headwear { None = 0, Hijab = 1, Turban = 2 }
 
     // One person's build, read off the reference photographs. Every field is a separate
     // swappable part: skin, head shape, height, build, hair, facial hair, clothes.
@@ -22,6 +22,9 @@ namespace L7it
         public Beard beard = Beard.None;
         public float headWidth = 1f, headLength = 1f, jaw = 1f;
         public float height = 1f, shoulders = 1f, torso = 1f;
+        // How this person stands, in degrees of extra body turn at spawn. Two people of the same
+        // height still read as two people when one faces the room and the other faces away from it.
+        public float stance = 0f;
         public Top top = Top.Sweater;
         public Color topColor = new Color(0.52f, 0.40f, 0.30f);
         public Color bottomColor = new Color(0.14f, 0.16f, 0.21f);
@@ -30,6 +33,13 @@ namespace L7it
         public float age = 0.3f;
         public Headwear headwear = Headwear.None;
         public Color headwearColor = new Color(0.10f, 0.10f, 0.11f);
+
+        // The CC0 pack's own meshes. hairMesh / beardMesh are file names under
+        // Resources/Models/Hair; skirt is how far a robe hangs toward the ankles (0 = none).
+        public bool female = false;
+        public string hairMesh = "Hair_Buzzed";
+        public string beardMesh = "";
+        public float skirt = 0f;
     }
 
     // The modular cast. Skin, head shape, height, build, hair, facial hair and clothing are
@@ -49,14 +59,14 @@ namespace L7it
 
             new Look { id = "karim", skin = new Color(0.62f, 0.44f, 0.24f), hair = HairStyle.Buzz,
                 hairColor = new Color(0.07f, 0.06f, 0.05f), beard = Beard.Both, headWidth = 1.06f, headLength = 1.02f, jaw = 1.08f,
-                height = 1.03f, shoulders = 1.09f, torso = 1.06f, top = Top.Overcoat,
-                topColor = new Color(0.33f, 0.33f, 0.30f), bottomColor = new Color(0.14f, 0.14f, 0.15f),
+                height = 1.05f, shoulders = 1.12f, torso = 1.07f, stance = -7f, top = Top.Overcoat,
+                topColor = new Color(0.70f, 0.66f, 0.58f), bottomColor = new Color(0.14f, 0.14f, 0.15f),
                 collarColor = new Color(0.84f, 0.80f, 0.68f), collar = true, age = 0.28f },
 
             // Photo 1 again, different cut and clothes: a student, not a clone.
             new Look { id = "mehdi", skin = new Color(0.54f, 0.38f, 0.27f), hair = HairStyle.Crop,
                 hairColor = new Color(0.06f, 0.05f, 0.045f), beard = Beard.Moustache, headWidth = 1.03f, headLength = 0.99f,
-                height = 0.99f, shoulders = 0.98f, torso = 0.98f, top = Top.Knit,
+                height = 0.93f, shoulders = 0.90f, torso = 0.90f, stance = 6f, top = Top.Knit,
                 topColor = new Color(0.30f, 0.36f, 0.44f), bottomColor = new Color(0.16f, 0.16f, 0.18f),
                 collar = true, collarColor = new Color(0.90f, 0.91f, 0.90f), age = 0.15f },
 
@@ -82,15 +92,17 @@ namespace L7it
                 hairColor = new Color(0.78f, 0.77f, 0.74f), beard = Beard.Full, headWidth = 1.0f, headLength = 1.03f,
                 height = 0.96f, shoulders = 0.98f, torso = 1.0f, top = Top.Djellaba,
                 topColor = new Color(0.72f, 0.70f, 0.62f), bottomColor = new Color(0.66f, 0.64f, 0.58f),
-                collar = false, age = 0.95f },
+                collar = false, age = 0.95f , headwear = Headwear.Turban, headwearColor = new Color(0.62f, 0.64f, 0.58f)},
 
             // The player, from photo 1: warm mid-brown skin, black short curls, thin moustache and
             // stubble, oval face, medium build. His head is one entry: swap these numbers for
             // another photograph and the player changes face.
             new Look { id = "oued", skin = new Color(0.54f, 0.38f, 0.27f), hair = HairStyle.ShortCurls,
                 hairColor = new Color(0.06f, 0.05f, 0.045f), beard = Beard.Both, headWidth = 1.0f, headLength = 1.0f, jaw = 1.0f,
-                height = 1.00f, shoulders = 1.00f, torso = 1.0f, top = Top.Sweater,
-                topColor = new Color(0.10f, 0.11f, 0.13f), bottomColor = new Color(0.13f, 0.15f, 0.20f),
+                height = 1.00f, shoulders = 1.00f, torso = 1.0f, top = Top.Overcoat,
+                // The reference photographs of him are a long brown overcoat over a cream knit with
+                // beige trousers. A sweater and navy trousers gave a grey leotard with a belt.
+                topColor = new Color(0.24f, 0.16f, 0.11f), bottomColor = new Color(0.52f, 0.47f, 0.38f),
                 collar = true, collarColor = new Color(0.88f, 0.89f, 0.90f), age = 0.20f },
 
             // Salma, from the editorial shoot (4972/4971/4970/4969): long straight black hair with
@@ -99,7 +111,9 @@ namespace L7it
             new Look { id = "salma", skin = new Color(0.66f, 0.44f, 0.33f), hair = HairStyle.Long,
                 hairColor = new Color(0.06f, 0.05f, 0.045f), beard = Beard.None, headWidth = 0.94f, headLength = 1.0f, jaw = 0.94f,
                 height = 0.96f, shoulders = 0.90f, torso = 0.92f, top = Top.Knit,
-                topColor = new Color(0.42f, 0.10f, 0.12f), bottomColor = new Color(0.36f, 0.09f, 0.11f),
+                // Deep madder, not primary red: the street is lime, ochre and terracotta, and a
+                // neon dress was the only saturated thing in the frame.
+                topColor = new Color(0.30f, 0.10f, 0.095f), bottomColor = new Color(0.25f, 0.085f, 0.08f),
                 collar = false, age = 0.24f },
 
             // Nadia, from 4975 (the mother on the marina): auburn-brown curls to the shoulder,
@@ -107,8 +121,8 @@ namespace L7it
             // invented, grey tee and jeans, mid-fifties.
             new Look { id = "nadia", skin = new Color(0.55f, 0.41f, 0.28f), hair = HairStyle.LooseCurls,
                 hairColor = new Color(0.28f, 0.16f, 0.11f), beard = Beard.None, headWidth = 1.0f, headLength = 0.98f, jaw = 1.02f,
-                height = 0.96f, shoulders = 0.96f, torso = 1.0f, top = Top.Knit,
-                topColor = new Color(0.55f, 0.56f, 0.57f), bottomColor = new Color(0.28f, 0.34f, 0.44f),
+                height = 0.99f, shoulders = 0.99f, torso = 1.01f, stance = -4f, top = Top.Knit,
+                topColor = new Color(0.60f, 0.54f, 0.44f), bottomColor = new Color(0.28f, 0.34f, 0.44f),
                 collar = false, age = 0.62f },
 
             // Zineb, from 4976, the close-up with the best facial detail in the set: black headscarf
@@ -116,7 +130,7 @@ namespace L7it
             // lips with a slight downturn, metallic rose kaftan. Skin #936651.
             new Look { id = "zineb", skin = new Color(0.58f, 0.40f, 0.32f), hair = HairStyle.Bun,
                 hairColor = new Color(0.10f, 0.07f, 0.05f), beard = Beard.None, headWidth = 0.99f, headLength = 0.97f, jaw = 1.0f,
-                height = 0.96f, shoulders = 0.93f, torso = 0.96f, top = Top.Kaftan,
+                height = 0.95f, shoulders = 0.94f, torso = 1.06f, stance = 3f, top = Top.Kaftan,
                 topColor = new Color(0.62f, 0.34f, 0.30f), bottomColor = new Color(0.58f, 0.31f, 0.28f),
                 collar = true, collarColor = new Color(0.80f, 0.72f, 0.55f), age = 0.58f,
                 headwear = Headwear.Hijab, headwearColor = new Color(0.07f, 0.06f, 0.06f) },
@@ -125,8 +139,8 @@ namespace L7it
             // straight dark hair, slim, dark pinafore over a light tee, 20-25.
             new Look { id = "lina", skin = new Color(0.66f, 0.46f, 0.36f), hair = HairStyle.Long,
                 hairColor = new Color(0.09f, 0.07f, 0.06f), beard = Beard.None, headWidth = 0.95f, headLength = 0.98f, jaw = 0.93f,
-                height = 0.95f, shoulders = 0.90f, torso = 0.92f, top = Top.Knit,
-                topColor = new Color(0.14f, 0.15f, 0.18f), bottomColor = new Color(0.13f, 0.13f, 0.15f),
+                height = 0.92f, shoulders = 0.87f, torso = 0.90f, stance = -6f, top = Top.Knit,
+                topColor = new Color(0.20f, 0.19f, 0.24f), bottomColor = new Color(0.13f, 0.13f, 0.15f),
                 collar = true, collarColor = new Color(0.86f, 0.86f, 0.84f), age = 0.18f },
 
             // Fatima, from 4973/4974: teal headscarf worn over the head and shoulders, white
@@ -145,11 +159,61 @@ namespace L7it
             // is not invented either.
             new Look { id = "amina", skin = new Color(0.62f, 0.45f, 0.33f), hair = HairStyle.Long,
                 hairColor = new Color(0.08f, 0.06f, 0.05f), beard = Beard.None, headWidth = 0.94f, headLength = 0.99f, jaw = 0.93f,
-                height = 0.95f, shoulders = 0.91f, torso = 0.92f, top = Top.Knit,
+                height = 0.98f, shoulders = 0.96f, torso = 0.94f, stance = 5f, top = Top.Knit,
                 topColor = new Color(0.62f, 0.12f, 0.10f), bottomColor = new Color(0.85f, 0.85f, 0.83f),
                 collar = false, age = 0.14f },
 
         };
+
+        // Which body and which pack mesh each person wears. Kept here, keyed by id, so the
+        // roster above stays a readable table of people rather than a list of file names.
+        static Cast3D()
+        {
+            for (int i = 0; i < Roster.Length; i++) Dress(Roster[i]);
+        }
+
+        static void Dress(Look l)
+        {
+            l.female = l.id == "salma" || l.id == "lina" || l.id == "fatima"
+                    || l.id == "nadia" || l.id == "amina" || l.id == "zineb";
+            switch (l.id)
+            {
+                case "omar":   l.hairMesh = "Hair_SimpleParted"; break;
+                case "karim":  l.hairMesh = "Hair_Buzzed";  l.beardMesh = "Hair_Beard"; break;
+                case "mehdi":  l.hairMesh = "Hair_Buzzed"; break;
+                case "bennis": l.hairMesh = "Hair_SimpleParted"; break;
+                case "larbi":  l.hairMesh = "Hair_SimpleParted"; l.beardMesh = "Hair_Beard"; l.skirt = 0.55f; break;
+                case "joundy": l.hairMesh = "Hair_Buzzed";  l.beardMesh = "Hair_Beard"; l.skirt = 0.30f; break;
+                case "hassan": l.hairMesh = "Hair_SimpleParted"; l.beardMesh = "Hair_Beard"; l.skirt = 0.95f; break;
+                case "oued":   l.hairMesh = "Hair_Buzzed";  l.beardMesh = "Hair_Beard"; break;
+                case "salma":  l.hairMesh = "Hair_Long"; break;
+                case "nadia":  l.hairMesh = "Hair_Buns"; break;
+                case "zineb":  l.hairMesh = "Hair_Buns"; l.skirt = 0.92f; break;
+                case "lina":   l.hairMesh = "Hair_Long"; break;
+                case "fatima": l.hairMesh = "Hair_Buns"; l.skirt = 0.95f; break;
+                case "amina":  l.hairMesh = "Hair_Long"; break;
+            }
+
+            // Value separation. A dark coat on a dark figure on a dark floor is unreadable at any
+            // distance, which is why Larbi and Bennis read as silhouettes in the plates. Colour is
+            // the roster's business; value is this: every top clears the plate's floor, and no top
+            // sits within a tenth of a stop of its own trousers.
+            float lt = Lum(l.topColor), lb = Lum(l.bottomColor);
+            if (lt < 0.24f) l.topColor = ToValue(l.topColor, 0.24f + (l.age > 0.7f ? 0.03f : 0f));
+            lt = Lum(l.topColor);
+            if (Mathf.Abs(lt - lb) < 0.10f)
+                l.bottomColor = ToValue(l.bottomColor, lt > lb ? Mathf.Max(0.05f, lt - 0.10f) : Mathf.Min(0.88f, lt + 0.10f));
+        }
+
+        static float Lum(Color c) { return 0.30f * c.r + 0.59f * c.g + 0.11f * c.b; }
+
+        // Same hue, a different value: multiply until the luminance reaches the target.
+        static Color ToValue(Color c, float target)
+        {
+            float l = Mathf.Max(0.01f, Lum(c));
+            float k = target / l;
+            return new Color(Mathf.Clamp01(c.r * k), Mathf.Clamp01(c.g * k), Mathf.Clamp01(c.b * k), 1f);
+        }
 
         // The CC0 body is centred on its hips, so its feet sit below the root. Every spawn
         // lifts the whole model by this, which is the only thing that works on a skinned mesh.
@@ -178,49 +242,47 @@ namespace L7it
 
         public static GameObject Spawn(Look look, Vector3 pos, float yaw)
         {
-            var prefab = Resources.Load<GameObject>("Models/Character/body");
+            // Quaternius' Animated Man and Animated Woman are downloaded and imported, and they are
+            // OFF: the rig has 51 bones, three of them head, and NO hand or finger bones at all
+            // (`hand=0 fingers=0` in the rig inventory), so the garment predicates that cut sleeves
+            // and hems cannot work on it, and the head measurement returns a 4 mm radius, which
+            // skips the hijab and the turban entirely. The men do not even reach "clothed". They
+            // stay in the tree behind this flag so the next attempt does not have to re-fetch them.
+            const bool UseRealBodies = false;
+            GameObject prefab = null;
+            string bodySrc = "superhero";
+            if (UseRealBodies) prefab = Resources.Load<GameObject>("Models/Character/" + (look.female ? "real_woman" : "real_man"));
+            if (prefab != null) bodySrc = look.female ? "real_woman" : "real_man";
+            if (prefab == null)
+            {
+                if (UseRealBodies)
+                    Debug.LogWarning("[L7it] real body missing for " + look.id + ": falling back to the superhero mesh. "
+                                     + "The build is NOT shipping the realistic bodies.");
+                prefab = Resources.Load<GameObject>("Models/Character/" + (look.female ? "body_f" : "body"));
+            }
+            if (prefab == null) prefab = Resources.Load<GameObject>("Models/Character/body");
             if (prefab == null) { Debug.LogError("[L7it] character model missing at Resources/Models/Character/body"); return null; }
 
             var go = UnityEngine.Object.Instantiate(prefab);
             go.name = "Cast_" + look.id;
             go.transform.position = pos;   // corrected below once the bounds are known
-            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.transform.rotation = Quaternion.Euler(0f, yaw + look.stance, 0f);
 
             foreach (var sk in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) sk.updateWhenOffscreen = true;
-            var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+            // The pack ships the body, the eyes and the eyebrows as three skinned meshes. The
+            // tallest one is the body, and its bounds are the only ones that measure a person.
+            var smr = CharacterArt.MainBody(go);
             float h = 1.75f;
             if (smr != null)
             {
                 var b = smr.localBounds;
                 h = Mathf.Max(0.5f, b.size.y);
                 FootOffset = -b.min.y;
-                var baseMat = Resources.Load<Material>("Materials/Char");
-                var mat = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Standard"));
-                if (mat.HasProperty("_ClothColor")) mat.SetColor("_ClothColor", look.topColor);
-                if (mat.HasProperty("_PantsColor")) mat.SetColor("_PantsColor", look.bottomColor);
-                if (mat.HasProperty("_CapColor")) mat.SetColor("_CapColor", look.hairColor);
-                if (mat.HasProperty("_SkinTint")) mat.SetColor("_SkinTint", SkinTint(look.skin));
-                if (mat.HasProperty("_CapAmount")) mat.SetFloat("_CapAmount", look.hair == HairStyle.Bald ? 1f : 0f);
-                mat.SetFloat("_PantsY", b.min.y + 0.50f * h);
-                mat.SetFloat("_CollarY", b.min.y + 0.79f * h);
-                mat.SetFloat("_CapY", b.min.y + 0.925f * h);
-                mat.SetFloat("_Radius", 0.16f * h);
-                foreach (var r in go.GetComponentsInChildren<Renderer>())
-                {
-                    r.sharedMaterial = mat;
-                    r.shadowCastingMode = ShadowCastingMode.On;
-                    r.receiveShadows = true;
-                }
-                // Name the material and its texture once per character: a wrong texture here is
-                // invisible in code and obvious in a frame, so the log has to say which one it took.
-                var tex = mat.HasProperty("_MainTex") ? mat.GetTexture("_MainTex") : null;
-                Debug.Log("[L7it] castmat " + look.id + " mat=" + mat.name
-                          + " shader=" + (mat.shader != null ? mat.shader.name : "NULL")
-                          + " tex=" + (tex != null ? tex.name : "none")
-                          + " renderers=" + go.GetComponentsInChildren<Renderer>().Length);
+                // Materials and clothes are the pack's own art, applied once the bones are known
+                // (see CharacterArt.Dress below). Nothing procedural paints the body any more.
             }
 
-            go.transform.position = pos + Vector3.up * FootOffset;
+            go.transform.position = pos + Vector3.up * (FootOffset * Mathf.Clamp(look.height, 0.85f, 1.12f));
             var plant = go.AddComponent<FootPlant>();
             plant.GroundY = pos.y;
 
@@ -295,11 +357,51 @@ namespace L7it
             Vector3 up = go.transform.up, right = go.transform.right, fwd = go.transform.forward;
             Vector3 headCentre = head != null ? head.position + up * (0.085f * h) : go.transform.position + up * (0.90f * h);
 
-            if (look.headwear == Headwear.Hijab) BuildHijab(go, head, look, h, headCentre, up, fwd);
-            else BuildHair(go, head, look, h, headCentre, up, right, fwd);
-            BuildBeard(go, head, look, h, headCentre, up, fwd);
-            if (look.age >= 0.6f) BuildAge(go, head, look, h, headCentre, up, right, fwd);
-            BuildTop(go, spine, neck, look, h, up, fwd);
+            // The pack's own art: skin, eyes, hair, beard, and clothes cut from the body's skin.
+            CharacterArt.Dress(go, look, h, head, pelvis, spine);
+            // A hijab is headwear on the same rig and stays geometry: it covers the hair anyway.
+            if (look.headwear == Headwear.Hijab)
+                CharacterArt.Hijab(CharacterArt.MainBody(go), head, headCentre, h, look.headwearColor, go.transform.rotation);
+            if (look.headwear == Headwear.Turban)
+                CharacterArt.Turban(CharacterArt.MainBody(go), head, look.headwearColor);
+
+            // Hands, measured rather than argued about - but measured on the pose that renders.
+            // This block used to run here, at spawn, which is the bind pose: it reported hands
+            // 1.19 m apart and 0.41 m above the pelvis while the frame showed them fused in a knot
+            // at the crotch. A diagnostic that measures a different state from the one on screen
+            // is worse than none. RigProbe waits for the animator, then measures.
+            // Both poses, every time, labelled. The animated number alone looked like a fix to the
+            // diagnostic when it was only the pose changing: bind 1.19 m apart, animated 0.46 m,
+            // same mesh, same build. Printing both makes that difference visible instead of
+            // letting a number improve on its own.
+            {
+                var hl = Find(bones, "hand_l"); var hr = Find(bones, "hand_r");
+                float bgap = (hl != null && hr != null) ? Vector3.Distance(hl.position, hr.position) : -1f;
+                float bpelvis = (hl != null && pelvis != null) ? Vector3.Distance(hl.position, pelvis.position) : -1f;
+                Debug.Log("[L7it] hands " + look.id + " pose=bind gap=" + bgap.ToString("F3")
+                          + " handToPelvis=" + bpelvis.ToString("F3"));
+            }
+            go.AddComponent<RigProbe>().Init(look.id);
+            // The rig inventory, once, so the garment predicates can be checked against the body
+            // that is actually loaded rather than the one they were written for.
+            if (look.id == "oued")
+            {
+                int hands = 0, fingers = 0, heads = 0, spines = 0;
+                foreach (var kv in bones)
+                {
+                    string n = kv.Key;
+                    if (n.StartsWith("hand")) hands++;
+                    if (n.StartsWith("index") || n.StartsWith("middle") || n.StartsWith("ring") || n.StartsWith("pinky") || n.StartsWith("thumb")) fingers++;
+                    if (n.Contains("head")) heads++;
+                    if (n.StartsWith("spine")) spines++;
+                }
+                var sample = new System.Text.StringBuilder();
+                int shown = 0;
+                foreach (var kv in bones) { if (shown++ >= 14) break; sample.Append(kv.Key).Append(' '); }
+                Debug.Log("[L7it] rig body=" + bodySrc + " bones=" + bones.Count + " hand=" + hands
+                          + " fingers=" + fingers + " head=" + heads + " spine=" + spines
+                          + " names: " + sample);
+            }
 
             Debug.Log("[L7it] cast " + look.id + " h=" + h.ToString("F2") + " head=" + (head != null) + " spine=" + (spine != null) +
                       " neck=" + (neck != null) + " hair=" + look.hair + " top=" + look.top);
@@ -527,4 +629,81 @@ namespace L7it
             return Math.Abs(hh) % 100000;
         }
     }
+    // Measures the hands on the frame that renders, not the bind pose. The animator writes the
+    // idle pose during Update, so a probe added at spawn sees the rest pose; this one waits for a
+    // few LateUpdate ticks, by which time the pose the camera photographs is the pose it measures.
+    public class RigProbe : MonoBehaviour
+    {
+        string id = "";
+        int ticks;
+        bool done;
+
+        public void Init(string who) { id = who; }
+
+        void LateUpdate()
+        {
+            if (done) return;
+            if (++ticks < 3) return;
+            done = true;
+
+            var bones = new Dictionary<string, Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>())
+            {
+                string n = t.name.ToLowerInvariant();
+                if (!bones.ContainsKey(n)) bones[n] = t;
+            }
+            Transform hl = Get(bones, "hand_l"), hr = Get(bones, "hand_r");
+            Transform pelvis = Get(bones, "pelvis");
+            int fingerBones = 0;
+            foreach (var kv in bones)
+            {
+                string n = kv.Key;
+                if (n.StartsWith("index") || n.StartsWith("middle") || n.StartsWith("ring")
+                    || n.StartsWith("pinky") || n.StartsWith("thumb")) fingerBones++;
+            }
+            float gap = (hl != null && hr != null) ? Vector3.Distance(hl.position, hr.position) : -1f;
+            float pelvisDist = (hl != null && pelvis != null) ? Vector3.Distance(hl.position, pelvis.position) : -1f;
+            // What the renderer reports, not what the code set. The face was still an atlas
+            // collage after FlatSkin was switched on, so this prints the material, the shader and
+            // the texture the draw call is actually using, once, for one character.
+            if (id == "oued")
+            {
+                foreach (var r in GetComponentsInChildren<Renderer>(true))
+                {
+                    var m = r.sharedMaterial;
+                    string tex = (m != null && m.mainTexture != null) ? m.mainTexture.name : "none";
+                    Debug.Log("[L7it] facemat " + r.gameObject.name
+                              + " mat=" + (m != null ? m.name : "none")
+                              + " shader=" + (m != null && m.shader != null ? m.shader.name : "none")
+                              + " mainTex=" + tex);
+                }
+            }
+            {
+                Transform cl = Get(bones, "clavicle_l"), cr = Get(bones, "clavicle_r");
+                Vector3 hc; float hr;
+                var body = CharacterArt.MainBody(gameObject);
+                if (cl != null && cr != null && body != null && CharacterArt.HeadSphere(body, out hc, out hr) && hr > 0.01f)
+                {
+                    float shoulders = Vector3.Distance(cl.position, cr.position);
+                    Debug.Log("[L7it] proportions " + id + " shoulders=" + shoulders.ToString("F3")
+                              + " headWidth=" + (2f * hr).ToString("F3")
+                              + " ratio=" + (shoulders / (2f * hr)).ToString("F2"));
+                }
+            }
+            Debug.Log("[L7it] hands " + id + " pose=animated"
+                      + " L=" + (hl != null ? hl.position.ToString("F2") : "none")
+                      + " R=" + (hr != null ? hr.position.ToString("F2") : "none")
+                      + " gap=" + gap.ToString("F3")
+                      + " handToPelvis=" + pelvisDist.ToString("F3")
+                      + " fingerBones=" + fingerBones
+                      + " pelvis=" + (pelvis != null ? pelvis.position.ToString("F2") : "none"));
+        }
+
+        static Transform Get(Dictionary<string, Transform> d, string k)
+        {
+            Transform t;
+            return d.TryGetValue(k, out t) ? t : null;
+        }
+    }
+
 }
