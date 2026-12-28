@@ -11,6 +11,7 @@ namespace L7it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            Debug.Log("[L7it] [Art2D] host: booted");
             var go = new GameObject("Art2D");
             Object.DontDestroyOnLoad(go);
             go.AddComponent<Art2DHost>();
@@ -60,6 +61,10 @@ namespace L7it
         };
 
         Transform _placed;
+
+        // how many pieces a pass actually put in the world, counted on the root it was
+        // given, so a pass cannot claim work it did not do
+        int Placed(int before) { return _placed != null ? _placed.childCount - before : 0; }
         Vector3 _cafe, _boulangerie, _pharmacie, _posterWall;
         float _cafeSide;
 
@@ -96,17 +101,22 @@ namespace L7it
             catch (System.Exception e) { Debug.LogWarning("[Art2D] hud: " + e.Message); }
 
             Art2DShot.Apply(_cafe, _boulangerie, _pharmacie, _posterWall);
+            Art2D.Say("host", _placed.childCount, "pieces under the placed root at the end of Start");
         }
 
         // ---------------------------------------------------------------- shop signs
 
-        void ShopSigns()
+        int ShopSigns()
         {
+            int before = _placed.childCount;
+            int scanned = 0, signNodes = 0;
             // the world draws its own text on the named shops; the painted board replaces it
             foreach (var t in Art2D.All<Transform>())
             {
                 string n = t.name;
+                scanned++;
                 if (!n.StartsWith("Sign_")) continue;
+                signNodes++;
                 bool shop = n.IndexOf("BOULANGERIE") >= 0 || n.IndexOf("CAFE") >= 0 || n.IndexOf("CENTRE") >= 0;
                 if (!shop) continue;
                 Vector3 p = t.position;
@@ -196,12 +206,17 @@ namespace L7it
                 }
                 if (mat == "SignCream") _boulangerie = new Vector3(p.x, p.y, p.z);
             }
+
+            return Art2D.Say("signs", Placed(before),
+                "scanned " + scanned + " transforms, " + signNodes + " named Sign_*, "
+                + boards.Count + " boards by material");
         }
 
         // ---------------------------------------------------------------- posters
 
-        void PosterWall()
+        int PosterWall()
         {
+            int before = _placed.childCount;
             // the blank wall that closes the north end: a pasted wall of film posters
             float z = World.ZMin + 0.03f;
             _posterWall = new Vector3(0.5f, 1.8f, z);
@@ -219,11 +234,14 @@ namespace L7it
             }
             var cinema = Art2D.SignMat("Signs/sign_cinema_1");
             Art2D.Quad(_placed, cinema, new Vector3(0.5f, 4.35f, z), 180f, 2.2f, 0.37f);
+
+            return Art2D.Say("posters", Placed(before), "poster wall at z=" + z);
         }
 
         // ---------------------------------------------------------------- pasted row
-        void FacadeRow()
+        int FacadeRow()
         {
+            int before = _placed.childCount;
             // Fourteen pasted film posters on the two side facades at head height, seven a side.
             // A pasted poster is 0.44 m by 0.62 m - the same sheet the environment pass pastes -
             // so this is a row of paper on a wall, not a gallery. Heights vary a little and the
@@ -242,11 +260,15 @@ namespace L7it
                 if (q != null)
                     q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(x), (i % 3 == 0) ? 1.4f : -1.1f);
             }
+
+            return Art2D.Say("facade posters", Placed(before), zs.Length + " slots down both facades");
         }
 
-        void CafePosters()
+        int CafePosters()
         {
-            if (_cafe == Vector3.zero) return;
+            int before = _placed.childCount;
+            if (_cafe == Vector3.zero)
+                return Art2D.Say("cafe posters", 0, "no cafe node found");
             float side = _cafeSide;
             float x = side * (World.FacadeX + 0.27f);
             float yaw = Art2D.StreetYaw(x);
@@ -255,6 +277,8 @@ namespace L7it
                 var mat = Art2D.Make(Art2D.Tex(Posters[(i * 3 + 4) % Posters.Length]), 0.08f, false, false, false);
                 Art2D.Quad(_placed, mat, new Vector3(x, 1.62f, _cafe.z + (i == 0 ? -1.55f : 1.55f)), yaw, 0.62f, 0.93f);
             }
+
+            return Art2D.Say("cafe posters", Placed(before), "beside the cafe at z=" + _cafe.z);
         }
     }
 }

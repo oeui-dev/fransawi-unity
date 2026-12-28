@@ -11,10 +11,21 @@ namespace L7it
     {
         public const string Dir = "Art2D/";
 
+        // Every pass reports what it matched, whether it matched nothing or a hundred.
+        // The capture rig keeps only lines that begin with [L7it], so the prefix carries
+        // both: a line that is filtered out is a line that never happened, and that is how
+        // a pass can match nothing for a whole night without anyone noticing.
+        public static int Say(string pass, int n, string detail)
+        {
+            Debug.Log("[L7it] [Art2D] " + pass + ": matched " + n
+                      + (string.IsNullOrEmpty(detail) ? "" : "  (" + detail + ")"));
+            return n;
+        }
+
         public static Texture2D Tex(string path)
         {
             var t = Resources.Load<Texture2D>(Dir + path);
-            if (t == null) Debug.LogWarning("[Art2D] missing texture " + path);
+            if (t == null) Debug.LogWarning("[L7it] [Art2D] missing texture " + path);
             return t;
         }
 
@@ -84,21 +95,21 @@ namespace L7it
                 var s = Resources.Load<Shader>(paths[i]);
                 if (s != null)
                 {
-                    Debug.Log("[Art2D] decal shader loaded from Resources/" + paths[i] + " supported=" + s.isSupported);
+                    Debug.Log("[L7it] [Art2D] decal shader loaded from Resources/" + paths[i] + " supported=" + s.isSupported);
                     _decal = s;
                     return _decal;
                 }
-                Debug.Log("[Art2D] decal shader NOT at Resources/" + paths[i]);
+                Debug.Log("[L7it] [Art2D] decal shader NOT at Resources/" + paths[i]);
             }
             // the asset declares itself as "Art2D/Decal", so the shader name is a third way in
             var byName = Shader.Find("Art2D/Decal");
             if (byName != null)
             {
-                Debug.Log("[Art2D] decal shader found by name Art2D/Decal supported=" + byName.isSupported);
+                Debug.Log("[L7it] [Art2D] decal shader found by name Art2D/Decal supported=" + byName.isSupported);
                 _decal = byName;
                 return _decal;
             }
-            Debug.Log("[Art2D] decal shader NOT found by name Art2D/Decal");
+            Debug.Log("[L7it] [Art2D] decal shader NOT found by name Art2D/Decal");
             var all = Resources.FindObjectsOfTypeAll<Shader>();
             int found = 0;
             for (int i = 0; i < all.Length; i++)
@@ -106,10 +117,10 @@ namespace L7it
                 var s = all[i];
                 if (s == null || s.name == null || s.name.IndexOf("Art2DDecal") < 0) continue;
                 found++;
-                Debug.Log("[Art2D] shader asset '" + s.name + "' isSupported=" + s.isSupported
+                Debug.Log("[L7it] [Art2D] shader asset '" + s.name + "' isSupported=" + s.isSupported
                           + " passCount=" + s.passCount);
             }
-            Debug.Log("[Art2D] decal shader MISSING on both paths, Art2DDecal assets found=" + found
+            Debug.Log("[L7it] [Art2D] decal shader MISSING on both paths, Art2DDecal assets found=" + found
                       + "; alpha decals will fall back to Standard and draw black");
             return null;
         }

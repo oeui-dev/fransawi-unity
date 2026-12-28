@@ -26,7 +26,11 @@ namespace L7it
                     if (t != null && t.fontSize >= 26 && t.fontSize <= 30) body = all[i];
                 }
             }
-            if (panel == null) return;
+            if (panel == null)
+            {
+                Art2D.Say("dialogue", 0, "no dialogue panel in the HUD");
+                return;
+            }
             _panel = panel.GetComponent<RectTransform>();
             _basePanel = _panel.sizeDelta.y;
             if (body != null)
@@ -34,7 +38,8 @@ namespace L7it
                 _body = body.GetComponent<Text>();
                 _baseBody = _body.rectTransform.rect.height;
             }
-            Debug.Log("[Art2D] dialogue fit wired");
+            Art2D.Say("dialogue", _body != null ? 1 : 0,
+                _body != null ? "panel and body found" : "panel found, no body label");
         }
 
         void LateUpdate()

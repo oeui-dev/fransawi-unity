@@ -38,7 +38,7 @@ namespace L7it
         {
             if (CafePos == Vector3.zero)
             {
-                Debug.Log("[Art2D] no cafe found, television skipped");
+                Art2D.Say("tv", 0, "no cafe node found, television skipped");
                 enabled = false;
                 return;
             }
@@ -47,7 +47,7 @@ namespace L7it
             _rep1 = Art2D.Tex("TV/tv_report_1");
             _rep2 = Art2D.Tex("TV/tv_report_2");
             _rep3 = Art2D.Tex("TV/tv_report_3");
-            if (_desk == null) { enabled = false; return; }
+            if (_desk == null) { Art2D.Say("tv", 0, "tv_desk texture missing"); enabled = false; return; }
 
             float side = CafeSide >= 0f ? 1f : -1f;
             float x = side * (World.FacadeX + 0.255f);
@@ -69,6 +69,7 @@ namespace L7it
 
             _screen = Art2D.Make(_desk, 0.05f, true, false, false);
             Art2D.Quad(Root, _screen, c, yaw, sw, sh);
+            Art2D.Say("tv", _screen != null ? 1 : 0, "screen, lower thirds and ticker at the cafe");
 
             _lowers[0] = null;
             for (int i = 1; i <= 3; i++)

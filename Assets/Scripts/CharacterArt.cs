@@ -355,6 +355,7 @@ namespace L7it
                 case Top.Apron:    coatBottom = 0.44f; break;
                 default:           coatBottom = 0.50f; hasCoat = false; break;
             }
+            SkinnedMeshRenderer coatShell = null;
             if (hasCoat)
             {
                 float cb = footY + coatBottom * hUp;
@@ -380,6 +381,7 @@ namespace L7it
                 }, 0.042f, 0.100f, footY + 0.78f * hUp, cb, footY + 0.005f);
                 if (coat != null)
                 {
+                    coatShell = coat;
                     float tl = 0.30f * look.topColor.r + 0.59f * look.topColor.g + 0.11f * look.topColor.b;
                     float ck = Mathf.Max(0.10f, tl * 0.55f) / Mathf.Max(0.01f, tl);
                     var coatCol = new Color(Mathf.Clamp01(look.topColor.r * ck), Mathf.Clamp01(look.topColor.g * ck),
@@ -400,7 +402,11 @@ namespace L7it
             // Floor, not a finish: if the garment geometry did not come out skinned, paint a shirt
             // and trousers onto the body so the cast is never naked in a frame. The moment the real
             // clothes draw, this is switched off.
-            bool clothed = shirt != null && trousers != null;
+            // Ask the builder what it built. The old test was `shirt != null && trousers != null`,
+            // and it read False on a build where the trousers shell existed: a test that re-derives
+            // the answer can disagree with the thing it is testing. This counts the garment
+            // renderers that were actually created.
+            bool clothed = (shirt != null || coatShell != null) && trousers != null;
             if (skin != null && skin.HasProperty("_PaintAmount"))
             {
                 skin.SetFloat("_PaintAmount", clothed ? 0f : 1f);
@@ -492,6 +498,43 @@ namespace L7it
 
         // A garment is the body's own triangles, pushed out along the normal and re-skinned with
         // the body's own bones, so it moves with the animation instead of hovering over it.
+
+        // One reader for the body's geometry. An FBX imported with Read/Write off has a real
+        // vertexCount and no readable vertices, and `mesh.vertices` then throws
+        // "Not allowed to access vertices" and returns empty. BakeMesh reads through the GPU and
+        // hands back a readable copy in world space, which is converted into the renderer's local
+        // space so every caller keeps working in the same coordinates it always did.
+        static bool ReadBodyMesh(SkinnedMeshRenderer body, out Vector3[] verts, out Vector3[] norms,
+                                 out Vector2[] uvs, out int[] tris)
+        {
+            verts = null; norms = null; uvs = null; tris = null;
+            var mesh = body != null ? body.sharedMesh : null;
+            if (mesh == null) return false;
+            verts = mesh.vertices; norms = mesh.normals; uvs = mesh.uv; tris = mesh.triangles;
+            if (verts != null && verts.Length > 0) return true;
+
+            var tmp = new Mesh();
+            body.BakeMesh(tmp);
+            var bv = tmp.vertices;
+            if (bv == null || bv.Length == 0) { Object.Destroy(tmp); verts = null; return false; }
+            var toLocal = body.transform.worldToLocalMatrix;
+            verts = new Vector3[bv.Length];
+            for (int i = 0; i < bv.Length; i++) verts[i] = toLocal.MultiplyPoint3x4(bv[i]);
+            var bn = tmp.normals;
+            if (bn != null && bn.Length == bv.Length)
+            {
+                norms = new Vector3[bn.Length];
+                for (int i = 0; i < bn.Length; i++) norms[i] = toLocal.MultiplyVector(bn[i]).normalized;
+            }
+            var bu = tmp.uv;
+            if (bu != null && bu.Length == bv.Length) uvs = bu;
+            var bt = tmp.triangles;
+            if (bt != null && bt.Length > 0) tris = bt;
+            Object.Destroy(tmp);
+            Debug.Log("[L7it] read body mesh through BakeMesh: vertexCount=" + mesh.vertexCount + " vertices=" + verts.Length);
+            return true;
+        }
+
         static SkinnedMeshRenderer BuildShell(SkinnedMeshRenderer body, string name, System.Func<Vector3, string, bool> keep, float gap)
         {
             return BuildShell(body, name, keep, gap, 0f, 0f, 0f, float.NegativeInfinity);
@@ -511,44 +554,9 @@ namespace L7it
         {
             var mesh = body.sharedMesh;
             if (mesh == null) return null;
-            var verts = mesh.vertices;
-            var norms = mesh.normals;
-            var uvs = mesh.uv;
-            var trisSrc = mesh.triangles;
-
-            // Read/Write off is the default for an FBX that arrives without an import setting, and
-            // then vertexCount is a real number (7275) while vertices is empty. The bone weights
-            // stay readable, so the garment can still be cut: BakeMesh reads the mesh through the
-            // GPU and hands back a readable copy in world space, which is converted back to the
-            // renderer's local space. Without this the integrated tree builds no garments at all
-            // and every character comes out unclothed.
-            bool baked = false;
-            if (verts == null || verts.Length == 0)
-            {
-                var tmp = new Mesh();
-                body.BakeMesh(tmp);
-                var bv = tmp.vertices;
-                if (bv != null && bv.Length > 0)
-                {
-                    var toLocal = body.transform.worldToLocalMatrix;
-                    verts = new Vector3[bv.Length];
-                    for (int i = 0; i < bv.Length; i++) verts[i] = toLocal.MultiplyPoint3x4(bv[i]);
-                    var bn = tmp.normals;
-                    if (bn != null && bn.Length == bv.Length)
-                    {
-                        norms = new Vector3[bn.Length];
-                        for (int i = 0; i < bn.Length; i++) norms[i] = toLocal.MultiplyVector(bn[i]).normalized;
-                    }
-                    var bu = tmp.uv;
-                    if (bu != null && bu.Length == bv.Length) uvs = bu;
-                    var bt = tmp.triangles;
-                    if (bt != null && bt.Length > 0) trisSrc = bt;
-                    baked = true;
-                    Debug.Log("[L7it] shell " + name + " baked the body mesh: vertexCount=" + mesh.vertexCount
-                              + " vertices=" + bv.Length + " (Read/Write is off on the imported FBX)");
-                }
-                Object.Destroy(tmp);
-            }
+            Vector3[] verts, norms; Vector2[] uvs; int[] trisSrc;
+            if (!ReadBodyMesh(body, out verts, out norms, out uvs, out trisSrc))
+            { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable geometry"); return null; }
             if (verts == null || verts.Length == 0) { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable vertices"); return null; }
             if (norms == null || norms.Length != verts.Length) return null;
             int up = UpAxis(body.localBounds);
@@ -598,7 +606,16 @@ namespace L7it
                 tris.Add(Map(bb, verts, norms, uvs, keepPos, keepNrm, keepUv, keepW, weights, remap, gap, folded, flare, refY, bottomY, up));
                 tris.Add(Map(c, verts, norms, uvs, keepPos, keepNrm, keepUv, keepW, weights, remap, gap, folded, flare, refY, bottomY, up));
             }
-            if (tris.Count == 0) return null;
+            if (tris.Count == 0)
+            {
+                // A shell that matches no triangles is the difference between "the garments are on"
+                // and "the garments are on except one", and it was silent. Say which shell, which
+                // height band and which up axis, so the next console answers it.
+                Debug.LogWarning("[L7it] shell " + name + " matched no triangles: verts=" + verts.Length
+                                 + " up=" + up + " refY=" + refY.ToString("F3") + " bottomY=" + bottomY.ToString("F3")
+                                 + " floorY=" + floorY.ToString("F3"));
+                return null;
+            }
 
             // Cloth reads as cloth when it stops showing the muscle underneath. Two Laplacian
             // passes over the shell's own connectivity take the striations out and leave the
@@ -804,7 +821,8 @@ namespace L7it
             centre = Vector3.zero; radius = 0.1f;
             var mesh = body != null ? body.sharedMesh : null;
             if (mesh == null) return false;
-            var verts = mesh.vertices;
+            Vector3[] verts; Vector3[] nrmTmp; Vector2[] uvTmp; int[] triTmp;
+            if (!ReadBodyMesh(body, out verts, out nrmTmp, out uvTmp, out triTmp) || verts == null) return false;
             var dominant = DominantBones(body);
             var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
             var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
@@ -838,9 +856,8 @@ namespace L7it
             if (body == null || head == null) return;
             var src = body.sharedMesh;
             if (src == null) return;
-            var verts = src.vertices;
-            var norms = src.normals;
-            var tris = src.triangles;
+            Vector3[] verts; Vector3[] norms; Vector2[] uvsH; int[] tris;
+            if (!ReadBodyMesh(body, out verts, out norms, out uvsH, out tris)) return;
             if (verts == null || norms == null || norms.Length != verts.Length || tris == null) return;
 
             Vector3 c;

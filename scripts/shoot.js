@@ -119,7 +119,7 @@ async function main() {
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
   // overrides it for a one-off run.
   const WANT = new Set((process.env.SHOT_FRAMES ||
-    '01-spawn,16-day-hud,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
+    '00-cast-sheet,01-spawn,16-day-hud,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn

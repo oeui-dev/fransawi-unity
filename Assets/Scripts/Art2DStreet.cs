@@ -15,13 +15,17 @@ namespace L7it
             "Decals/decal_tag_2",
         };
 
-        public static void Build(Transform root)
+        public static int Build(Transform root)
         {
+            int before = root != null ? root.childCount : 0;
             Road(root);
             WallMarks(root, World.ZMin + 0.03f, 180f, 1);
             WallMarks(root, World.ZMax - 0.03f, 0f, -1);
             Volume(root);
             Paper(root);
+
+            return Art2D.Say("street", root != null ? root.childCount - before : 0,
+                "road, two wall-mark rows, volume, paper");
         }
 
         // The paper and paint that make the derb talk: notices pasted at head height, ardoises
@@ -219,14 +223,17 @@ namespace L7it
             }
         }
 
-        public static void PriceBoard(Transform root, Vector3 near)
+        public static int PriceBoard(Transform root, Vector3 near)
         {
+            int before = root != null ? root.childCount : 0;
             var mat = Art2D.Make(Art2D.Tex("Road/price_board"), 0.15f, false, true, false);
             if (mat == null) return;
             float side = near.x >= 0f ? 1f : -1f;
             var q = Art2D.Quad(root, mat, new Vector3(side * (World.FacadeX - 1.35f), 0.16f + 0.45f, near.z + 2.6f),
                 Art2D.StreetYaw(near.x), 0.52f, 0.72f);
             if (q != null) q.transform.localRotation = Quaternion.Euler(0f, Art2D.StreetYaw(near.x) - side * 8f, 0f);
+
+            return Art2D.Say("board", root != null ? root.childCount - before : 0, "price board by the bakery");
         }
     }
 }

@@ -17,9 +17,9 @@ namespace L7it
         static readonly float[] Tiling = { 1.0f, 1.4f, 1.0f, 1.0f, 2.0f, 2.4f, 1.6f, 3.0f, 1.2f };
         static readonly float[] Smooth = { 0.12f, 0.20f, 0.18f, 0.34f, 0.30f, 0.16f, 0.42f, 0.14f, 0.10f };
 
-        public static void Apply()
+        public static int Apply()
         {
-            int filled = 0, skipped = 0;
+            int filled = 0, skipped = 0, scanned = 0;
             var cache = new System.Collections.Generic.Dictionary<string, Material>();
             // walked from the scene roots rather than Object.FindObjectsOfType: that call is
             // obsolete in Unity 6 and its replacement changed shape inside Unity 6, so this
@@ -32,14 +32,23 @@ namespace L7it
               {
                 var r = renderers[i];
                 if (r == null) continue;
+                scanned++;
                 var mat = r.sharedMaterial;
                 if (mat == null) continue;
 
                 string slot = Mats.SlotFor(mat.name);
                 if (slot == null && mat.name.StartsWith("photo_")) slot = mat.name.Substring(6);
                 if (slot == null) continue;
+                // the slot textures live in two places on this project and the branch only has
+                // one of them: Textures/Slots/env_<slot>, fetched by the build. Look there too
+                // rather than ship a second copy of the same nine files and let the two disagree.
                 var tex = Resources.Load<Texture2D>("Art2D/Slots/" + slot);
-                if (tex == null) continue;
+                if (tex == null) tex = Resources.Load<Texture2D>("Textures/Slots/env_" + slot);
+                if (tex == null)
+                {
+                    Debug.Log("[L7it] [Art2D] surface " + slot + ": no file at Art2D/Slots/ or Textures/Slots/env_");
+                    continue;
+                }
 
                 // a real photograph owns the slot. The CI fetch drops 1024 ambientCG
                 // placeholders there, and a placeholder is not an owner: it gets replaced,
@@ -65,6 +74,7 @@ namespace L7it
                     m.SetFloat("_Glossiness", smooth);
                     m.SetFloat("_Metallic", slot == "shutter_metal" ? 0.35f : 0f);
                     var bump = Resources.Load<Texture2D>("Art2D/Slots/" + slot + "_n");
+                    if (bump == null) bump = Resources.Load<Texture2D>("Textures/Slots/env_" + slot + "_n");
                     if (bump != null)
                     {
                         m.EnableKeyword("_NORMALMAP");
@@ -77,8 +87,8 @@ namespace L7it
                 filled++;
               }
             }
-            Debug.Log("[Art2D] surfaces: " + filled + " renderers given a procedural surface, "
-                + skipped + " left to a photograph");
+            return Art2D.Say("surfaces", filled,
+                "of " + scanned + " renderers scanned, " + skipped + " left to a photograph");
         }
     }
 }

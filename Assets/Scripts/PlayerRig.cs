@@ -17,7 +17,7 @@ namespace L7it
         public float Pitch = 18f;
         public float Dist = 3.2f;
         int _logFrames;
-        public float Height = 2.45f;
+        public float Height = 2.05f;
 
         // Capture-rig poses for checking texture tiling at ground level. Nothing sets this in
         // play: scripts/shoot.js presses 7 (centre road) or 8 (derb), which flips this.

@@ -7,9 +7,9 @@ namespace L7it
     // carry the most weight: the prompt, the money chip and the run button.
     public static class Art2DHud
     {
-        public static void Skin()
+        public static int Skin()
         {
-            if (Game.Hud == null) return;
+            if (Game.Hud == null) return Art2D.Say("hud", 0, "no HUD object");
             Transform root = Game.Hud.transform;
 
             var pill = SpriteFor("HUD/hud_prompt");
@@ -17,11 +17,12 @@ namespace L7it
             var frame = SpriteFor("HUD/hud_mapframe");
             var coin = SpriteFor("HUD/hud_coin");
 
-            Apply(root, "prompt", pill);
-            Apply(root, "money", pill);
-            Apply(root, "hold_COURIR", run);
-            Apply(root, "btn_PHOTO", pill);
-            Apply(root, "mapframe", frame);
+            int n = 0;
+            n += Apply(root, "prompt", pill);
+            n += Apply(root, "money", pill);
+            n += Apply(root, "hold_COURIR", run);
+            n += Apply(root, "btn_PHOTO", pill);
+            n += Apply(root, "mapframe", frame);
 
             if (coin != null)
             {
@@ -33,9 +34,10 @@ namespace L7it
                     img.color = Color.white;
                     img.rectTransform.localRotation = Quaternion.identity;
                     img.rectTransform.sizeDelta = new Vector2(34f, 34f);
+                    n++;
                 }
             }
-            Debug.Log("[Art2D] hud skinned");
+            return Art2D.Say("hud", n, "images re-skinned: prompt, money, run, photo, map, coin");
         }
 
         static Sprite SpriteFor(string path)
@@ -46,16 +48,19 @@ namespace L7it
             return UnityEngine.Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f);
         }
 
-        static void Apply(Transform root, string name, Sprite s)
+        static int Apply(Transform root, string name, Sprite s)
         {
-            if (s == null) return;
+            if (s == null) return 0;
+            int n = 0;
             foreach (var img in root.GetComponentsInChildren<Image>(true))
             {
                 if (img.gameObject.name != name) continue;
                 img.sprite = s;
                 img.type = Image.Type.Simple;
                 img.color = Color.white;
+                n++;
             }
+            return n;
         }
     }
 
