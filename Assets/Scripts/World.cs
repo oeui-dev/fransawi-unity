@@ -64,7 +64,7 @@ namespace L7it
             Root.SetParent(transform, false);
 
             _road = Mats.Get("Asphalt033_v0");
-            _walk = Mats.Get("PavingStones152_v0");
+            _walk = Mats.Get("Concrete046_v1");   // stone underfoot: the paving slot resolves to timber
             _kerb = Mats.Get("Concrete046_v0");
             _concrete = Mats.Get("Concrete046_v1");
             _metal = Mats.Get("Metal063_v0");
@@ -170,6 +170,9 @@ namespace L7it
             // two piers and a horseshoe arch head over the road
             B.Box(gate.transform, stone, new Vector3(-(RoadHalf + 0.6f), 3.4f, 0f), new Vector3(1.5f, 6.8f, 1.6f));
             B.Box(gate.transform, stone, new Vector3(RoadHalf + 0.6f, 3.4f, 0f), new Vector3(1.5f, 6.8f, 1.6f));
+            // bases under the piers, so the gate reads as grounded from any angle
+            B.Box(gate.transform, stone, new Vector3(-(RoadHalf + 0.6f), 0.22f, 0f), new Vector3(2.0f, 0.44f, 2.1f));
+            B.Box(gate.transform, stone, new Vector3(RoadHalf + 0.6f, 0.22f, 0f), new Vector3(2.0f, 0.44f, 2.1f));
             B.Box(gate.transform, stone, new Vector3(0f, 7.2f, 0f), new Vector3(RoadHalf * 2f + 2.7f, 1.6f, 1.7f));
             B.Box(gate.transform, tile, new Vector3(0f, 8.15f, 0f), new Vector3(RoadHalf * 2f + 2.9f, 0.35f, 1.85f));
             for (int i = 0; i < 5; i++)
@@ -577,7 +580,7 @@ namespace L7it
             // sign board
             B.Box(Root, board, new Vector3(side * (FacadeX - 0.12f), 3.15f, z0 + w * 0.5f), new Vector3(0.12f, 0.85f, w - 0.6f));
             var t = Sign.Text(Root, "BOULANGERIE", new Vector3(side * (FacadeX - 0.20f), 3.15f, z0 + w * 0.5f),
-                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.62f, new Color(0.12f, 0.10f, 0.09f), 8f, 90);
+                Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.44f, new Color(0.12f, 0.10f, 0.09f), Mathf.Max(2.6f, w - 0.9f), 90);
             t.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f);
 
             // Event 3: Omar and the bakery. je veux sounds like a demand; je voudrais is the door.

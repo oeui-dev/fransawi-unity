@@ -10,12 +10,23 @@ namespace L7it
     {
         public const string DerbName = "DERB SIDI MOUSSA";
 
+        // The world is built by Bootstrap, which can finish after AfterSceneLoad fires. Returning
+        // here on a null world made every pass in this file do nothing and log nothing - six
+        // silent failures in one guard. So the hook now waits, and if it times out it says so
+        // with an error rather than a return.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook()
         {
+            Debug.Log("[L7it] EnvArt hook: waiting for world");
+            var go = new GameObject("EnvArtWait");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            go.AddComponent<EnvArtWait>();
+        }
+
+        static void Run()
+        {
             try
             {
-                if (Game.World == null || Game.World.Root == null) return;
                 var root = new GameObject("EnvArt").transform;
                 root.SetParent(Game.World.Root, false);
                 BuildDerbMouth(root);
@@ -1246,6 +1257,32 @@ namespace L7it
                 doors++;
             }
 
+            // If the world's glass is a photo material rather than a named flat, the name check
+            // above finds nothing. Fall back to geometry: a thin box on the facade line, window
+            // sized, above the ground floor. Better a sill on a patch than no relief at all.
+            if (windows == 0)
+            {
+                for (int i = 0; i < rends.Length && windows < 420; i++)
+                {
+                    var b = rends[i].bounds;
+                    if (b.center.y < 3.2f || b.center.y > 13f) continue;
+                    if (b.size.y < 0.85f || b.size.y > 1.9f) continue;
+                    if (b.size.z < 0.45f || b.size.z > 2.2f) continue;
+                    if (b.size.x > 0.35f) continue;
+                    float ax = Mathf.Abs(b.center.x);
+                    if (ax < World.FacadeX - 0.5f || ax > World.FacadeX + 0.8f) continue;
+                    int side = b.center.x > 0f ? 1 : -1;
+                    float w = b.size.z, hh = b.size.y, yc = b.center.y, zc = b.center.z;
+                    float face = World.FacadeX - 0.05f;
+                    B.Box(parent, sill, new Vector3(side * (face - 0.05f), yc - hh * 0.5f - 0.05f, zc), new Vector3(0.14f, 0.09f, w + 0.22f));
+                    B.Box(parent, jamb, new Vector3(side * (face - 0.035f), yc + hh * 0.5f + 0.06f, zc), new Vector3(0.11f, 0.11f, w + 0.26f));
+                    B.Box(parent, jamb, new Vector3(side * (face - 0.03f), yc, zc - w * 0.5f - 0.06f), new Vector3(0.09f, hh + 0.22f, 0.10f));
+                    B.Box(parent, jamb, new Vector3(side * (face - 0.03f), yc, zc + w * 0.5f + 0.06f), new Vector3(0.09f, hh + 0.22f, 0.10f));
+                    windows++;
+                }
+                if (windows > 0) Debug.Log("[L7it] EnvArt relief: window scan fell back to geometry, " + windows + " found");
+            }
+
             // --- the string course over the ground floor: one shadow line across the whole
             // street at 3.95 m, in segments so a lane mouth can still open through it
             for (int sd = -1; sd <= 1; sd += 2)
@@ -1308,6 +1345,26 @@ namespace L7it
         // twelve chairs with nine empty, the map of France with a corner coming down, a torn
         // dictionary page on the wall, and the room must look poor. No posters, no charts.
         static GameObject _pageNu, _pagePage;
+
+        static int _pageShown = -1;
+        static Material _pageMat;
+
+        // true = the page pinned up, false = the nail and the bare wall. The two states are the
+        // artist's assets already: page_ensemble_circled and page_ensemble_plain.
+        public static void SetClassroomPage(bool up)
+        {
+            int want = up ? 1 : 0;
+            if (_pageShown == want) return;
+            _pageShown = want;
+            if (_pageNu != null) _pageNu.SetActive(!up);
+            if (_pagePage != null) _pagePage.SetActive(up);
+            if (_pageMat != null)
+            {
+                var t = Resources.Load<Texture2D>("Art2D/Plain/" + (up ? "page_ensemble_circled" : "page_ensemble_plain"));
+                if (t != null) { _pageMat.mainTexture = t; _pageMat.color = Color.white; }
+            }
+            Debug.Log("[L7it] EnvArt page = " + (up ? "page" : "nu"));
+        }
 
         public static GameObject ClassroomPageState(string state)
         {
@@ -1374,7 +1431,8 @@ namespace L7it
             nail.transform.SetParent(_pageNu.transform, true);
             _pagePage = new GameObject("page-page");
             _pagePage.transform.SetParent(parent, false);
-            var sheet = B.Box(parent, paper, new Vector3(side * (pageD - 0.02f), y0 + 1.80f, pageZ),
+            _pageMat = Tone("EnvPageSheet", new Color(0.93f, 0.92f, 0.87f), 0.10f, 0f);
+            var sheet = B.Box(parent, _pageMat, new Vector3(side * (pageD - 0.02f), y0 + 1.80f, pageZ),
                               new Vector3(0.02f, 0.42f, 0.30f));
             sheet.transform.SetParent(_pagePage.transform, true);
             var torn = B.Box(parent, paper, new Vector3(side * (pageD - 0.03f), y0 + 1.62f, pageZ + 0.10f),
@@ -1542,7 +1600,33 @@ namespace L7it
         // The sign, to the StoryProp contract: four root objects, one per state, plus the painted
         // board which is its own object and is never deleted. The tôle sits 2 cm in front of it.
         static GameObject _signPaint;
+        static GameObject _signGhost;      // the paler paint where the tole hung, shown when it falls
         static GameObject _signNue, _signTole, _signTombee, _signTrophee;
+
+        static int _signShown = -1;
+
+        // The sign has three states, not two: 0 the blank plate, 1 the lettered tole screwed on,
+        // 2 the tole fallen with the 1974 paint showing where it hung. Idempotent by the stored
+        // state, so ApplyAll on every load cannot stack a second sign or flood the log.
+        public static void SetCafeSignState(int state)
+        {
+            if (state < 0 || state > 2) state = 1;
+            if (_signShown == state) return;
+            _signShown = state;
+            if (_signNue != null) _signNue.SetActive(state == 0);
+            if (_signTole != null) _signTole.SetActive(state == 1);
+            if (_signTombee != null) _signTombee.SetActive(state == 2);
+            if (_signTrophee != null) _signTrophee.SetActive(false);
+            if (_signPaint != null) _signPaint.SetActive(true);
+            if (_signGhost != null) _signGhost.SetActive(state == 2);
+            Debug.Log("[L7it] EnvArt enseigne = " + (state == 0 ? "nue" : (state == 1 ? "tole" : "tombee")));
+        }
+
+        // Kept as a thin wrapper so nothing that already calls the bool breaks.
+        public static void SetCafeSign(bool lettered)
+        {
+            SetCafeSignState(lettered ? 1 : 0);
+        }
 
         public static GameObject CafeSignState(string state)
         {
@@ -1567,6 +1651,8 @@ namespace L7it
             if (_signTole != null) _signTole.SetActive(false);
             if (_signTombee != null) _signTombee.SetActive(fallen);
             if (_signTrophee != null) _signTrophee.SetActive(false);
+            if (_signGhost != null) _signGhost.SetActive(fallen);
+            _signShown = fallen ? 2 : 0;
             Debug.Log("[L7it] EnvArt props: enseigne=" + (fallen ? "tombee" : "nue"));
         }
 
@@ -1730,6 +1816,11 @@ namespace L7it
             // trophy: the same object indoors, on the cafe's back wall
             _signTrophee = ToleSheet(parent, "enseigne-trophee", side, depth - 0.22f, y0 + 1.95f, z1i - 1.10f,
                                      signW - 0.35f, sheet, true, Quaternion.Euler(0f, 90f, 0f));
+            // the ghost: a paler rectangle of the same stone tone where the plate hung, so state 2
+            // reads as "it was here and it is not any more" from three metres
+            _signGhost = B.Box(parent, Tone("EnvSignGhost", new Color(0.72f, 0.70f, 0.65f), 0.14f, 0f),
+                               new Vector3(side * (World.FacadeX - 0.085f), y0 + 3.30f, zc),
+                               new Vector3(0.02f, 0.70f, signW - 0.04f));
             ApplyPropStates();
 
             // colliders: floor and the three walls
@@ -2552,6 +2643,30 @@ namespace L7it
             else
                 p.FreezeCamera(new Vector3(5.6f, 1.75f, zMouth + 20.0f), new Vector3(-1.5f, 2.10f, zMouth - 3.0f), 38f);
             Debug.Log("[L7it] env shot " + name);
+        }
+    }
+
+    // Waits for the world, then runs the pass. Logs once when it fires, and errors loudly if the
+    // world never arrives, so this can never fail silently again.
+    public class EnvArtWait : MonoBehaviour
+    {
+        int _frames;
+
+        void Update()
+        {
+            _frames++;
+            if (Game.World != null && Game.World.Root != null)
+            {
+                Debug.Log("[L7it] EnvArt hook: world available after " + _frames + " frame(s)");
+                Destroy(gameObject);
+                EnvArt.Run();
+                return;
+            }
+            if (_frames > 300)
+            {
+                Debug.LogError("[L7it] EnvArt: Game.World never became available - the facade pass did not run");
+                Destroy(gameObject);
+            }
         }
     }
 }
