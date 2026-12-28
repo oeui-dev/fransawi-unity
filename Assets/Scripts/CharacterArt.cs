@@ -541,6 +541,7 @@ namespace L7it
             if (head != null && !string.IsNullOrEmpty(look.hairMesh) && look.headwear == Headwear.None) GraftHair(go, body, head, look, hair);
             if (head != null && !string.IsNullOrEmpty(look.beardMesh)) GraftHair(go, body, head, look, hair, look.beardMesh, true);
             if (head != null) FaceReport(go, body, head, look);
+            ThinBrows(go, body);
 
             // A robe or a coat is silhouette, not colour: a skirt hanging from the hips.
             if (pelvis != null && look.skirt > 0.01f && SkirtsEnabled)
@@ -999,6 +1000,77 @@ namespace L7it
             probe.ToSkull = (mr.bounds.center - body.transform.TransformPoint(skullC)).magnitude;
         }
 
+        // Brows: the pack's brow mesh is two bars 55 mm wide and 38 mm tall on a 126 mm skull, drawn
+        // in the flat hair material. Measured, not guessed - the vertex histogram has nothing between
+        // x = -10 mm and +10 mm, so they are two separate brows with a 20 mm bridge gap, and 38 mm of
+        // height is a visor where a human brow is about 10 mm of hair. At two metres the two bars
+        // merge into one dark band across the face. Keep the upper 45% of each brow, measured off the
+        // mesh's own up extent, and leave the original mesh untouched if anything about the bake
+        // fails: a thin brow is a detail, a missing brow is a fault.
+        static void ThinBrows(GameObject go, SkinnedMeshRenderer body)
+        {
+            SkinnedMeshRenderer brows = null;
+            foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.name.ToLowerInvariant().Contains("brow")) { brows = r; break; }
+            if (brows == null || brows.sharedMesh == null) return;
+            var src = brows.sharedMesh;
+            if (src.boneWeights == null || src.boneWeights.Length != src.vertexCount) return;
+            if (src.bindposes == null || src.bindposes.Length == 0) return;
+
+            var baked = new Mesh();
+            brows.BakeMesh(baked);
+            var v = baked.vertices;
+            var nsrc = baked.normals;
+            var uv = baked.uv;
+            var tri = baked.triangles;
+            if (v == null || v.Length == 0 || tri == null || tri.Length < 3) return;
+            if (nsrc == null || nsrc.Length != v.Length) return;
+
+            int up = UpAxisFromTransform(body);
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < v.Length; i++) { float u = UpOf(v[i], up); if (u < lo) lo = u; if (u > hi) hi = u; }
+            if (hi - lo < 0.004f) return;
+            float cut = lo + (hi - lo) * 0.55f;
+
+            var remap = new int[v.Length];
+            for (int i = 0; i < remap.Length; i++) remap[i] = -1;
+            var pos = new List<Vector3>();
+            var nrm = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var bws = new List<BoneWeight>();
+            var idx = new List<int>();
+            for (int t = 0; t < tri.Length; t += 3)
+            {
+                int a = tri[t], b2 = tri[t + 1], c = tri[t + 2];
+                var mid = (v[a] + v[b2] + v[c]) / 3f;
+                if (UpOf(mid, up) < cut) continue;
+                for (int k = 0; k < 3; k++)
+                {
+                    int vi = k == 0 ? a : (k == 1 ? b2 : c);
+                    if (remap[vi] < 0)
+                    {
+                        remap[vi] = pos.Count;
+                        pos.Add(v[vi]); nrm.Add(nsrc[vi]);
+                        uvs.Add(uv != null && vi < uv.Length ? uv[vi] : Vector2.zero);
+                        bws.Add(src.boneWeights[vi]);
+                    }
+                    idx.Add(remap[vi]);
+                }
+            }
+            if (idx.Count < 12) return;
+            var m = new Mesh { name = "brows_thin_" + go.name };
+            m.SetVertices(pos);
+            m.SetNormals(nrm);
+            m.SetUVs(0, uvs);
+            m.boneWeights = bws.ToArray();
+            m.bindposes = src.bindposes;
+            m.SetTriangles(idx, 0);
+            m.RecalculateBounds();
+            brows.sharedMesh = m;
+            Debug.Log("[L7it] brows " + go.name + " band=" + (hi - lo).ToString("F3")
+                      + " cut=" + cut.ToString("F3") + " tris=" + (idx.Count / 3) + "/" + (tri.Length / 3));
+        }
+
         // Is there a face on this head, or only a skull? Two causes look identical from outside -
         // the body mesh has no nose and no mouth, or it has them and they are not drawn - so count
         // the vertices that would have to be a nose. Charart's own measurement says 403 midline
@@ -1023,18 +1095,21 @@ namespace L7it
                 { Debug.Log("[L7it] face " + look.id + " body mesh not readable and the bake failed"); return; }
                 path = "bake";
             }
-            float plane = skullC.z - skullR * 0.65f;
+            // On this mesh z is UP and the face looks along -y (the eyes sit at y = -0.079 against
+            // a skull at -0.005). The old version compared z, which counted the whole body below
+            // the brow line and reported 2,814 as if it were a nose count.
+            float plane = skullC.y - skullR * 0.55f;
             int band = 0, forward = 0;
-            float minZ = float.MaxValue;
+            float minY = float.MaxValue;
             for (int i = 0; i < v.Length; i++)
             {
-                if (Mathf.Abs(v[i].y - skullC.y) > skullR * 0.55f) continue;
+                if (Mathf.Abs(v[i].z - skullC.z) > skullR * 0.60f) continue;
                 band++;
-                if (v[i].z < minZ) minZ = v[i].z;
-                if (v[i].z < plane) forward++;
+                if (v[i].y < minY) minY = v[i].y;
+                if (v[i].y < plane) forward++;
             }
             Debug.Log("[L7it] face " + look.id + " path=" + path + " verts=" + v.Length + " headband=" + band
-                      + " forward=" + forward + " minZ=" + minZ.ToString("F3")
+                      + " forward=" + forward + " minY=" + minY.ToString("F3")
                       + " plane=" + plane.ToString("F3") + " skullC=" + skullC.ToString("F3")
                       + " skullR=" + skullR.ToString("F3"));
         }
@@ -1193,10 +1268,14 @@ namespace L7it
             // are covered and the scarf reads as cloth rather than a cap.
             int firstDrape = outV.Count;
             const int seg = 28;
+            // The front of the drape used to sit at -0.70r with another 0.30r of dip, which is a
+            // cloth band straight across the mouth - Fatima read as wearing a face veil. The first
+            // row now starts at the jawline and the front is RAISED, not dipped, so the cloth
+            // frames the face and the sides still come forward to the shoulder.
             float[][] rows =
             {
-                new[] { 0.96f, -0.70f }, new[] { 1.06f, -1.05f }, new[] { 1.18f, -1.40f },
-                new[] { 1.32f, -1.80f }, new[] { 1.46f, -2.15f },
+                new[] { 0.96f, -0.98f }, new[] { 1.06f, -1.16f }, new[] { 1.18f, -1.46f },
+                new[] { 1.32f, -1.84f }, new[] { 1.46f, -2.18f },
             };
             for (int i = 0; i < rows.Length; i++)
             {
@@ -1206,7 +1285,7 @@ namespace L7it
                     var dir = fwd * Mathf.Cos(ang) + right * Mathf.Sin(ang);
                     // The front of the drape dips below the chin, so the scarf frames the jaw instead
                     // of covering the mouth. The sides stay at the jawline.
-                    float dip = 0.30f * Mathf.Max(0f, Mathf.Cos(ang)) * r;
+                    float dip = -0.14f * Mathf.Max(0f, Mathf.Cos(ang)) * r;
                     outV.Add(c + dir * (rows[i][0] * r) + upv * (rows[i][1] * r - dip));
                     outN.Add(dir.normalized);
                     outUv.Add(new Vector2((float)k / seg * 2f, 1f - (float)i / (rows.Length - 1)));
@@ -1247,10 +1326,16 @@ namespace L7it
             // scaled non-uniformly per person (height, shoulders, torso), which puts shear in that
             // matrix, and Matrix4x4.rotation / lossyScale then return something that is neither a
             // rotation nor a scale. Fatima's hijab came out over her face with her crown bare.
-            holder.transform.position = body.transform.position;
-            holder.transform.rotation = body.transform.rotation;
-            holder.transform.localScale = body.transform.lossyScale;
-            holder.transform.SetParent(head, true);
+            // Parent exactly the way the hair is parented, because that one is proven: the console
+            // reports every hair cap 12-37 mm from its skull and visible. The mesh is in body-mesh
+            // space, so an identity local transform under the body renderer puts it where the body
+            // put its own vertices. Preserving a world pose and parenting to the head BONE was the
+            // wrong shape: the bone is posed by the animator after this runs, and the cloth rode it
+            // off the head - the three cream objects floating above the cast sheet.
+            holder.transform.SetParent(body.transform, false);
+            holder.transform.localPosition = Vector3.zero;
+            holder.transform.localRotation = Quaternion.identity;
+            holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
                       + " body=" + body.transform.position.ToString("F3")
                       + " skull=" + body.transform.TransformPoint(c).ToString("F3"));
@@ -1321,8 +1406,15 @@ namespace L7it
             }
             for (int i = 0; i < rows.Length - 1; i++)
             {
+                float rowUp = 0.5f * (rows[i][1] + rows[i + 1][1]);
                 for (int k = 0; k < seg; k++)
                 {
+                    // Open at the face. A lathe round the whole skull is a dome that swallows the
+                    // head and leaves Hassan with no face at all; the front is cut away below the
+                    // brow so the turban reads as a wrap on the crown.
+                    float a0 = ((float)k + 0.5f) / seg * Mathf.PI * 2f;
+                    var faceDir = fwd * Mathf.Cos(a0) + right * Mathf.Sin(a0);
+                    if (rowUp < 0.62f && Vector3.Dot(faceDir, fwd) > 0.42f) continue;
                     int a = i * (seg + 1) + k, b = a + seg + 1;
                     tris.Add(a); tris.Add(b); tris.Add(a + 1);
                     tris.Add(a + 1); tris.Add(b); tris.Add(b + 1);
@@ -1339,10 +1431,16 @@ namespace L7it
             mr.sharedMaterial = Make("turban_" + colour.ToString(), null, "Models/Cloth/fabric_normal", colour, 0.16f, 0.30f);
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
-            holder.transform.position = body.transform.position;
-            holder.transform.rotation = body.transform.rotation;
-            holder.transform.localScale = body.transform.lossyScale;
-            holder.transform.SetParent(head, true);
+            // Parent exactly the way the hair is parented, because that one is proven: the console
+            // reports every hair cap 12-37 mm from its skull and visible. The mesh is in body-mesh
+            // space, so an identity local transform under the body renderer puts it where the body
+            // put its own vertices. Preserving a world pose and parenting to the head BONE was the
+            // wrong shape: the bone is posed by the animator after this runs, and the cloth rode it
+            // off the head - the three cream objects floating above the cast sheet.
+            holder.transform.SetParent(body.transform, false);
+            holder.transform.localPosition = Vector3.zero;
+            holder.transform.localRotation = Quaternion.identity;
+            holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }
 
@@ -1400,6 +1498,21 @@ namespace L7it
             if (++_frames < 3 || Target == null) return;
             Debug.Log("[L7it] hairvis " + Id + " visible=" + Target.isVisible
                       + " enabled=" + Target.enabled + " toSkull=" + ToSkull.ToString("F3"));
+            // The plate shows a hair cap about a metre above a head while this probe says the cap
+            // is 12 mm from the skull. Both are true if there is a SECOND cap in the scene that
+            // belongs to nobody - a prefab copy that outlived the frame it was made in. So ask the
+            // scene, not the character: every hair object in it, and where each one actually is.
+            var all = Object.FindObjectsOfType<MeshRenderer>();
+            int n = 0;
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < all.Length; i++)
+            {
+                var rr = all[i];
+                if (rr == null || !rr.gameObject.name.ToLowerInvariant().Contains("hair")) continue;
+                n++;
+                if (n <= 4) sb.Append(rr.gameObject.name).Append("@").Append(rr.transform.position.ToString("F2")).Append(" ");
+            }
+            Debug.Log("[L7it] hairscene total=" + n + " first=" + sb);
             Destroy(this);
         }
     }

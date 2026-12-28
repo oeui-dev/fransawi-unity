@@ -1,0 +1,12 @@
+<!-- The WebGL build stripped the collider classes: the capture console carried 2145
+     "Can't add component because class 'CapsuleCollider' doesn't exist!", 840 for
+     SphereCollider and 677 for MeshCollider. Nothing in the project referenced those types at
+     compile time - they are only ever added by AddComponent at runtime - so the managed stripper
+     removed them, footIK had nothing to raycast (rayhits=0, fallbackY=0.160) and footplant dropped
+     oued, fatima and hassan onto ground=400.000 while everyone else sat at 0.160.
+     This keeps the physics module intact whatever stripping level the build uses. -->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule" preserve="all"/>
+  <assembly fullname="UnityEngine.Physics2DModule" preserve="all"/>
+  <assembly fullname="UnityEngine.TerrainPhysicsModule" preserve="all"/>
+</linker>
