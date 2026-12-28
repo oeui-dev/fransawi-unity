@@ -276,7 +276,7 @@ namespace L7it
             if (body == null) { Debug.LogWarning("[L7it] no body renderer on " + look.id); return; }
 
             var b = body.localBounds;
-            int up = UpAxis(b);
+            int up = UpAxisFromTransform(body);
             var upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
@@ -305,7 +305,12 @@ namespace L7it
                 r.receiveShadows = true;
                 assigned++;
             }
-            Debug.Log("[L7it] dress " + look.id + " renderers=" + assigned + " body=" + body.name + " verts=" + body.sharedMesh.vertexCount);
+            // Whether a body draws at all is the first question anyone asks of a frame, and the
+            // answer is one line: where the body renderer is and how big it is in world space.
+            var wb = body.bounds;
+            Debug.Log("[L7it] dress " + look.id + " renderers=" + assigned + " body=" + body.name
+                      + " verts=" + body.sharedMesh.vertexCount
+                      + " worldCentre=" + wb.center.ToString("F2") + " worldSize=" + wb.size.ToString("F2"));
 
             // Clothes from the body's own skin.
             // Offsets are cloth thickness, not skin: 2 cm reads as a bodysuit. A knit sits about
@@ -458,6 +463,22 @@ namespace L7it
         // root, so anything measured in the renderer's own space has to know which axis is up,
         // and a band written as p.y selects a slice through the depth of the body instead of its
         // height. This picks the axis the model is tallest along, once, from its bounds.
+        // Which local axis is world up. NOT which axis the bounds are longest along: a body in an
+        // A-pose is wider fingertip to fingertip than it is tall, so the longest axis is X, and a
+        // height band cut along X matches nothing. The cast plate came out with six names and no
+        // bodies under them because of exactly that. A character always stands upright, so the
+        // honest question is which local axis points at the sky, and the transform can answer it
+        // even when the armature carries a -90 degree import rotation.
+        static int UpAxisFromTransform(SkinnedMeshRenderer body)
+        {
+            if (body == null) return 1;
+            var u = body.transform.InverseTransformDirection(Vector3.up);
+            float ax = Mathf.Abs(u.x), ay = Mathf.Abs(u.y), az = Mathf.Abs(u.z);
+            if (ay >= ax && ay >= az) return 1;
+            if (az >= ax) return 2;
+            return 0;
+        }
+
         static int UpAxis(Bounds b)
         {
             if (b.size.z > b.size.y && b.size.z > b.size.x) return 2;
@@ -517,15 +538,16 @@ namespace L7it
             body.BakeMesh(tmp);
             var bv = tmp.vertices;
             if (bv == null || bv.Length == 0) { Object.Destroy(tmp); verts = null; return false; }
-            var toLocal = body.transform.worldToLocalMatrix;
-            verts = new Vector3[bv.Length];
-            for (int i = 0; i < bv.Length; i++) verts[i] = toLocal.MultiplyPoint3x4(bv[i]);
+            // BakeMesh already returns vertices in the renderer's LOCAL space, the same space
+            // mesh.vertices would have used. Converting them again with worldToLocalMatrix shifted
+            // every vertex by minus the character's world position - which is why the head measured
+            // at centre (-44.7, -15.2, -0.4) instead of (0, 1.6, 0), why every height band missed,
+            // and why FootPlant then dragged whole characters off the street to plant a shell that
+            // was 44 m away. The radius was right (0.134) because scale survives the shift; only
+            // the centre moved. Take them as they come.
+            verts = bv;
             var bn = tmp.normals;
-            if (bn != null && bn.Length == bv.Length)
-            {
-                norms = new Vector3[bn.Length];
-                for (int i = 0; i < bn.Length; i++) norms[i] = toLocal.MultiplyVector(bn[i]).normalized;
-            }
+            if (bn != null && bn.Length == bv.Length) norms = bn;
             var bu = tmp.uv;
             if (bu != null && bu.Length == bv.Length) uvs = bu;
             var bt = tmp.triangles;
@@ -559,7 +581,7 @@ namespace L7it
             { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable geometry"); return null; }
             if (verts == null || verts.Length == 0) { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable vertices"); return null; }
             if (norms == null || norms.Length != verts.Length) return null;
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
 
             var dominant = DominantBones(body);
 
@@ -873,7 +895,7 @@ namespace L7it
                 return;
             }
 
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
             Vector3 upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
@@ -1042,7 +1064,7 @@ namespace L7it
             if (!HeadSphere(body, out c, out r)) { Debug.LogWarning("[L7it] turban skipped: no head measurement"); return; }
             if (r < 0.07f || r > 0.135f) { Debug.LogWarning("[L7it] turban skipped: head radius " + r.ToString("F3")); return; }
 
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
             Vector3 upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;

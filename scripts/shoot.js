@@ -121,7 +121,7 @@ async function main() {
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
   // overrides it for a one-off run.
   const WANT = new Set((process.env.SHOT_FRAMES ||
-    '00-cast-sheet,01-spawn,16-day-hud,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
+    '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
@@ -187,7 +187,13 @@ async function main() {
   await clickCentre();
   await sleep(1500);
 
-  // 1. the cast sheet, first
+  // 1. the day street with the HUD, first. A capture that dies early must lose the worst
+  // frames, not the best one: this is the frame that has been seen and liked, so it goes out
+  // before anything that can hang. A short walk keeps it a different picture from 01-spawn.
+  await keyDown('w'); await sleep(1600); await keyUp('w'); await sleep(900);
+  await shot('16-day-hud');
+
+  // 2. the cast sheet
   await press('9');
   await sleep(4500);
   await shot('00-cast-sheet');
@@ -218,8 +224,6 @@ async function main() {
 
   await press('3'); await sleep(2500); await shot('14-beat-salma');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
-  // after the beats, so it is a different frame from 01-spawn: at spawn the two were identical
-  await shot('16-day-hud');
 
   // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
   // the facade pass. It costs a page load, so it runs after the street and only if asked.
