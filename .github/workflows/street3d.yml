@@ -218,12 +218,16 @@ jobs:
           ls -l shots || true
 
       - name: Keep shots on a branch
-        if: always()
+        # Only a run that got through the frame gate may publish. With always() here, a capture
+        # that died at frame two force-pushed its two plates onto the shots branch looking exactly
+        # like a build that shipped two on purpose, which is how a crash became invisible.
+        if: success()
         run: |
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
           SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
-          if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
+          N=$(ls shots/*.jpg 2>/dev/null | wc -l)
+          if [ -d shots ] && [ "$N" -ge 4 ]; then
             # An orphan branch holding nothing but shots/. A push onto a branch whose history
             # carries a commit that edits .github/workflows/* is refused for a GitHub App token
             # ("without `workflows` permission"), which is why every push from this step was
