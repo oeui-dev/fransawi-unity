@@ -87,6 +87,21 @@ namespace L7it
             // and every one of them came back on pose 1's camera, because F4 - the reset - never
             // arrived and the toggles then flipped back to where they started. Pressing 7 now
             // always means pose 1, 8 always pose 2, F3 always pose 3. F4 still clears.
+            // Every key the page receives, logged. Build 23's input stopped dead after the second
+            // pose: 05 and 06 took their cameras and printed their lines, then twelve plates got
+            // nothing at all. F4 is the browser's address-bar shortcut and pressing it takes focus
+            // off the page, so the clear that was supposed to follow the derb pose is the moment
+            // the keyboard went away. This line makes that visible instead of inferable.
+            string kn = "?";
+            if (Input.anyKeyDown)
+            {
+                foreach (KeyCode kc in System.Enum.GetValues(typeof(KeyCode)))
+                {
+                    if (Input.GetKeyDown(kc)) { kn = kc.ToString(); break; }
+                }
+                _lastKey = kn;
+                _keysSeen++;
+            }
             int gsBefore = GroundShot;
             if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = 1;
             if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = 2;
@@ -107,7 +122,13 @@ namespace L7it
             // its state back. Toggling with the same key is one dropped keystroke away from that,
             // which is what happened on build 9 - 10-beat-matin came out as 06-ground-derb. This
             // is the unconditional way out, and the capture presses it after every ground plate.
-            if (Input.GetKeyDown(KeyCode.F4)) GroundShot = 0;
+            // Escape, not F4. F4 is browser-reserved like F5 and F6, so the clear never arrived
+            // either: build 23 pressed F4 after every ground plate and every plate after the derb
+            // stayed on ground=2 - 09-ground-shade, all six cross frames, both walk frames, both
+            // beats. One key that never reached the page kept the camera pinned for the rest of
+            // the run. Escape is dispatched and demonstrably reaches the page (the dialogue step
+            // uses it).
+            if (Input.GetKeyDown(KeyCode.Escape)) GroundShot = 0;
             // 4 is the crossing camera: fixed, side-on to the derb mouth, for judging a walk as a
             // sequence rather than a still. F5 flips it, F4 still clears everything.
             // Absolute too: F5 always means the crossing camera. The burst that judges a walk is six
@@ -122,6 +143,15 @@ namespace L7it
             // A pose change prints its camera on the frame it takes effect, with no key press from
             // the harness: that is the reading that says whether the pose key did anything at all.
             if (GroundShot != gsBefore) _camPrint = true;
+            // One line per key press that says what the pose switch did with it. Build 24 answered
+            // 7, 8 and F3 and stayed silent for 5, 6, 1 and 2, which could be a keyboard that
+            // stopped arriving or a switch with no case for those poses - and those two need
+            // different fixes. This line separates them: `changed` means the branch ran,
+            // `no change` means the key arrived and fell through.
+            if (kn != "?")
+                Debug.Log("[L7it] posekey " + kn + " -> ground=" + GroundShot
+                          + (GroundShot != gsBefore ? " (changed)" : " (no change)")
+                          + " n=" + _keysSeen + " t=" + Time.realtimeSinceStartup.ToString("F1"));
             // A frame's first question is whether the things in it are drawn at all, and the answer
             // belongs next to the picture, not in an argument afterwards. shoot.js presses 0
             // immediately before every shot, so `[L7it] vis visible=N of M` lands on its own line
@@ -140,6 +170,11 @@ namespace L7it
                 // nearest renderer whose bounds it crosses, settle it in one build.
                 ProbePixel(0.50f, 0.50f);
                 ProbePixel(0.75f, 0.50f);
+                // Headwear against skulls, for the whole row at once. The cast sheet is the one
+                // controlled frame - clean background, six bodies in a line - so it is where a
+                // placement fault should be readable in a single screen rather than one character
+                // at a time on the street.
+                LogHeadwear();
                 // The plate's camera, printed with the plate. Build 11 wrote four plates that were
                 // one frame and nothing in the log said the camera had not moved, so the harness
                 // believed it. shoot.js now reads this line and fails the run when two plates share
@@ -244,12 +279,71 @@ namespace L7it
                 Debug.Log("[L7it] probe " + px + " no renderer under this ray within the scene");
                 return;
             }
+            // Ambient actually arriving at the hit point, evaluated from the same spherical
+            // harmonics the shader uses. If this reads the 0.183 the renderer reports, the ambient
+            // is arriving and something else is eating it; if it reads near zero on a surface that
+            // is visibly black while a shopfront two metres away is lit, the surface is outside the
+            // probe and the fault is settings, not another lighting pass over the street.
+            float amb = -1f;
+            try
+            {
+                var sh = RenderSettings.ambientProbe;
+                var dirs = new Vector3[] { -ray.direction.normalized };
+                var res = new float[3];
+                sh.Evaluate(dirs, res);
+                amb = 0.2126f * res[0] + 0.7152f * res[1] + 0.0722f * res[2];
+            }
+            catch (System.Exception e) { Debug.Log("[L7it] probe SH failed: " + e.Message); }
             var m = best.sharedMaterial;
             Debug.Log("[L7it] probe " + px + " hit=" + best.gameObject.name
                       + " mat=" + (m != null ? m.name : "none")
                       + " shader=" + (m != null && m.shader != null ? m.shader.name : "none")
                       + " dist=" + bestD.ToString("F2")
-                      + " y=" + best.transform.position.y.ToString("F2"));
+                      + " y=" + best.transform.position.y.ToString("F2")
+                      + " sh=" + amb.ToString("F4")
+                      + " ambMode=" + RenderSettings.ambientMode.ToString()
+                      + " ambInt=" + RenderSettings.ambientIntensity.ToString("F2")
+                      + " ao=" + (m != null && m.HasProperty("_OcclusionStrength") ? m.GetFloat("_OcclusionStrength").ToString("F2") : "n/a"));
+        }
+
+        // Every hair, hijab and turban holder in the scene, with its world y, next to the y of the
+        // skull it belongs to. One line each, so the row reads top to bottom.
+        void LogHeadwear()
+        {
+            var all = Object.FindObjectsOfType<Transform>();
+            int n = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null) continue;
+                var nm = t.name;
+                if (nm == null) continue;
+                bool isHijab = nm.StartsWith("hijab");
+                bool isTurban = nm.StartsWith("turban");
+                bool isHair = nm.StartsWith("hair_");
+                if (!isHijab && !isTurban && !isHair) continue;
+                n++;
+                // The body this holder hangs from, and the skull it is meant to cover.
+                Transform bodyT = t.parent;
+                float skullY = float.NaN;
+                var fp = t.GetComponent<FootPlant>();
+                if (bodyT != null && bodyT.parent != null) bodyT = bodyT.parent;
+                if (bodyT != null)
+                {
+                    var sm = bodyT.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                    if (sm.Length > 0 && sm[0].bounds.size.y > 0.2f) skullY = sm[0].bounds.max.y - sm[0].bounds.size.y * 0.08f;
+                }
+                // Measure the mesh that draws, not the transform that holds it: the holder sits at
+                // the body's origin by design and its vertices carry the offset.
+                var hmr = t.GetComponent<MeshRenderer>();
+                Vector3 hc = hmr != null ? hmr.bounds.center : t.position;
+                Debug.Log("[L7it] headwear " + nm + " meshY=" + hc.y.ToString("F3")
+                          + " holderY=" + t.position.y.ToString("F3")
+                          + " skullY=" + (float.IsNaN(skullY) ? "?" : skullY.ToString("F3"))
+                          + " dy=" + (float.IsNaN(skullY) ? "?" : (hc.y - skullY).ToString("F3"))
+                          + " rot=" + t.eulerAngles.ToString("F0"));
+            }
+            Debug.Log("[L7it] headwear count=" + n);
         }
 
         // Frame time, once a second, because there is no frame-time number anywhere in the build
@@ -257,14 +351,18 @@ namespace L7it
         // is the renderer or the harness. One line, no per-frame spam.
         float _ftAccum;
         int _ftFrames;
+        string _lastKey = "none";
+        int _keysSeen;
         void FrameTimeTick()
         {
             _ftAccum += Time.unscaledDeltaTime;
             _ftFrames++;
             if (_ftAccum < 1f) return;
+            // The heartbeat carries the key count so a page that stopped receiving input reads as
+            // a number that stopped moving, not as silence.
             Debug.Log("[L7it] frame ms=" + (_ftAccum * 1000f / _ftFrames).ToString("F1")
                       + " fps=" + _ftFrames.ToString("F1")
-                      + " over=" + _ftAccum.ToString("F2") + "s");
+                      + " over=" + _ftAccum.ToString("F2") + "s keys=" + _keysSeen + " last=" + _lastKey);
             _ftAccum = 0f;
             _ftFrames = 0;
         }

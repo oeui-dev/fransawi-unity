@@ -439,7 +439,7 @@ async function main() {
   const poseTo = async (key, label, expectGround, clear) => {
     let ref = lastCam;
     if (clear) {
-      await press('F4');
+      await press('Escape');
       const cleared = await waitForCam(c => camGround(c) === '0', 30000);
       if (cleared) { lastCam = cleared; ref = cleared; }
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
@@ -474,7 +474,7 @@ async function main() {
   if (WANT.has('09-ground-shade')) { await poseTo('5', 'ground-shade', 5, false); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
-  if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('F4'); await sleep(400); }
+  if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('Escape'); await sleep(400); }
 
   // The crossing sequence: one fixed side-on camera at the derb mouth, six frames 150 ms apart.
   // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
@@ -498,11 +498,11 @@ async function main() {
   if (WANT.has('13-walk-0')) {
     await poseTo('6', 'walk', 6, false);
     await burst('13-walk', 2, 150);
-    await press('F4'); await sleep(400);
+    await press('Escape'); await sleep(400);
   }
   // F4, not a second F5: F5 is absolute now, so pressing it again would leave the crossing camera
   // on for whatever comes next. F4 is the unconditional way out.
-  await press('F4'); await sleep(400);
+  await press('Escape'); await sleep(400);
   }
 
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
@@ -631,10 +631,33 @@ async function main() {
   } else {
     console.log('WARNING: fewer than two plates had a readable camera - the camera identity of the plates was not checked');
   }
+  // A stuck pose must be a red plate with a reason, not a count at the bottom of a summary.
+  // Build 23 published sixteen frames from one camera because F4, the clear, never reached the
+  // page, and the only trace was "1 distinct cameras" - a number nobody read. Consecutive plates
+  // at the same position are a fault unless they are a burst, which is a sequence from one camera
+  // by design: 08-cross and 13-walk.
+  const posOf = (c) => { const m = /cam pos=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/.exec(c || ''); return m ? m[1] + ',' + m[2] + ',' + m[3] : null; };
+  const burstGroup = (n) => n.indexOf('08-cross') === 0 || n.indexOf('13-walk') === 0;
+  let prevName = null, prevPos = null;
+  for (const n of plateNames) {
+    const p = posOf(plateCam[n]);
+    if (p && prevPos && p === prevPos && !(burstGroup(n) && burstGroup(prevName))) {
+      failed.push(n + ' (same camera position as ' + prevName + ': ' + p + ' - the pose did not change)');
+      console.error('SHOT FAILED ' + n + ': same camera position as ' + prevName + ' (' + p + '), the pose key did not move the camera');
+    }
+    if (p) { prevName = n; prevPos = p; }
+  }
   console.log('plate summary: ' + plateNames.length + ' plates, ' + byHash.size + ' distinct images, '
               + new Set(camNames.map(n => plateCam[n])).size + ' distinct cameras'
               + (camUnknown.length ? ', ' + camUnknown.length + ' unreadable (' + camUnknown.join(',') + ')' : ''));
-  for (const n of plateNames) console.log('  ' + n + '  md5=' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'));
+  for (const n of plateNames) {
+    // The camera identity per plate, not just a distinct-camera count: a count of one says
+    // something is wrong but not which plates, and the count is the number that let a whole run
+    // of plates on one camera pass as eight.
+    const cm = /cam pos=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\) rot=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\) fov=([-\d.]+)(?: ground=(\d+))?/.exec(plateCam[n] || '');
+    const ident = cm ? ('pos=' + cm[1] + ',' + cm[2] + ',' + cm[3] + ' yaw=' + cm[5] + ' fov=' + cm[7] + ' ground=' + (cm[8] === undefined ? '?' : cm[8])) : 'cam unknown';
+    console.log('  ' + n + '  md5=' + plateHash[n] + '  ' + ident);
+  }
   try { fs.writeFileSync(path.join(out, 'plates.txt'), plateNames.map(n => n + '  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown')).join('\n') + '\n'); } catch (e) { }
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }
   console.log('[L7it] capture complete: ' + plateNames.length + ' plates, ' + failed.length + ' failed, '

@@ -1369,12 +1369,17 @@ namespace L7it
             holder.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             holder.transform.localPosition = Vector3.zero;
             holder.transform.localScale = Vector3.one;
-            Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
-                      + " body=" + body.transform.position.ToString("F3")
-                      + " skull=" + body.transform.TransformPoint(c).ToString("F3")
+            // The holder's transform sits at the body's origin by design - the mesh vertices carry
+            // the offset - so printing the holder's position described a transform, not a surface,
+            // and read 1.55 m below a skull while the picture showed cloth at the collar. The
+            // renderer's own world bounds are the thing that draws.
+            var hijMr = holder.GetComponent<MeshRenderer>();
+            Vector3 hijC = hijMr != null ? hijMr.bounds.center : holder.transform.position;
+            Debug.Log("[L7it] hijabout meshY=" + hijC.y.ToString("F3")
                       + " holderY=" + holder.transform.position.y.ToString("F3")
                       + " skullY=" + body.transform.TransformPoint(c).y.ToString("F3")
-                      + " dy=" + (holder.transform.position.y - body.transform.TransformPoint(c).y).ToString("F3"));
+                      + " dy=" + (hijC.y - body.transform.TransformPoint(c).y).ToString("F3")
+                      + " meshC=" + hijC.ToString("F3"));
 
             Debug.Log("[L7it] hijab " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3")
                       + " tris=" + kept + " fwd=" + fwd.ToString("F2") + " src=" + eyeSource
