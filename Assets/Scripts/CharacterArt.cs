@@ -143,8 +143,8 @@ namespace L7it
                     : Ratio(skin, female ? FemaleReference : MaleReference, 0.78f, 1.30f) * 1.12f;
 
                 var m = new Material(shader) { name = key };
-                var albedoTex = string.IsNullOrEmpty(albedoPath) ? null : Resources.Load<Texture2D>(albedoPath);
-                m.SetTexture("_MainTex", albedoTex != null ? albedoTex : White);
+                var albedo = string.IsNullOrEmpty(albedoPath) ? null : Resources.Load<Texture2D>(albedoPath);
+                m.SetTexture("_MainTex", albedo != null ? albedo : White);
                 m.SetTexture("_BumpMap", Resources.Load<Texture2D>(normal));
                 var pores = Resources.Load<Texture2D>(BodyDir + "pores_normal");
                 if (pores != null) m.SetTexture("_PoreMap", pores);

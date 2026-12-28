@@ -31,6 +31,7 @@ namespace L7it
                 root.SetParent(Game.World.Root, false);
                 BuildDerbMouth(root);
                 Wear(root);
+                GroundSkin(Game.World.Root);
                 Surfaces(Game.World.Root);
                 Glass(Game.World.Root);
                 Props(root);
@@ -57,6 +58,7 @@ namespace L7it
                 Graffiti(root);
                 KerbPaint(root);
                 StreetGrit(root);
+                GroundDetail(root);
                 Dressing(root);
                 StaticBatchingUtility.Combine(root.gameObject);
                 Debug.Log("[L7it] EnvArt tones: " + ToneCount + " shared colour materials for the whole street");
@@ -659,6 +661,36 @@ namespace L7it
         }
 
         public static int ToneCount { get { return _toneMats.Count; } }
+
+        // ---------------------------------------------------------------- ground skin
+        // Every horizontal surface in the street - road, both pavements, the derb floor - was
+        // Concrete046, so one concrete photograph at one tiling ran the whole length of the map.
+        // That is what "aucune surface parfaitement propre ou uniforme" is about, and it is a
+        // routing bug, not a resolution one: the console already reports env_paving and
+        // env_concrete at 4096x4096. This puts asphalt on the road, paving on the pavements and
+        // cobble in the derb, then Surfaces textures them by slot as it does everything else.
+        static void GroundSkin(Transform root)
+        {
+            var road = Mats.Tinted("Asphalt033_v0", Palette.Tint(Palette.WallOchre) * 0.55f + Color.black * 0.45f);
+            var walk = Mats.Tinted("PavingStones152_v0", new Color(0.80f, 0.77f, 0.71f));
+            // film_cobble resolves now, so the derb floor is cobble again, tinted warm: a derb is
+            // worn stone underfoot with earth at the edges, not concrete.
+            var derb = Mats.Tinted("Cobble001_v0", new Color(0.80f, 0.73f, 0.62f));
+            int r = 0, w = 0, d = 0;
+            var rends = root.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < rends.Length; i++)
+            {
+                var b = rends[i].bounds;
+                if (b.size.y > 0.30f) continue;                 // not a horizontal slab
+                if (b.size.z < 18f || b.size.x < 1.0f) continue; // not a street-long surface
+                if (b.center.y > 0.40f) continue;
+                if (b.center.z < World.ZMin + 1.0f) { rends[i].sharedMaterial = derb; d++; }
+                else if (Mathf.Abs(b.center.x) < World.RoadHalf * 0.6f && b.size.x > World.RoadHalf)
+                { rends[i].sharedMaterial = road; r++; }
+                else { rends[i].sharedMaterial = walk; w++; }
+            }
+            Debug.Log("[L7it] EnvArt ground skin: asphalt " + r + ", paving " + w + ", derb " + d);
+        }
 
         public static void Surfaces(Transform root)
         {
@@ -2917,6 +2949,141 @@ namespace L7it
             Debug.Log("[L7it] EnvArt street grit: " + tracks + " tyre marks, " + cracks + " road cracks, "
                       + patches + " patches, " + pav + " pavement cracks, " + dishes + " dishes, "
                       + acs + " ac units, " + notes + " posters, " + bins + " bins, " + spans + " cable spans");
+        }
+
+        // ---------------------------------------------------------------- ground detail
+        // The user's prompt 1 is about the ground: asphalt with tar repairs and manholes, worn
+        // white and yellow markings, irregular slabs, chipped red and white kerbs, gutters, and a
+        // derb of worn stone down the middle with earth at the sides and a drainage channel. The
+        // photo textures themselves are drop-in slot files, not something this file can author -
+        // what it can do is put every one of those details into the geometry, which is what the
+        // eye actually reads at ground level.
+        static void GroundDetail(Transform parent)
+        {
+            var rng = new System.Random(4412);
+            var tar = Tone("EnvTar", new Color(0.055f, 0.052f, 0.050f), 0.14f, 0f);
+            var paintW = Tone("EnvPaintWhite", new Color(0.78f, 0.77f, 0.72f), 0.20f, 0f);
+            var paintY = Tone("EnvPaintYellow", new Color(0.72f, 0.58f, 0.14f), 0.22f, 0f);
+            var paintR = Tone("EnvPaintRed", new Color(0.56f, 0.16f, 0.13f), 0.22f, 0f);
+            var metal = Tone("EnvManhole", new Color(0.26f, 0.25f, 0.24f), 0.45f, 0.65f);
+            var earth = Tone("EnvDerbEarth", new Color(0.44f, 0.36f, 0.26f), 0.05f, 0f);
+            var wornStone = Tone("EnvDerbWorn", new Color(0.62f, 0.58f, 0.51f), 0.18f, 0f);
+            var joint = Tone("EnvSlabJoint", new Color(0.13f, 0.12f, 0.11f), 0.10f, 0f);
+            var dust = Tone("EnvGritDust", new Color(0.34f, 0.30f, 0.24f), 0.05f, 0f);
+
+            int manholes = 0, marks = 0, repairs = 0, grates = 0;
+
+            // --- manholes and drain grates in the road
+            for (int i = 0; i < 12; i++)
+            {
+                float z = World.ZMin + 12f + i * ((World.ZMax - World.ZMin - 24f) / 12f);
+                float x = (float)(rng.NextDouble() - 0.5) * 2f * (World.RoadHalf - 0.7f);
+                B.Cyl(parent, metal, new Vector3(x, 0.012f, z), 0.34f, 0.024f);
+                B.Cyl(parent, tar, new Vector3(x, 0.010f, z), 0.40f, 0.020f);
+                B.Box(parent, metal, new Vector3(x, 0.026f, z), new Vector3(0.52f, 0.010f, 0.05f));
+                manholes++;
+            }
+            for (int sd = -1; sd <= 1; sd += 2)
+                for (float z = World.ZMin + 16f; z < World.ZMax - 16f; z += 14f)
+                {
+                    float x = sd * (World.RoadHalf - 0.16f);
+                    B.Box(parent, metal, new Vector3(x, 0.014f, z), new Vector3(0.34f, 0.020f, 0.62f));
+                    for (int b = 0; b < 5; b++)
+                        B.Box(parent, tar, new Vector3(x, 0.026f, z - 0.24f + b * 0.12f), new Vector3(0.30f, 0.008f, 0.05f));
+                    grates++;
+                }
+
+            // --- tar repairs: darker, slightly proud, and never square to the road
+            for (int i = 0; i < 16; i++)
+            {
+                float z = World.ZMin + 9f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 18f);
+                float x = (float)(rng.NextDouble() - 0.5) * 2f * (World.RoadHalf - 0.4f);
+                float w = 0.35f + (float)rng.NextDouble() * 0.9f;
+                float l = 1.0f + (float)rng.NextDouble() * 2.4f;
+                B.Box(parent, tar, new Vector3(x, 0.007f, z), new Vector3(w, 0.006f, l),
+                      Quaternion.Euler(0f, (float)rng.NextDouble() * 20f - 10f, 0f));
+                repairs++;
+            }
+
+            // --- worn markings: centre dashes, a zebra, a yellow kerb line, all broken up
+            for (float z = World.ZMin + 10f; z < World.ZMax - 10f; z += 6.2f)
+            {
+                if (rng.NextDouble() < 0.34) continue;                 // erased where the traffic ran
+                for (int seg = 0; seg < 3; seg++)
+                {
+                    if (rng.NextDouble() < 0.28) continue;
+                    B.Box(parent, paintW, new Vector3(0f, 0.009f, z + seg * 0.78f),
+                          new Vector3(0.11f, 0.004f, 0.62f));
+                    marks++;
+                }
+            }
+            float zebraZ = World.ZMin + 40f;
+            for (int i = 0; i < 7; i++)
+            {
+                float x = -1.9f + i * 0.63f;
+                B.Box(parent, paintW, new Vector3(x, 0.009f, zebraZ), new Vector3(0.34f, 0.004f, 2.6f));
+                marks++;
+            }
+            for (int sd = -1; sd <= 1; sd += 2)
+                for (float z = World.ZMin + 10f; z < World.ZMax - 10f; z += 3.1f)
+                {
+                    if (rng.NextDouble() < 0.30) continue;
+                    B.Box(parent, paintY, new Vector3(sd * (World.RoadHalf - 0.22f), 0.009f, z),
+                          new Vector3(0.09f, 0.004f, 2.7f));
+                    marks++;
+                }
+
+            // --- pavement: irregular slab joints, jittered, so the slabs are not a grid
+            int slabs = 0;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                for (float z = World.ZMin + 8f; z < World.ZMax - 8f; z += 1.15f)
+                {
+                    float zz = z + (float)(rng.NextDouble() - 0.5) * 0.16f;
+                    B.Box(parent, joint, new Vector3(sd * (World.RoadHalf + (World.FacadeX - World.RoadHalf) * 0.5f),
+                             World.SidewalkY + 0.004f, zz),
+                          new Vector3(World.FacadeX - World.RoadHalf - 0.1f, 0.004f, 0.022f));
+                    slabs++;
+                }
+                for (float z = World.ZMin + 8f; z < World.ZMax - 8f; z += 2.3f)
+                    B.Box(parent, joint, new Vector3(sd * (World.RoadHalf + 0.55f), World.SidewalkY + 0.004f, z),
+                          new Vector3(0.022f, 0.004f, 2.1f));
+                // dust banked against the wall, where nothing sweeps
+                B.Box(parent, dust, new Vector3(sd * (World.FacadeX - 0.30f), World.SidewalkY + 0.004f,
+                        (World.ZMin + World.ZMax) * 0.5f),
+                      new Vector3(0.42f, 0.004f, World.ZMax - World.ZMin - 10f));
+            }
+
+            // --- the derb: worn stone down the middle, earth at the sides, a rigole, thresholds
+            float zMouth = World.ZMin + 1.0f;
+            float faceZ = zMouth + 1.4f;
+            float zEnd = World.ZMin - 17.0f;
+            float xW = -2.6f, xE = 0.2f;
+            float cxD = (xW + xE) * 0.5f;
+            float dLen = faceZ - zEnd;
+            B.Box(parent, wornStone, new Vector3(cxD, World.SidewalkY + 0.086f, faceZ - dLen * 0.5f),
+                  new Vector3(1.55f, 0.004f, dLen));
+            for (int sd = -1; sd <= 1; sd += 2)
+                B.Box(parent, earth, new Vector3(cxD + sd * 0.95f, World.SidewalkY + 0.086f, faceZ - dLen * 0.5f),
+                      new Vector3(0.62f, 0.004f, dLen));
+            // the rigole: a shallow channel down the east side, with a stone lip
+            B.Box(parent, tar, new Vector3(xE - 0.26f, World.SidewalkY + 0.082f, faceZ - dLen * 0.5f),
+                  new Vector3(0.18f, 0.006f, dLen));
+            B.Box(parent, wornStone, new Vector3(xE - 0.40f, World.SidewalkY + 0.090f, faceZ - dLen * 0.5f),
+                  new Vector3(0.10f, 0.014f, dLen));
+            // door thresholds, where the alley floor meets a sill
+            for (int i = 0; i < 4; i++)
+            {
+                float z = faceZ - 2.6f - i * 4.1f;
+                int sd = i % 2 == 0 ? 1 : -1;
+                B.Box(parent, wornStone, new Vector3(cxD + sd * 1.12f, World.SidewalkY + 0.10f, z),
+                      new Vector3(0.34f, 0.05f, 1.05f));
+                B.Box(parent, joint, new Vector3(cxD + sd * 0.94f, World.SidewalkY + 0.088f, z),
+                      new Vector3(0.04f, 0.004f, 1.05f));
+            }
+
+            Debug.Log("[L7it] EnvArt ground detail: " + manholes + " manholes, " + grates + " drain grates, "
+                      + repairs + " tar repairs, " + marks + " markings, " + slabs + " slab joints, derb rigole + 4 thresholds");
         }
 
         static void ApplyShot()

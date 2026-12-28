@@ -28,7 +28,12 @@ namespace L7it
         public const float ZMin = -78f;
         public const float ZMax = 78f;
 
-        public Vector3 SpawnPoint = new Vector3(-3.2f, 0.2f, -45f);
+        // The spawn sits in the middle of the road, not against the left facade. It was left at
+        // x = -3.2 from the 16.8 m street; when the street became the 6 m derb (FacadeX = 3.0)
+        // that put the player 20 cm INSIDE the wall, and the camera - clamped to the walkable
+        // width - could only look at him from the street side. That is the black dome at spawn.
+        // Same z, same zone, same beats, same time of day: only x moves, to the centre.
+        public Vector3 SpawnPoint = new Vector3(0f, 0.2f, -45f);
 
         // The classroom behind the centre door. The player can walk in through it.
         public static float RoomZ0 = 0f, RoomZ1 = 0f, RoomX = -15.4f;

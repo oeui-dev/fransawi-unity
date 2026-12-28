@@ -27,6 +27,12 @@ namespace L7it
         public bool PhotoMode;
         public bool FreeCamera;
         public float PhotoDist = 5f;
+
+        int _camLogFrame;
+        static string Fmt(Vector3 v)
+        {
+            return "(" + v.x.ToString("0.00") + "," + v.y.ToString("0.00") + "," + v.z.ToString("0.00") + ")";
+        }
         public float PhotoYaw = 0f;
         public float PhotoPitch = 6f;
         public float PhotoFov = 60f;
@@ -180,51 +186,72 @@ namespace L7it
             Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, 55f, 8f * Time.deltaTime);
 
             var r = Quaternion.Euler(Pitch, Yaw, 0f);
-            var target = transform.position + Vector3.up * Height - r * Vector3.forward * Dist;
-            target.x = Mathf.Clamp(target.x, -World.FacadeX + 0.7f, World.FacadeX - 0.7f);
-            target.y = Mathf.Max(0.55f, target.y);
-            // Keep the camera out of walls: pull it in when something sits between the head
-            // and where the camera wants to be. This is what broke the morning beat, where the
-            // camera ended up inside the classroom wall.
+            // Where the camera wants to be: behind the head, along the reverse view direction.
             var head = transform.position + Vector3.up * Height;
-            var ray = target - head;
-            float len = ray.magnitude;
+            Vector3 back = -(r * Vector3.forward);
+            Vector3 desired = head + back * Dist;
+            desired.x = Mathf.Clamp(desired.x, -World.FacadeX + 0.7f, World.FacadeX - 0.7f);
+            desired.y = Mathf.Max(0.55f, desired.y);
+
+            // Place it, then prove it. The old code pushed the camera at most 30 cm off whatever
+            // it overlapped, and ClosestPoint on a point inside a convex shape returns a
+            // degenerate direction, so the camera stayed inside the player's body and every
+            // frame was the inside of the mesh: a black dome with lit strips around it. This is
+            // a placement, not a push. A sphere cast from the head to the desired point finds the
+            // first thing in the way that is not the player, and then a short loop shortens the
+            // distance until nothing that is not the player overlaps the camera at all.
+            Vector3 placed = desired;
+            string hitNames = "none";
+            int steps = 0;
+            bool cleared = false;
+            Vector3 dir = desired - head;
+            float len = dir.magnitude;
             if (len > 0.05f)
             {
-                var hits = Physics.RaycastAll(head, ray / len, len, ~0, QueryTriggerInteraction.Ignore);
+                dir /= len;
+                var cast = Physics.SphereCastAll(head, 0.25f, dir, len, ~0, QueryTriggerInteraction.Ignore);
                 float nearest = len;
-                for (int i = 0; i < hits.Length; i++)
+                for (int i = 0; i < cast.Length; i++)
                 {
-                    if (hits[i].collider == null) continue;
-                    if (hits[i].collider.transform.IsChildOf(transform)) continue;
-                    if (hits[i].distance < nearest) nearest = hits[i].distance;
+                    var c = cast[i].collider;
+                    if (c == null) continue;
+                    if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+                    if (cast[i].distance < nearest) { nearest = cast[i].distance; hitNames = c.name; }
                 }
-                if (nearest < len - 0.01f)
+                if (nearest < len) placed = head + dir * Mathf.Max(0.35f, nearest - 0.05f);
+
+                for (steps = 0; steps < 6; steps++)
                 {
-                    // A wall between the head and the camera: put the camera on the near side of
-                    // it, never through it. The old minimum pull-back was the bug: it forced 1.6 m
-                    // whatever the wall said, so a wall 0.3 m behind the head became a camera
-                    // 1.6 m back, inside the building, with a vertical lift that was not enough to
-                    // clear it. At spawn that buried the camera in the road and the frame was dirt.
-                    float want = Mathf.Max(0.35f, nearest - 0.25f);
-                    target = head + ray / len * want;
-                    // Whatever still overlaps the camera pushes it out along that surface's
-                    // normal, not upwards: a wall to the side moves the camera sideways, the
-                    // player's own body pushes it clear of the back.
-                    var cols = Physics.OverlapSphere(target, 0.30f, ~0, QueryTriggerInteraction.Ignore);
+                    var cols = Physics.OverlapSphere(placed, 0.25f, ~0, QueryTriggerInteraction.Ignore);
+                    bool blocked = false;
                     for (int i = 0; i < cols.Length; i++)
                     {
                         var c = cols[i];
                         if (c == null) continue;
+                        // the player's own colliders are identified by hierarchy, never by name
                         if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
-                        var p = c.ClosestPoint(target);
-                        var d = target - p;
-                        float m = d.magnitude;
-                        if (m > 0.0001f && m < 0.30f) target += d / m * (0.30f - m);
+                        blocked = true;
+                        if (hitNames == "none") hitNames = c.name;
+                        break;
                     }
+                    if (!blocked) { cleared = true; break; }
+                    float now = (placed - head).magnitude;
+                    placed = head + dir * Mathf.Max(0.40f, now - 0.15f);
                 }
+                if (!cleared) placed = head + dir * 0.40f;
             }
 
+            // One line, so the console says what the camera did instead of leaving the frame to
+            // argue for itself. It fires whenever the camera could not be cleared, and otherwise
+            // every 30 frames.
+            _camLogFrame++;
+            if (!cleared || _camLogFrame % 30 == 0)
+            {
+                Debug.Log("[L7it] cam " + _camLogFrame + ": desired=" + Fmt(desired) + " placed=" + Fmt(placed)
+                          + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false"));
+            }
+
+            var target = placed;
             if (!_camInit) { _camPos = target; _camInit = true; }
             _camPos = Vector3.Lerp(_camPos, target, 9f * Time.deltaTime);
 

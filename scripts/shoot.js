@@ -55,11 +55,23 @@ async function main() {
     if (msg.method === 'Runtime.consoleAPICalled') {
       const args = (msg.params && msg.params.args) || [];
       const text = args.map(x => (x.value !== undefined ? String(x.value) : (x.description || ''))).join(' ');
-      if (text.indexOf('[L7it]') >= 0) {
-        console.log('game: ' + text);
-        gameLog.push(text);
+      // Every line goes in the file, whatever its prefix. Keeping only lines containing
+      // [L7it] hid every other system on the project - [Art2D], the audio, Unity's own
+      // warnings - and made a quiet log look like a system that had done nothing. The file
+      // is capped at the last 20000 lines, never by dropping a prefix.
+      gameLog.push(text);
+      if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
+      if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
+      if (gameLog.length % 50 === 0) {
         try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); } catch (e) { }
       }
+      return;
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      const d = (msg.params && msg.params.exceptionDetails) || {};
+      const text = 'EXCEPTION ' + (d.text || '') + ' ' + ((d.exception && d.exception.description) || '');
+      gameLog.push(text);
+      console.log('game: ' + text);
       return;
     }
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
@@ -103,6 +115,11 @@ async function main() {
   };
 
   const failed = [];
+  // Which frames this build needs. One build, one prompt: the four frames that answer the
+  // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
+  // overrides it for a one-off run.
+  const WANT = new Set((process.env.SHOT_FRAMES ||
+    '01-spawn,16-day-hud,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
@@ -111,6 +128,7 @@ async function main() {
   const DEADLINE = Date.now() + 500000;
   const left = () => DEADLINE - Date.now();
   const shot = async (name, minBytes) => {
+    if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
     if (left() < 45000) {
       console.log('skip ' + name + ' (deadline: ' + Math.round(left() / 1000) + ' s left)');
       return false;
@@ -173,6 +191,9 @@ async function main() {
   await clickCentre();
   await sleep(1500);
   await shot('01-spawn');
+  // 16-day-hud is the frame he judges everything on, so it is taken second, not after the
+  // beats where the deadline clock reached it last time and skipped it.
+  await shot('16-day-hud');
 
   // Ground level, looking down the street, for checking texture tiling. The pose lives in
   // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
@@ -193,7 +214,16 @@ async function main() {
 
   await press('3'); await sleep(2500); await shot('14-beat-salma');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
-  await shot('16-day-hud');
+
+  // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
+  // the facade pass. It costs a page load, so it runs after the street and only if asked.
+  if (WANT.has('30-facades')) {
+    await send('Page.navigate', { url: url + (url.indexOf('?') >= 0 ? '&' : '?') + 'env=facades' });
+    await sleep(22000);
+    await clickCentre();
+    await sleep(1500);
+    await shot('30-facades', 30000);
+  }
 
   // 3. the phone pass. No reload and no 25 s sleep: the metrics override alone resizes the
   // canvas, and the reload was what pushed the process past its 600 s cap on run 117.
