@@ -199,7 +199,12 @@ jobs:
           # to find out which was to open a 1.4 MB log. The output is teed so the annotation can
           # quote the first fault while the log still streams.
           set +e
-          timeout 900 node scripts/capture.js http://127.0.0.1:8080/index.html shots 2>&1 | tee /tmp/capture.log
+          # --plates=ci8 renders the verification set, not the film: eight plates that prove what the
+          # frames cannot say alone. At ~180 s a plate under software rendering the full 33 is 100
+          # minutes and no job cap holds it, which is what every red build tonight was really about.
+          # The watchdog is 1800 s because 8 plates x 180 s is 1440 s: at 900 s this build would be
+          # killed at plate five exactly as build 18 was, and prove nothing again.
+          timeout 1800 node scripts/capture.js http://127.0.0.1:8080/index.html shots --plates=ci8 2>&1 | tee /tmp/capture.log
           capture_rc=${PIPESTATUS[0]}
           set -e
           echo "capture exited $capture_rc"
