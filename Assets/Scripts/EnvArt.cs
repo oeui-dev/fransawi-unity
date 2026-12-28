@@ -2451,19 +2451,23 @@ namespace L7it
                 if (clash) continue;
 
                 // the awning: a striped canvas on two iron arms, sloping out over the pavement
-                float out1 = World.FacadeX - 1.75f;
-                var canvas = B.Box(parent, cream, new Vector3(side * out1, 2.80f, zc), new Vector3(1.9f, 0.06f, bw * 0.94f));
+                // Hung off the facade, not floating in front of it: the inner edge of the canvas
+                // sits on the wall plane, and the length is the shopfront's own span capped, so a
+                // long panel cannot throw a slab across the neighbouring shops' signs.
+                float awnLen = Mathf.Min(bw * 0.94f, 3.4f);
+                float out1 = World.FacadeX - 0.95f;
+                var canvas = B.Box(parent, cream, new Vector3(side * out1, 2.80f, zc), new Vector3(1.9f, 0.06f, awnLen));
                 canvas.transform.localRotation = Quaternion.Euler(0f, 0f, side * 11f);
-                int stripes = Mathf.Max(4, Mathf.RoundToInt(bw / 0.46f));
+                int stripes = Mathf.Max(4, Mathf.RoundToInt(awnLen / 0.46f));
                 for (int st = 0; st < stripes; st += 2)
                 {
-                    float sz = zc - bw * 0.47f + (st + 0.5f) * (bw * 0.94f / stripes);
-                    var str = B.Box(parent, green, new Vector3(side * out1, 2.805f, sz), new Vector3(1.9f, 0.062f, bw * 0.94f / stripes));
+                    float sz = zc - awnLen * 0.5f + (st + 0.5f) * (awnLen / stripes);
+                    var str = B.Box(parent, green, new Vector3(side * out1, 2.805f, sz), new Vector3(1.9f, 0.062f, awnLen / stripes));
                     str.transform.localRotation = Quaternion.Euler(0f, 0f, side * 11f);
                 }
-                B.Box(parent, cream, new Vector3(side * (World.FacadeX - 2.62f), 2.50f, zc), new Vector3(0.05f, 0.30f, bw * 0.94f));
-                B.Box(parent, iron, new Vector3(side * (World.FacadeX - 2.60f), 2.66f, zc - bw * 0.40f), new Vector3(0.05f, 0.05f, 0.05f));
-                B.Box(parent, iron, new Vector3(side * (World.FacadeX - 2.60f), 2.66f, zc + bw * 0.40f), new Vector3(0.05f, 0.05f, 0.05f));
+                B.Box(parent, cream, new Vector3(side * (World.FacadeX - 1.90f), 2.50f, zc), new Vector3(0.05f, 0.30f, awnLen));
+                B.Box(parent, iron, new Vector3(side * (World.FacadeX - 1.88f), 2.66f, zc - awnLen * 0.42f), new Vector3(0.05f, 0.05f, 0.05f));
+                B.Box(parent, iron, new Vector3(side * (World.FacadeX - 1.88f), 2.66f, zc + awnLen * 0.42f), new Vector3(0.05f, 0.05f, 0.05f));
                 awnings++;
 
                 // a hanging sign on a bracket, perpendicular to the wall

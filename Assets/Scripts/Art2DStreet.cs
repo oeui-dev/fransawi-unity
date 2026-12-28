@@ -227,7 +227,7 @@ namespace L7it
         {
             int before = root != null ? root.childCount : 0;
             var mat = Art2D.Make(Art2D.Tex("Road/price_board"), 0.15f, false, true, false);
-            if (mat == null) return;
+            if (mat == null) return Art2D.Say("board", 0, "price board material is null");
             float side = near.x >= 0f ? 1f : -1f;
             var q = Art2D.Quad(root, mat, new Vector3(side * (World.FacadeX - 1.35f), 0.16f + 0.45f, near.z + 2.6f),
                 Art2D.StreetYaw(near.x), 0.52f, 0.72f);
