@@ -7,8 +7,8 @@ namespace L7it
     public class World : MonoBehaviour
     {
         // Street runs along Z. Road is 10.4 m wide, sidewalks 3.2 m, facades at +-8.4 m.
-        public const float RoadHalf = 5.2f;
-        public const float FacadeX = 8.4f;
+        public const float RoadHalf = 2.2f;   // derb: 4.4 m of walking surface, not a road
+        public const float FacadeX = 3.0f;    // derb: 6 m wall to wall, not 16.8
         public const float SidewalkY = 0.16f;
         // The neighbourhood sits where the medina meets the centre: ochre medina at the north
         // end, white Art Deco centre in the middle, the corniche and the sea at the south end.
@@ -63,7 +63,7 @@ namespace L7it
             Root = new GameObject("Street").transform;
             Root.SetParent(transform, false);
 
-            _road = Mats.Get("Asphalt033_v0");
+            _road = Mats.Tinted("Concrete046_v1", Palette.Tint(Palette.WallOchre));   // no lane paint in a derb
             _walk = Mats.Get("Concrete046_v1");   // stone underfoot: the paving slot resolves to timber
             _kerb = Mats.Get("Concrete046_v0");
             _concrete = Mats.Get("Concrete046_v1");
@@ -89,11 +89,11 @@ namespace L7it
             BuildFatima();
             BuildShadow();
             BuildDay1Evening();
-            BuildParkedCars();
+            if (false) BuildParkedCars();    // no parked cars in a 4.4 m derb: kept, not deleted
             BuildSkyline();
             BuildMedinaGate();
             BuildCorniche();
-            BuildTram();
+            if (false) BuildTram();          // a tram is a Casablanca object: kept, not deleted
             BuildReflectionProbe();
 
             StaticBatchingUtility.Combine(Root.gameObject);
@@ -904,7 +904,10 @@ namespace L7it
             }
 
             BeatApresMidi = new Vector3(x - 0.9f, SidewalkY + 0.05f, z - 0.1f);
-            var lina = Cast3D.Spawn("lina", new Vector3(x - 1.9f, SidewalkY, z + 1.4f), side > 0 ? 150f : 30f);
+            // a derb is 6 m wall to wall, so an offset of 1.9 m from the facade lands inside the
+            // opposite wall on one side of the street: keep every actor inside the walking surface
+            float linaX = Mathf.Clamp(x - 1.9f, -(FacadeX - 0.6f), FacadeX - 0.6f);
+            var lina = Cast3D.Spawn("lina", new Vector3(linaX, SidewalkY, z + 1.4f), side > 0 ? 150f : 30f);
             if (lina != null) lina.transform.SetParent(Root, true);
 
             var marker = new GameObject("Jour1ApresMidi");

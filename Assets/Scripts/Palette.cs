@@ -7,46 +7,46 @@ namespace L7it
     // the first thing that gets applied to the CC0 surfaces, not the last.
     public static class Palette
     {
-        public static readonly Color SkyBlue = new Color(0.25f, 0.47f, 0.77f);     // #3f78c4
-        public static readonly Color SkyHaze = new Color(0.81f, 0.78f, 0.74f);     // #cfc7bd
-        public static readonly Color AtlasBlue = new Color(0.60f, 0.72f, 0.84f);   // #9ab7d7
+        public static readonly Color SkyBlue = new Color(0.839f, 0.886f, 0.910f);  // #D6E2E8 sky top
+        public static readonly Color SkyHaze = new Color(0.933f, 0.941f, 0.925f);  // #EEF0EC horizon
+        public static readonly Color AtlasBlue = new Color(0.471f, 0.588f, 0.808f); // #7896CE majorelle light
 
-        public static readonly Color WallSalmon = new Color(0.79f, 0.54f, 0.45f);  // #c98a72
-        public static readonly Color WallOchre = new Color(0.75f, 0.48f, 0.35f);   // #c07a58
-        public static readonly Color WallTerracotta = new Color(0.66f, 0.38f, 0.25f); // #a9603f
-        public static readonly Color WallCream = new Color(0.87f, 0.82f, 0.72f);   // #ddd0b8
-        public static readonly Color WallWhite = new Color(0.90f, 0.88f, 0.83f);   // #e6e0d4
+        public static readonly Color WallSalmon = new Color(0.831f, 0.761f, 0.635f); // #D4C2A2 lime wash mid
+        public static readonly Color WallOchre = new Color(0.675f, 0.580f, 0.455f); // #AC9474 lime wash shade
+        public static readonly Color WallTerracotta = new Color(0.761f, 0.471f, 0.306f); // #C2784E terracotta mid
+        public static readonly Color WallCream = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE lime wash light
+        public static readonly Color WallWhite = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE lime wash light
 
-        public static readonly Color RoofPink = new Color(0.75f, 0.50f, 0.40f);    // #c07f66
-        public static readonly Color TileGreen = new Color(0.25f, 0.42f, 0.32f);   // #3f6b52
+        public static readonly Color RoofPink = new Color(0.871f, 0.635f, 0.455f); // #DEA274 terracotta light
+        public static readonly Color TileGreen = new Color(0.243f, 0.376f, 0.290f); // #3E604A mint dark
         // Casablanca stone is pale; the tower is the skyline anchor until the mosque and the
         // ocean end of the boulevard exist.
-        public static readonly Color StoneMinaret = new Color(0.90f, 0.88f, 0.83f);
+        public static readonly Color StoneMinaret = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE
         public static readonly Color Gold = new Color(0.85f, 0.68f, 0.26f);
 
-        public static readonly Color AwningCream = new Color(0.91f, 0.87f, 0.79f);// #e8dfc9
-        public static readonly Color AwningRed = new Color(0.66f, 0.23f, 0.20f);   // #a83a34
+        public static readonly Color AwningCream = new Color(0.745f, 0.847f, 0.761f); // #BED8C2 mint light
+        public static readonly Color AwningRed = new Color(0.588f, 0.769f, 0.647f); // #96C4A5 mint mid
         public static readonly Color TaxiBeige = new Color(0.85f, 0.79f, 0.63f);   // #d8c9a0
-        public static readonly Color DoorBlue = new Color(0.18f, 0.37f, 0.48f);
-        public static readonly Color DoorGreen = new Color(0.20f, 0.42f, 0.31f);
+        public static readonly Color DoorBlue = new Color(0.235f, 0.376f, 0.675f); // #3C60AC majorelle mid
+        public static readonly Color DoorGreen = new Color(0.243f, 0.376f, 0.290f); // #3E604A mint dark
         public static readonly Color Bougainvillea = new Color(0.72f, 0.23f, 0.45f);
-        public static readonly Color CanvasDark = new Color(0.23f, 0.20f, 0.18f);
+        public static readonly Color CanvasDark = new Color(0.204f, 0.149f, 0.125f); // #342620 ink
 
         // CASABLANCA is the committed palette for the neighbourhood: white and cream Art Deco
         // concrete, with pale grey and the occasional salmon block so the buildings differ from
         // one another. The other cities are separate districts, built later, each with its own set.
-        public static readonly Color WallPaleGrey = new Color(0.84f, 0.84f, 0.82f);
+        public static readonly Color WallPaleGrey = new Color(0.620f, 0.612f, 0.588f); // #9E9C96 grey light
         public static readonly Color TramRed = new Color(0.72f, 0.12f, 0.12f);
-        public static readonly Color TramWhite = new Color(0.93f, 0.93f, 0.91f);
+        public static readonly Color TramWhite = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE
         public static readonly Color OceanBlue = new Color(0.16f, 0.31f, 0.42f);
 
         // One city, three zones, blended by zone rather than stirred together.
         public enum Zone { Medina = 0, Centre = 1, Corniche = 2 }
 
-        public static readonly Color MedinaBlue = new Color(0.32f, 0.47f, 0.60f);
-        public static readonly Color MedinaWhite = new Color(0.90f, 0.90f, 0.87f);
-        public static readonly Color ZellijBlue = new Color(0.20f, 0.36f, 0.55f);
-        public static readonly Color ZellijGreen = new Color(0.22f, 0.44f, 0.34f);
+        public static readonly Color MedinaBlue = new Color(0.235f, 0.376f, 0.675f); // #3C60AC the one accent wall
+        public static readonly Color MedinaWhite = new Color(0.980f, 0.969f, 0.933f); // #FAF7EE
+        public static readonly Color ZellijBlue = new Color(0.118f, 0.180f, 0.376f); // #1E2E60 majorelle shade
+        public static readonly Color ZellijGreen = new Color(0.243f, 0.376f, 0.290f); // #3E604A mint dark
 
         public static Color WallFor(Zone zone, System.Random r)
         {
@@ -54,11 +54,12 @@ namespace L7it
             switch (zone)
             {
                 case Zone.Medina:
-                    // ochre and pink-red plaster, plus the blue-and-white of the Tangier alley
-                    if (v < 0.30) return WallSalmon;
-                    if (v < 0.52) return WallOchre;
-                    if (v < 0.66) return WallTerracotta;
-                    if (v < 0.84) return MedinaWhite;
+                    // lime wash dominates; terracotta is trim; Majorelle is the one accent wall
+                    if (v < 0.34) return MedinaWhite;
+                    if (v < 0.62) return WallCream;
+                    if (v < 0.78) return WallSalmon;
+                    if (v < 0.90) return WallOchre;
+                    if (v < 0.96) return WallTerracotta;
                     return MedinaBlue;
                 case Zone.Corniche:
                     if (v < 0.62) return WallWhite;
@@ -75,11 +76,12 @@ namespace L7it
         public static Color Wall(System.Random r)
         {
             double v = r.NextDouble();
-            if (v < 0.40) return WallWhite;
-            if (v < 0.70) return WallCream;
-            if (v < 0.88) return WallPaleGrey;
-            if (v < 0.96) return WallSalmon;
-            return WallOchre;
+            if (v < 0.42) return WallWhite;
+            if (v < 0.74) return WallCream;
+            if (v < 0.86) return WallSalmon;
+            if (v < 0.94) return WallPaleGrey;
+            if (v < 0.98) return WallOchre;
+            return WallTerracotta;
         }
 
         // Canvas in the souk: cream and red, nothing else.
