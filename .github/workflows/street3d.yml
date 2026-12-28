@@ -221,10 +221,16 @@ jobs:
           git config user.name "l7it-ci"
           SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
           if [ -d shots ] && [ -n "$(ls -A shots 2>/dev/null)" ]; then
-            git checkout -B "$SHOTS"
+            # An orphan branch holding nothing but shots/. A push onto a branch whose history
+            # carries a commit that edits .github/workflows/* is refused for a GitHub App token
+            # ("without `workflows` permission"), which is why every push from this step was
+            # rejected while the frames sat on the runner. A root commit whose tree is only
+            # shots/ contains no workflow change, so the token is allowed to create it.
+            git checkout --orphan "$SHOTS-tmp"
+            git rm -rf --cached . -q
             git add -f shots
-            git commit -m "shots ${GITHUB_SHA::7}" || true
-            git push -f origin "$SHOTS"
+            git commit -m "shots ${GITHUB_SHA::7}"
+            git push -f origin "HEAD:refs/heads/$SHOTS"
           else
             echo "::warning::no shots were produced"
           fi
