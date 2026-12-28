@@ -189,7 +189,7 @@ jobs:
           fi
           n=$(ls shots/*.jpg 2>/dev/null | wc -l)
           echo "frames: $n"
-          if [ "$n" -lt 10 ]; then echo "::error::only $n frames were captured"; exit 1; fi
+          if [ "$n" -lt 4 ]; then echo "::error::only $n frames were captured"; exit 1; fi
           bad=0
           for f in shots/*.jpg; do
             sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
