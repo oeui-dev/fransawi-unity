@@ -139,6 +139,12 @@ async function main() {
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
     const buf = Buffer.from(r.data, 'base64');
     fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+    // A lossless copy beside every JPEG: the jpeg's ringing sits in the 0.004-0.030 band and
+    // makes a p1/p5 measurement argue instead of settle. A png write never fails the frame.
+    try {
+      const pr = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(pr.data, 'base64'));
+    } catch (e) { console.log('png copy failed for ' + name + ': ' + (e && e.message)); }
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);
@@ -191,9 +197,6 @@ async function main() {
   await clickCentre();
   await sleep(1500);
   await shot('01-spawn');
-  // 16-day-hud is the frame he judges everything on, so it is taken second, not after the
-  // beats where the deadline clock reached it last time and skipped it.
-  await shot('16-day-hud');
 
   // Ground level, looking down the street, for checking texture tiling. The pose lives in
   // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
@@ -214,6 +217,8 @@ async function main() {
 
   await press('3'); await sleep(2500); await shot('14-beat-salma');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
+  // after the beats, so it is a different frame from 01-spawn: at spawn the two were identical
+  await shot('16-day-hud');
 
   // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
   // the facade pass. It costs a page load, so it runs after the street and only if asked.

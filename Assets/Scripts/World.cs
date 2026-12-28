@@ -69,7 +69,7 @@ namespace L7it
             Root.SetParent(transform, false);
 
             _road = Mats.Tinted("Concrete046_v1", Palette.Tint(Palette.WallOchre));   // no lane paint in a derb
-            _walk = Mats.Get("Concrete046_v1");   // stone underfoot: the paving slot resolves to timber
+            _walk = Mats.Get("PavingStones152_v0");   // paving underfoot; concrete here was a workaround for the old timber paving
             _kerb = Mats.Get("Concrete046_v0");
             _concrete = Mats.Get("Concrete046_v1");
             _metal = Mats.Get("Metal063_v0");

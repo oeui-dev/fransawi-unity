@@ -59,6 +59,7 @@ namespace L7it
                 KerbPaint(root);
                 StreetGrit(root);
                 GroundDetail(root);
+                FacadeSkin(root);
                 Dressing(root);
                 StaticBatchingUtility.Combine(root.gameObject);
                 Debug.Log("[L7it] EnvArt tones: " + ToneCount + " shared colour materials for the whole street");
@@ -539,6 +540,9 @@ namespace L7it
             else if (name.StartsWith("CorrugatedSteel")) { s.Slot = "steel"; s.Scale = 0.80f; s.Smooth = 0.45f; s.Metal = 0.7f; s.Bump = 1.0f; }
             else if (name.StartsWith("Fabric087")) { s.Slot = "cloth"; s.Scale = 0.60f; s.Smooth = 0.08f; s.Bump = 0.6f; }
             else if (name.StartsWith("Concrete046")) { s.Slot = "concrete"; s.Scale = 0.50f; s.Smooth = 0.20f; s.Bump = 0.9f; }
+            // film_paint_flake is on the branch already; it had no slot name pointing at it, so the
+            // flaking paint the user asked for was sitting unused. One band at the base of a wall.
+            else if (name.StartsWith("PaintFlake")) { s.Slot = "paint"; s.Scale = 0.55f; s.Smooth = 0.18f; s.Bump = 0.7f; }
             else if (name.StartsWith("Metal063")) { s.Slot = "metal"; s.Scale = 0.70f; s.Smooth = 0.40f; s.Metal = 0.6f; s.Bump = 0.7f; }
             return s;
         }
@@ -682,7 +686,7 @@ namespace L7it
             {
                 var b = rends[i].bounds;
                 if (b.size.y > 0.30f) continue;                 // not a horizontal slab
-                if (b.size.z < 18f || b.size.x < 1.0f) continue; // not a street-long surface
+                if (b.size.z < 18f || b.size.x < 0.5f) continue; // not a street-long surface (a 0.8 m pavement counts)
                 if (b.center.y > 0.40f) continue;
                 if (b.center.z < World.ZMin + 1.0f) { rends[i].sharedMaterial = derb; d++; }
                 else if (Mathf.Abs(b.center.x) < World.RoadHalf * 0.6f && b.size.x > World.RoadHalf)
@@ -707,7 +711,7 @@ namespace L7it
                 if (spec.Slot == "plaster")
                     variant = PlasterVariants[NameHashOf(m.name) % PlasterVariants.Length];
                 var tex = SlotTexture(spec.Slot, variant);
-                if (tex == null) { noTex++; continue; }
+                if (tex == null) { noTex++; Debug.Log("[L7it] EnvArt no slot file: " + spec.Slot + " on " + m.name); continue; }
                 if (!m.HasProperty("_MainTex")) continue;
                 m.SetTexture("_MainTex", tex);
                 var bump = Resources.Load<Texture2D>("Textures/Slots/env_" + spec.Slot + "_n");
@@ -3086,6 +3090,104 @@ namespace L7it
                       + repairs + " tar repairs, " + marks + " markings, " + slabs + " slab joints, derb rigole + 4 thresholds");
         }
 
+        // ---------------------------------------------------------------- facade skin
+        // Prompt 2, the walls: flaking paint at the base, damp streaks, fine cracks, meters and
+        // their conduit, and a striped roller shutter on every closed shop. The plaster and the
+        // flaking paint are slot files that already resolve; nothing here invents a texture.
+        static void FacadeSkin(Transform parent)
+        {
+            var rng = new System.Random(2027);
+            var paintA = Mats.Tinted("PaintFlake_v0", new Color(0.80f, 0.74f, 0.60f));
+            var paintB = Mats.Tinted("PaintFlake_v0", new Color(0.62f, 0.55f, 0.46f));
+            var damp = Tone("EnvDamp", new Color(0.17f, 0.16f, 0.14f), 0.12f, 0f);
+            var crack = Tone("EnvWallCrack", new Color(0.10f, 0.095f, 0.088f), 0.08f, 0f);
+            var meter = Tone("EnvMeter", new Color(0.42f, 0.42f, 0.40f), 0.35f, 0.30f);
+            var conduit = Tone("EnvConduit", new Color(0.55f, 0.55f, 0.52f), 0.40f, 0.35f);
+            var slatA = Tone("EnvShutterSlatA", new Color(0.44f, 0.46f, 0.47f), 0.45f, 0.55f);
+            var slatB = Tone("EnvShutterSlatB", new Color(0.33f, 0.35f, 0.36f), 0.42f, 0.55f);
+            var iron = Tone("EnvBandIron", new Color(0.11f, 0.12f, 0.13f), 0.42f, 0.55f);
+
+            // --- flaking paint at the base, one run per building, colour alternating
+            int bands = 0;
+            for (float z = World.ZMin + 4f; z < World.ZMax - 4f; z += 6.4f)
+            {
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    if (NearSign(sd, z + 3f)) continue;
+                    var m = (Mathf.Abs(Mathf.RoundToInt(z)) % 2 == 0) ? paintA : paintB;
+                    B.Box(parent, m, new Vector3(sd * (World.FacadeX - 0.02f), World.SidewalkY + 0.52f, z + 3f),
+                          new Vector3(0.02f, 0.92f, 6.1f));
+                    bands++;
+                }
+            }
+
+            // --- damp: vertical streaks where water runs, under sills and beside drainpipes
+            int damps = 0;
+            for (int i = 0; i < 44; i++)
+            {
+                int sd = i % 2 == 0 ? 1 : -1;
+                float z = World.ZMin + 8f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 16f);
+                float w = 0.18f + (float)rng.NextDouble() * 0.5f;
+                float h = 0.9f + (float)rng.NextDouble() * 2.6f;
+                B.Box(parent, damp, new Vector3(sd * (World.FacadeX - 0.028f), World.SidewalkY + h * 0.5f + 0.15f, z),
+                      new Vector3(0.015f, h, w));
+                damps++;
+            }
+
+            // --- fine cracks: hairline, mostly vertical, never two the same length
+            int cracks = 0;
+            for (int i = 0; i < 64; i++)
+            {
+                int sd = i % 2 == 0 ? 1 : -1;
+                float z = World.ZMin + 6f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 12f);
+                float y = 0.4f + (float)rng.NextDouble() * 6.4f;
+                float h = 0.25f + (float)rng.NextDouble() * 1.3f;
+                B.Box(parent, crack, new Vector3(sd * (World.FacadeX - 0.026f), World.SidewalkY + y, z),
+                      new Vector3(0.012f, h, 0.022f), Quaternion.Euler(0f, 0f, (float)(rng.NextDouble() - 0.5) * 16f));
+                cracks++;
+            }
+
+            // --- meters and their conduit, at the height a meter is actually read
+            int meters = 0;
+            for (int i = 0; i < 24; i++)
+            {
+                int sd = i % 2 == 0 ? -1 : 1;
+                float z = World.ZMin + 10f + (float)rng.NextDouble() * (World.ZMax - World.ZMin - 20f);
+                float y = 1.35f + (float)rng.NextDouble() * 0.5f;
+                float x = sd * (World.FacadeX - 0.11f);
+                B.Box(parent, meter, new Vector3(x, y, z), new Vector3(0.22f, 0.30f, 0.24f));
+                B.Box(parent, crack, new Vector3(x - sd * 0.05f, y, z), new Vector3(0.02f, 0.18f, 0.14f));
+                B.Box(parent, conduit, new Vector3(x, y + 1.15f, z), new Vector3(0.05f, 2.00f, 0.05f));
+                B.Box(parent, conduit, new Vector3(x + sd * 0.09f, y + 2.12f, z), new Vector3(0.22f, 0.05f, 0.05f));
+                meters++;
+            }
+
+            // --- striped roller shutters over the closed shops, slat by slat
+            var rends = Game.World.Root.GetComponentsInChildren<MeshRenderer>(true);
+            int shutters = 0;
+            for (int i = 0; i < rends.Length && shutters < 16; i++)
+            {
+                var b = rends[i].bounds;
+                if (b.size.y < 2.4f || b.size.y > 3.2f || b.size.z < 1.5f) continue;
+                if (Mathf.Abs(Mathf.Abs(b.center.x) - (World.FacadeX - 0.02f)) > 0.12f) continue;
+                if (b.center.y > 2.0f) continue;
+                int sd = b.center.x > 0f ? 1 : -1;
+                float x = sd * (World.FacadeX - 0.07f);
+                int slats = 14;
+                float sh = b.size.y / slats;
+                for (int sl = 0; sl < slats; sl++)
+                    B.Box(parent, sl % 2 == 0 ? slatA : slatB,
+                          new Vector3(x, b.center.y - b.size.y * 0.5f + (sl + 0.5f) * sh, b.center.z),
+                          new Vector3(0.035f, sh * 0.86f, b.size.z * 0.96f));
+                B.Box(parent, iron, new Vector3(x, b.center.y + b.size.y * 0.5f + 0.10f, b.center.z),
+                      new Vector3(0.16f, 0.20f, b.size.z * 1.02f));
+                shutters++;
+            }
+
+            Debug.Log("[L7it] EnvArt facade skin: " + bands + " paint bands, " + damps + " damp streaks, "
+                      + cracks + " wall cracks, " + meters + " meters, " + shutters + " roller shutters");
+        }
+
         static void ApplyShot()
         {
             string url = Application.absoluteURL;
@@ -3111,6 +3213,9 @@ namespace L7it
             else if (name == "centre")
                 p.FreezeCamera(new Vector3(-(World.FacadeX - 5.2f), World.SidewalkY + 1.62f, 17.5f + 3.4f),
                                new Vector3(-(World.FacadeX - 0.2f), World.SidewalkY + 1.35f, 17.5f), 42f);
+            else if (name == "facades")
+                p.FreezeCamera(new Vector3(-1.9f, World.SidewalkY + 1.62f, 26f),
+                               new Vector3(2.4f, World.SidewalkY + 4.60f, 8f), 62f);
             else if (name == "bab")
                 p.FreezeCamera(new Vector3(-1.2f, World.SidewalkY + 1.70f, World.ZMin + 11.0f),
                                new Vector3(-1.2f, World.SidewalkY + 3.05f, World.ZMin + 2.4f), 44f);

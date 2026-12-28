@@ -329,6 +329,12 @@ namespace L7it
                     Debug.LogWarning("[L7it] real body missing for " + look.id + ": falling back to the superhero mesh. "
                                      + "The build is NOT shipping the realistic bodies.");
                 prefab = Resources.Load<GameObject>("Models/Character/" + (look.female ? "body_f" : "body"));
+                // The fallback is silent no more. Every female character in every frame of the night
+                // rendered on SuperHero_Male because street3d's fetch never downloaded body_f and
+                // this line took the male mesh without saying so. A fallback that changes the
+                // subject of the picture has to be audible.
+                if (look.female && prefab == null)
+                    Debug.LogWarning("[L7it] no female body: " + look.id + " is rendering on the male mesh");
             }
             if (prefab == null) prefab = Resources.Load<GameObject>("Models/Character/body");
             if (prefab == null) { Debug.LogError("[L7it] character model missing at Resources/Models/Character/body"); return null; }

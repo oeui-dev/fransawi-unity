@@ -20,7 +20,10 @@ namespace L7it
         // Ten walkers cycling eight outfits: the brief asks for eight, and the street already has
         // the seven residents Bootstrap spawns. More than this and the capture, which renders on
         // software GL, starts paying for skinned meshes nobody is looking at.
-        public static int Count = 10;
+        // Eight walkers for eight outfits: every outfit the brief asks for appears exactly once,
+        // and the capture on software GL is not asked to carry more skinned bodies than it must.
+        // Zero switches the crowd off without touching anything else.
+        public static int Count = 8;
 
         static PedestrianCrowd installed;
 

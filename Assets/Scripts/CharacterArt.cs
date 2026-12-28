@@ -427,8 +427,12 @@ namespace L7it
             // not render.
             if (!clothed)
             {
-                Debug.LogWarning("[L7it] not clothed " + look.id + ": figure hidden rather than shown bare");
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                // Painted clothes, not an invisible person. Hiding an unclothed figure was the
+                // right instinct against nudity and the wrong failure mode in practice: one
+                // unreadable mesh turned the entire cast invisible and the street empty. The
+                // shader paints a garment over the skin, which reads as cheap but reads as a
+                // person, and the log says exactly which characters are wearing paint.
+                Debug.LogWarning("[L7it] not clothed " + look.id + ": painted clothes, no garment geometry");
             }
 
             if (head != null && !string.IsNullOrEmpty(look.hairMesh) && look.headwear == Headwear.None) GraftHair(go, body, head, look, hair);
@@ -510,6 +514,42 @@ namespace L7it
             var verts = mesh.vertices;
             var norms = mesh.normals;
             var uvs = mesh.uv;
+            var trisSrc = mesh.triangles;
+
+            // Read/Write off is the default for an FBX that arrives without an import setting, and
+            // then vertexCount is a real number (7275) while vertices is empty. The bone weights
+            // stay readable, so the garment can still be cut: BakeMesh reads the mesh through the
+            // GPU and hands back a readable copy in world space, which is converted back to the
+            // renderer's local space. Without this the integrated tree builds no garments at all
+            // and every character comes out unclothed.
+            bool baked = false;
+            if (verts == null || verts.Length == 0)
+            {
+                var tmp = new Mesh();
+                body.BakeMesh(tmp);
+                var bv = tmp.vertices;
+                if (bv != null && bv.Length > 0)
+                {
+                    var toLocal = body.transform.worldToLocalMatrix;
+                    verts = new Vector3[bv.Length];
+                    for (int i = 0; i < bv.Length; i++) verts[i] = toLocal.MultiplyPoint3x4(bv[i]);
+                    var bn = tmp.normals;
+                    if (bn != null && bn.Length == bv.Length)
+                    {
+                        norms = new Vector3[bn.Length];
+                        for (int i = 0; i < bn.Length; i++) norms[i] = toLocal.MultiplyVector(bn[i]).normalized;
+                    }
+                    var bu = tmp.uv;
+                    if (bu != null && bu.Length == bv.Length) uvs = bu;
+                    var bt = tmp.triangles;
+                    if (bt != null && bt.Length > 0) trisSrc = bt;
+                    baked = true;
+                    Debug.Log("[L7it] shell " + name + " baked the body mesh: vertexCount=" + mesh.vertexCount
+                              + " vertices=" + bv.Length + " (Read/Write is off on the imported FBX)");
+                }
+                Object.Destroy(tmp);
+            }
+            if (verts == null || verts.Length == 0) { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable vertices"); return null; }
             if (norms == null || norms.Length != verts.Length) return null;
             int up = UpAxis(body.localBounds);
 
@@ -544,7 +584,7 @@ namespace L7it
             }
             var tris = new List<int>();
 
-            var src = mesh.triangles;
+            var src = trisSrc;
             for (int t = 0; t < src.Length; t += 3)
             {
                 int a = src[t], bb = src[t + 1], c = src[t + 2];
