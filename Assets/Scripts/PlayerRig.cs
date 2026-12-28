@@ -19,6 +19,10 @@ namespace L7it
         int _logFrames;
         public float Height = 2.05f;
 
+        // Capture-rig poses for checking texture tiling at ground level. Nothing sets this in
+        // play: scripts/shoot.js presses 7 (centre road) or 8 (derb), which flips this.
+        public int GroundShot;
+
         // photo mode (driven by Hud)
         public bool PhotoMode;
         public bool FreeCamera;
@@ -64,6 +68,8 @@ namespace L7it
 
         public void Tick(Vector2 move, bool run, Vector2 look, float dt)
         {
+            if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = GroundShot == 1 ? 0 : 1;
+            if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = GroundShot == 2 ? 0 : 2;
             if (Frozen) return;
             if (PhotoMode && FreeCamera)
             {
@@ -137,6 +143,16 @@ namespace L7it
         {
             if (Cam == null) return;
 
+            if (GroundShot != 0)
+            {
+                // Ground level, looking along the street: the frame the texture pass is judged on.
+                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(0f, 1.10f, -57f);
+                Cam.transform.position = gp;
+                Cam.transform.rotation = Quaternion.Euler(3f, 0f, 0f);
+                Cam.fieldOfView = 55f;
+                return;
+            }
+
             if (Conversation)
             {
                 TickConversation();
@@ -185,14 +201,27 @@ namespace L7it
                 }
                 if (nearest < len - 0.01f)
                 {
-                    // A wall must never put the camera inside the body: at 0.45 m the player's
-                    // back filled two thirds of the spawn frame. Hold a minimum pull-back, and
-                    // when the derb is too tight for it, lift the camera instead of shortening
-                    // it, so it looks down over the shoulder rather than through the player.
-                    float want = nearest - 0.25f;
-                    float pull = Mathf.Max(1.6f, want);
-                    target = head + ray / len * pull;
-                    if (pull > want) target.y += pull - want;
+                    // A wall between the head and the camera: put the camera on the near side of
+                    // it, never through it. The old minimum pull-back was the bug: it forced 1.6 m
+                    // whatever the wall said, so a wall 0.3 m behind the head became a camera
+                    // 1.6 m back, inside the building, with a vertical lift that was not enough to
+                    // clear it. At spawn that buried the camera in the road and the frame was dirt.
+                    float want = Mathf.Max(0.35f, nearest - 0.25f);
+                    target = head + ray / len * want;
+                    // Whatever still overlaps the camera pushes it out along that surface's
+                    // normal, not upwards: a wall to the side moves the camera sideways, the
+                    // player's own body pushes it clear of the back.
+                    var cols = Physics.OverlapSphere(target, 0.30f, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < cols.Length; i++)
+                    {
+                        var c = cols[i];
+                        if (c == null) continue;
+                        if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+                        var p = c.ClosestPoint(target);
+                        var d = target - p;
+                        float m = d.magnitude;
+                        if (m > 0.0001f && m < 0.30f) target += d / m * (0.30f - m);
+                    }
                 }
             }
 

@@ -36,6 +36,26 @@ namespace L7it
 
         // ---------------------------------------------------------------- materials
 
+        // A material with a NULL albedo texture is not a flat colour: an explicitly nulled slot
+        // samples black in a build, which is how the whole cast turned into black shapes that take
+        // no light. Every flat material gets this instead, so "no texture" means "white", and the
+        // colour in _Color is what you see.
+        static Texture2D _white;
+        static Texture2D White
+        {
+            get
+            {
+                if (_white == null)
+                {
+                    _white = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                    _white.SetPixel(0, 0, Color.white);
+                    _white.Apply();
+                    _white.name = "flat_white";
+                }
+                return _white;
+            }
+        }
+
         static Material Make(string key, string texName, string normalName, Color tint, float smooth, float bump)
         {
             if (Cache.TryGetValue(key, out var cached)) return cached;
@@ -55,7 +75,7 @@ namespace L7it
                 Debug.LogWarning("[L7it] material " + key + " had no texture at " + texName
                                  + (tex != null ? ", using the body atlas" : ", using flat colour"));
             }
-            if (tex != null) m.mainTexture = tex;
+            m.mainTexture = tex != null ? tex : White;
             var nrm = string.IsNullOrEmpty(normalName) ? null : Resources.Load<Texture2D>(normalName);
             if (nrm != null)
             {
@@ -123,7 +143,8 @@ namespace L7it
                     : Ratio(skin, female ? FemaleReference : MaleReference, 0.78f, 1.30f) * 1.12f;
 
                 var m = new Material(shader) { name = key };
-                m.SetTexture("_MainTex", string.IsNullOrEmpty(albedoPath) ? null : Resources.Load<Texture2D>(albedoPath));
+                var albedo = string.IsNullOrEmpty(albedoPath) ? null : Resources.Load<Texture2D>(albedoPath);
+                m.SetTexture("_MainTex", albedo != null ? albedo : White);
                 m.SetTexture("_BumpMap", Resources.Load<Texture2D>(normal));
                 var pores = Resources.Load<Texture2D>(BodyDir + "pores_normal");
                 if (pores != null) m.SetTexture("_PoreMap", pores);

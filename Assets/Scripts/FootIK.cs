@@ -16,6 +16,13 @@ namespace L7it
     {
         public float AnkleHeight = 0.085f;
         public float MaxStep = 0.42f;
+        // A hit is only the foot's ground if it is near the foot. A ray can find a surface most of a
+        // metre below the sole - the road under a lifted body, a prop, a step - and chasing that folds
+        // the character. Anything further than MaxReach away is not this foot's ground.
+        public float MaxReach = 0.30f;
+        // The pelvis may crouch, it may not fold. 42 cm on a 1.7 m body is a collapse, not a step.
+        public float PelvisDrop = 0.18f;
+        public int LastRejected;
         public float CullDistance = 60f;   // the capture camera often stands well back: 26 m culled the whole cast
         public LayerMask GroundMask = ~0;
         public float FallbackGroundY = float.NaN;   // set from the spawner's ground; NaN means "use the root"
@@ -88,6 +95,7 @@ namespace L7it
             // Hits are counted for this frame only, so 0 means "no collider under either sole now",
             // not "no collider since the scene loaded".
             LastHitCount = 0;
+            LastRejected = 0;
             float left, right;
             Solve(AvatarIKGoal.LeftFoot, _lFoot, out left);
             Solve(AvatarIKGoal.RightFoot, _rFoot, out right);
@@ -96,7 +104,7 @@ namespace L7it
             // by the smaller of them so the lower foot can reach without lifting the other one.
             float want = Mathf.Min(0f, Mathf.Min(left, right));
             _hips = Mathf.Lerp(_hips, want, 0.30f);
-            _hips = Mathf.Clamp(_hips, -MaxStep, 0f);
+            _hips = Mathf.Clamp(_hips, -PelvisDrop, 0f);
 
             var body = _anim.bodyPosition;
             body.y += _hips;
@@ -118,7 +126,8 @@ namespace L7it
                       + " hips=" + _hips.ToString("0.000")
                       + " left=" + left.ToString("0.000") + " right=" + right.ToString("0.000")
                       + " weight=" + _weight.ToString("0.00")
-                      + " rayhits=" + LastHitCount + " fallbackY=" + FallbackGroundY.ToString("0.000")
+                      + " rayhits=" + LastHitCount + " reject=" + LastRejected
+                      + " fallbackY=" + FallbackGroundY.ToString("0.000")
                       + " feetLX=" + lp.x.ToString("0.000") + " feetRX=" + rp.x.ToString("0.000")
                       + " feetLY=" + lp.y.ToString("0.000") + " feetRY=" + rp.y.ToString("0.000")
                       + " sepX=" + Mathf.Abs(lp.x - rp.x).ToString("0.000")
@@ -136,8 +145,19 @@ namespace L7it
             bool hitGround = Physics.Raycast(from, Vector3.down, out hit, 1.5f, GroundMask, QueryTriggerInteraction.Ignore);
             if (hitGround)
             {
-                LastHitCount++;
-                groundY = hit.point.y;
+                // The surface has to be within reach of the sole to be this foot's ground. A body
+                // lifted by something hanging below the soles puts the pavement half a metre away,
+                // and following it down is what folded the cast.
+                if (Mathf.Abs(p.y - hit.point.y) > MaxReach)
+                {
+                    LastRejected++;
+                    hitGround = false;
+                }
+                else
+                {
+                    LastHitCount++;
+                }
+                groundY = hitGround ? hit.point.y : FallbackGroundY;
             }
             else
             {

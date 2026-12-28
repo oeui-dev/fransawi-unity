@@ -53,13 +53,18 @@ namespace L7it
 
         void PrintReport()
         {
-            var txt = Resources.Load<TextAsset>("animreport");
-            if (txt == null) { Debug.Log("[L7it] animreport missing"); return; }
-            var lines = txt.text.Split('\n');
-            for (int i = 0; i < lines.Length && i < 90; i++)
+            // The build writes the animation inventory into AnimReportData as plain data. It cannot
+            // come from an editor log: console.txt is the player log, and an editor Debug.Log never
+            // reaches it. An empty array is logged as such, so the absence is visible, not silent.
+            var lines = AnimReportData.Lines;
+            if (lines == null || lines.Length == 0)
             {
-                var line = lines[i].Trim();
-                if (line.Length > 0) Debug.Log("[animreport] " + line);
+                Debug.Log("[L7it] animreport inventory empty - AnimReportData has no lines");
+                return;
+            }
+            for (int i = 0; i < lines.Length && i < 120; i++)
+            {
+                if (lines[i] != null && lines[i].Length > 0) Debug.Log("[animreport] " + lines[i]);
             }
         }
     }

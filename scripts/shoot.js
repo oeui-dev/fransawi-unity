@@ -103,7 +103,18 @@ async function main() {
   };
 
   const failed = [];
+  // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
+  // last frame loses every frame after it and turns a green build into a red run, which is
+  // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
+  // was written black. So the script keeps its own clock and stops taking frames with time
+  // to spare: the street pass always completes, the optional passes only run when they fit.
+  const DEADLINE = Date.now() + 500000;
+  const left = () => DEADLINE - Date.now();
   const shot = async (name, minBytes) => {
+    if (left() < 45000) {
+      console.log('skip ' + name + ' (deadline: ' + Math.round(left() / 1000) + ' s left)');
+      return false;
+    }
     // every frame gets the clean page, so a reload cannot bring the furniture back
     await cleanPage();
     await sleep(400);
@@ -163,6 +174,11 @@ async function main() {
   await sleep(1500);
   await shot('01-spawn');
 
+  // Ground level, looking down the street, for checking texture tiling. The pose lives in
+  // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
+  await press('7'); await sleep(1200); await shot('05-ground-centre'); await press('7'); await sleep(400);
+  await press('8'); await sleep(1200); await shot('06-ground-derb'); await press('8'); await sleep(400);
+
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
   await keyDown('Shift'); await keyDown('w'); await sleep(3200); await shot('03-run'); await keyUp('w'); await keyUp('Shift'); await sleep(900);
 
@@ -179,10 +195,10 @@ async function main() {
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
   await shot('16-day-hud');
 
-  // 3. the phone pass
+  // 3. the phone pass. No reload and no 25 s sleep: the metrics override alone resizes the
+  // canvas, and the reload was what pushed the process past its 600 s cap on run 117.
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await send('Page.reload');
-  await sleep(25000);
+  await sleep(6000);
   await clickCentre();
   await sleep(1200);
   await shot('20-phone-spawn');
@@ -190,10 +206,13 @@ async function main() {
   await press('f'); await sleep(1800); await shot('22-phone-photo');
 
 
-  // the 2D art: signs, posters, the cafe television and the HUD, taken from the real build
+  // the 2D art: signs, posters, the cafe television and the HUD, taken from the real build.
+  // Four page loads is about three minutes, so this pass runs only when the street pass
+  // left that much on the clock.
   await send('Emulation.clearDeviceMetricsOverride');
+  if (left() > 200000) {
   await send('Page.reload');
-  await sleep(26000);
+  await sleep(20000);
   await clickCentre();
   await sleep(1200);
   for (const a of ['boulangerie', 'pharmacie', 'posters', 'cafe']) {
@@ -209,6 +228,7 @@ async function main() {
     }
     await shot('art-' + a, 30000);
   }
+  } else { console.log('skip the 2D art pass (deadline: ' + Math.round(left() / 1000) + ' s left)'); }
 
   try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); console.log('wrote console.txt lines=' + gameLog.length); } catch (e) { console.error('console.txt: ' + e.message); }
   try { ws.close(); } catch (e) {}
