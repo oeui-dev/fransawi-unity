@@ -125,7 +125,7 @@ async function main() {
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
   // was written black. So the script keeps its own clock and stops taking frames with time
   // to spare: the street pass always completes, the optional passes only run when they fit.
-  const DEADLINE = Date.now() + 620000;
+  const DEADLINE = Date.now() + 780000;
   const left = () => DEADLINE - Date.now();
   const shot = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }

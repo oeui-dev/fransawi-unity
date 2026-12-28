@@ -276,7 +276,7 @@ namespace L7it
             if (body == null) { Debug.LogWarning("[L7it] no body renderer on " + look.id); return; }
 
             var b = body.localBounds;
-            int up = UpAxis(b);
+            int up = UpAxisFromTransform(body);
             var upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
@@ -458,6 +458,22 @@ namespace L7it
         // root, so anything measured in the renderer's own space has to know which axis is up,
         // and a band written as p.y selects a slice through the depth of the body instead of its
         // height. This picks the axis the model is tallest along, once, from its bounds.
+        // Which local axis is world up. NOT which axis the bounds are longest along: a body in an
+        // A-pose is wider fingertip to fingertip than it is tall, so the longest axis is X, and a
+        // height band cut along X matches nothing. The cast plate came out with six names and no
+        // bodies under them because of exactly that. A character always stands upright, so the
+        // honest question is which local axis points at the sky, and the transform can answer it
+        // even when the armature carries a -90 degree import rotation.
+        static int UpAxisFromTransform(SkinnedMeshRenderer body)
+        {
+            if (body == null) return 1;
+            var u = body.transform.InverseTransformDirection(Vector3.up);
+            float ax = Mathf.Abs(u.x), ay = Mathf.Abs(u.y), az = Mathf.Abs(u.z);
+            if (ay >= ax && ay >= az) return 1;
+            if (az >= ax) return 2;
+            return 0;
+        }
+
         static int UpAxis(Bounds b)
         {
             if (b.size.z > b.size.y && b.size.z > b.size.x) return 2;
@@ -559,7 +575,7 @@ namespace L7it
             { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable geometry"); return null; }
             if (verts == null || verts.Length == 0) { Debug.LogWarning("[L7it] shell " + name + " skipped: body has no readable vertices"); return null; }
             if (norms == null || norms.Length != verts.Length) return null;
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
 
             var dominant = DominantBones(body);
 
@@ -873,7 +889,7 @@ namespace L7it
                 return;
             }
 
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
             Vector3 upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
@@ -1042,7 +1058,7 @@ namespace L7it
             if (!HeadSphere(body, out c, out r)) { Debug.LogWarning("[L7it] turban skipped: no head measurement"); return; }
             if (r < 0.07f || r > 0.135f) { Debug.LogWarning("[L7it] turban skipped: head radius " + r.ToString("F3")); return; }
 
-            int up = UpAxis(body.localBounds);
+            int up = UpAxisFromTransform(body);
             Vector3 upv = UpVector(up);
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
