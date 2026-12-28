@@ -240,6 +240,21 @@ jobs:
           if [ "$bad" -ne 0 ]; then exit 1; fi
           echo "capture proof ok: $n frames, console $(stat -c%s shots/console.txt) bytes"
 
+      # The console is the only place Unity's own C# exceptions are written: shoot.js forwards
+      # Runtime.exceptionThrown, but a console line that does not carry [L7it] never reaches the job
+      # log. Printing the tail here makes the one file that explains a dead pose key readable without
+      # downloading anything.
+      - name: Print the tail of the console
+        if: always()
+        run: |
+          if [ -f shots/console.txt ]; then
+            echo "--- last 60 lines of shots/console.txt ---"
+            tail -60 shots/console.txt || true
+            echo "--- end of console.txt ---"
+          else
+            echo "no shots/console.txt was written"
+          fi
+
       # A red capture has to leave evidence behind. Before this step the only record of a failed run
       # was a job log that a cap could cut in half, and three builds in a row produced no diagnosis.
       - name: Keep the capture evidence
@@ -274,16 +289,23 @@ jobs:
           ls -l shots || true
 
       - name: Keep shots on a branch
-        # Only a run that got through the frame gate may publish. With always() here, a capture
-        # that died at frame two force-pushed its two plates onto the shots branch looking exactly
-        # like a build that shipped two on purpose, which is how a crash became invisible.
-        if: success()
+        # Always, so a failed capture publishes its console too: two builds at 30-40 minutes each were
+        # spent guessing because a red run left nothing readable. Where it publishes depends on the
+        # outcome - a partial set must never be force-pushed over the last good frames, so a failed
+        # run goes to its own branch and says so in the commit message.
+        if: always()
         run: |
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
-          SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
           N=$(ls shots/*.jpg 2>/dev/null | wc -l)
-          if [ -d shots ] && [ "$N" -ge 4 ]; then
+          if [ "${{ job.status }}" = "success" ] && [ "$N" -ge 4 ]; then
+            SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
+            MSG="shots ${GITHUB_SHA::7}"
+          else
+            SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')-failed"
+            MSG="failed capture ${GITHUB_SHA::7}: ${N} plates and console.txt, not a delivery"
+          fi
+          if [ -d shots ] && [ "$N" -ge 1 ]; then
             # An orphan branch holding nothing but shots/. A push onto a branch whose history
             # carries a commit that edits .github/workflows/* is refused for a GitHub App token
             # ("without `workflows` permission"), which is why every push from this step was
@@ -292,10 +314,11 @@ jobs:
             git checkout --orphan "$SHOTS-tmp"
             git rm -rf --cached . -q
             git add -f shots
-            git commit -m "shots ${GITHUB_SHA::7}"
+            git commit -m "$MSG"
             git push -f origin "HEAD:refs/heads/$SHOTS"
+            echo "published $N plates to $SHOTS"
           else
-            echo "::warning::no shots were produced"
+            echo "::warning::no shots were produced, nothing to publish"
           fi
 
       - uses: actions/upload-artifact@v4
