@@ -1,561 +1,560 @@
 name: Street3D
 
 on:
-  push:
-    branches: [ street3d, env-art, char-art, art2d ]
-  workflow_dispatch:
+ push:
+ branches: [ street3d, env-art, char-art, art2d ]
+ workflow_dispatch:
 
 permissions:
-  contents: write
+ contents: write
 
 concurrency:
-  group: street3d-${{ github.ref }}
-  cancel-in-progress: false
+ group: street3d-${{ github.ref }}
+ cancel-in-progress: false
 
 jobs:
-  apk:
-    name: Android APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    needs: [materialize]
-    # Intermediate builds skip the APK: the frame is what is judged, and the APK is
-    # 31 minutes of the run. Any commit whose summary carries [no-apk] skips it.
-    if: ${{ !contains(github.event.head_commit.message, '[no-apk]') }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: street3d
+ apk:
+ name: Android APK
+ runs-on: ubuntu-latest
+ timeout-minutes: 45
+ needs: [materialize]
+ # Intermediate builds skip the APK: the frame is what is judged, and the APK is
+ # 31 minutes of the run. Any commit whose summary carries [no-apk] skips it.
+ if: ${{ !contains(github.event.head_commit.message, '[no-apk]') }}
+ steps:
+ - uses: actions/checkout@v4
+ with:
+ ref: street3d
 
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: false
-          swap-storage: false
+ - name: Free disk space
+ uses: jlumbroso/free-disk-space@main
+ with:
+ tool-cache: false
+ android: true
+ dotnet: true
+ haskell: true
+ large-packages: false
+ docker-images: false
+ swap-storage: false
 
-      - name: Fetch CC0 assets
-        run: |
-          # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
-          # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
-          for i in 1 2 3 4; do
-            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
-            echo "attempt $i failed, retrying in 60s"; sleep 60
-          done
-          echo "asset fetch failed four times"; exit 1
+ - name: Fetch CC0 assets
+ run: |
+ # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
+ # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
+ for i in 1 2 3 4; do
+ if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+ echo "attempt $i failed, retrying in 60s"; sleep 60
+ done
+ echo "asset fetch failed four times"; exit 1
 
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Lib-Android-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Lib-Android-v2-
+ - name: Cache Unity Library
+ uses: actions/cache@v4
+ with:
+ path: Library
+ key: Lib-Android-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+ restore-keys: |
+ Lib-Android-v2-
 
-      - name: Build APK
-        uses: game-ci/unity-builder@v6
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: Android
-          androidExportType: androidPackage
-          buildMethod: L7it.EditorTools.BuildScript.BuildAndroid
-          buildName: oued
-          versioning: None
-          customParameters: -logFile /github/workspace/unity-build.log
+ - name: Build APK
+ uses: game-ci/unity-builder@v6
+ env:
+ UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+ UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+ with:
+ targetPlatform: Android
+ androidExportType: androidPackage
+ buildMethod: L7it.EditorTools.BuildScript.BuildAndroid
+ buildName: oued
+ versioning: None
+ customParameters: -logFile /github/workspace/unity-build.log
 
-      # A failing build has to say something true. The editor log cannot be parsed from here: it is
-      # written inside game-ci's build container, not on the runner, so this points at where it can
-      # be read instead of claiming Unity never wrote one.
-      - name: Report compiler errors as annotations
-        if: failure()
-        run: |
-          set +e
-          # The editor log is written inside game-ci's build container, not on the runner, so no
-          # path here can read it. Searching for one printed "the build failed before Unity wrote
-          # one", which was false on every red build. game-ci echoes that log into the job output,
-          # and that is the only place it can be read - so point there instead of guessing.
-          echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
+ # A failing build has to say something true. The editor log cannot be parsed from here: it is
+ # written inside game-ci's build container, not on the runner, so this points at where it can
+ # be read instead of claiming Unity never wrote one.
+ - name: Report compiler errors as annotations
+ if: failure()
+ run: |
+ set +e
+ # The editor log is written inside game-ci's build container, not on the runner, so no
+ # path here can read it. Searching for one printed "the build failed before Unity wrote
+ # one", which was false on every red build. game-ci echoes that log into the job output,
+ # and that is the only place it can be read - so point there instead of guessing.
+ echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
 
-      - name: Stage APK
-        run: |
-          mkdir -p stage
-          APK=$(find build -name '*.apk' | head -1)
-          echo "apk=$APK"
-          cp "$APK" stage/oued.apk
-          ls -l stage
+ - name: Stage APK
+ run: |
+ mkdir -p stage
+ APK=$(find build -name '*.apk' | head -1)
+ echo "apk=$APK"
+ cp "$APK" stage/oued.apk
+ ls -l stage
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: oued-apk
-          path: stage
-          if-no-files-found: error
+ - uses: actions/upload-artifact@v4
+ with:
+ name: oued-apk
+ path: stage
+ if-no-files-found: error
 
-      - name: Attach the APK to a release
-        if: success()
-        run: |
-          gh release create "v0.1-$(date -u +%Y%m%d-%H%M)" stage/oued.apk --latest \
-            --title "oued $(date -u +%Y-%m-%d %H:%M)Z" \
-            --notes "APK from run ${{ github.run_number }}, $(stat -c%s stage/oued.apk) bytes"
-        env:
-          GH_TOKEN: ${{ github.token }}
+ - name: Attach the APK to a release
+ if: success()
+ run: |
+ gh release create "v0.1-$(date -u +%Y%m%d-%H%M)" stage/oued.apk --latest \
+ --title "oued $(date -u +%Y-%m-%d %H:%M)Z" \
+ --notes "APK from run ${{ github.run_number }}, $(stat -c%s stage/oued.apk) bytes"
+ env:
+ GH_TOKEN: ${{ github.token }}
 
-  webgl:
-    name: WebGL preview and capture
-    runs-on: ubuntu-22.04
-    timeout-minutes: 120
-    needs: [materialize]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: street3d
+ webgl:
+ name: WebGL preview and capture
+ runs-on: ubuntu-22.04
+ timeout-minutes: 120
+ needs: [materialize]
+ steps:
+ - uses: actions/checkout@v4
+ with:
+ ref: street3d
 
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: false
-          swap-storage: false
+ - name: Free disk space
+ uses: jlumbroso/free-disk-space@main
+ with:
+ tool-cache: false
+ android: true
+ dotnet: true
+ haskell: true
+ large-packages: false
+ docker-images: false
+ swap-storage: false
 
+ - name: Fetch CC0 assets
+ run: |
+ # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
+ # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
+ for i in 1 2 3 4; do
+ if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+ echo "attempt $i failed, retrying in 60s"; sleep 60
+ done
+ echo "asset fetch failed four times"; exit 1
 
-      - name: Fetch CC0 assets
-        run: |
-          # ambientCG times out on some runners (Errno 110). Four attempts, a longer pause between
-          # them, and a hard cap on one attempt so a stuck socket cannot eat the job's whole budget.
-          for i in 1 2 3 4; do
-            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
-            echo "attempt $i failed, retrying in 60s"; sleep 60
-          done
-          echo "asset fetch failed four times"; exit 1
+ - name: Cache Unity Library
+ uses: actions/cache@v4
+ with:
+ path: Library
+ key: Lib-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+ restore-keys: |
+ Lib-WebGL-v2-
 
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: Library
-          key: Lib-WebGL-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Lib-WebGL-v2-
+ - name: Build WebGL
+ uses: game-ci/unity-builder@v6
+ env:
+ UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+ UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+ with:
+ targetPlatform: WebGL
+ buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
+ buildName: oued
+ versioning: None
+ customParameters: -logFile /github/workspace/unity-build.log
 
-      - name: Build WebGL
-        uses: game-ci/unity-builder@v6
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: WebGL
-          buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
-          buildName: oued
-          versioning: None
-          customParameters: -logFile /github/workspace/unity-build.log
+ # A failing build has to say something true. The editor log cannot be parsed from here: it is
+ # written inside game-ci's build container, not on the runner, so this points at where it can
+ # be read instead of claiming Unity never wrote one.
+ - name: Report compiler errors as annotations
+ if: failure()
+ run: |
+ set +e
+ # The editor log is written inside game-ci's build container, not on the runner, so no
+ # path here can read it. Searching for one printed "the build failed before Unity wrote
+ # one", which was false on every red build. game-ci echoes that log into the job output,
+ # and that is the only place it can be read - so point there instead of guessing.
+ echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
 
-      # A failing build has to say something true. The editor log cannot be parsed from here: it is
-      # written inside game-ci's build container, not on the runner, so this points at where it can
-      # be read instead of claiming Unity never wrote one.
-      - name: Report compiler errors as annotations
-        if: failure()
-        run: |
-          set +e
-          # The editor log is written inside game-ci's build container, not on the runner, so no
-          # path here can read it. Searching for one printed "the build failed before Unity wrote
-          # one", which was false on every red build. game-ci echoes that log into the job output,
-          # and that is the only place it can be read - so point there instead of guessing.
-          echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
+ - name: Headless capture
+ run: |
+ mkdir -p shots
+ (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
+ sleep 3
+ google-chrome --version || true
+ if ! curl -sf -o /dev/null http://127.0.0.1:8080/index.html; then
+ echo "::error::the web build is not being served at 8080"; exit 1
+ fi
+ echo "--- run capture (CDP, no npm) ---"
+ # The capture is wrapped in a 900 s wall-clock watchdog, well under the job's own cap.
+ # Three builds - 15, 16 and 17 - were killed at 900 s, 1500 s and 2400 s respectively and
+ # each died within five seconds of whatever cap was set, which is a process that never
+ # terminates, not one that is slow: shoot.js finished its plates and then waited on the
+ # chrome child and the devtools socket forever. shoot.js now exits explicitly after its
+ # summary, and this watchdog is the backstop. On expiry the tail of the log is printed and
+ # the step fails deliberately with the last plate name, instead of a job-level kill with
+ # no evidence at all.
+ # A capture that loses a plate, writes one frame under two names, or shoots a pose from
+ # the wrong camera is a failed build, not a green one. This used to end in
+ # \`|| echo "capture exited $?"\`, which swallowed the status: the guard in shoot.js could
+ # fire, print its reason, exit 1, and the job still reported success. The deadline skips
+ # in shoot.js exit 0, so a dropped 2D art pass stays a budget trade and not a fault.
+ # The annotation has to name the plate. shoot.js prints \`SHOT FAILED: \` for
+ # every fault and one \`CAPTURE INCOMPLETE:\` line naming all of them, but this step used to
+ # replace all of that with one generic sentence - so a red run read the same whether the
+ # camera never moved, a frame repeated another, or the pose was swallowed, and the only way
+ # to find out which was to open a 1.4 MB log. The output is teed so the annotation can
+ # quote the first fault while the log still streams.
+ set +e
+ # --plates=ci8 renders the verification set, not the film: eight plates that prove what the
+ # frames cannot say alone. At ~180 s a plate under software rendering the full 33 is 100
+ # minutes and no job cap holds it, which is what every red build tonight was really about.
+ # The watchdog is 1800 s because 8 plates x 180 s is 1440 s: at 900 s this build would be
+ # killed at plate five exactly as build 18 was, and prove nothing again.
+ timeout 1800 node scripts/capture.js http://127.0.0.1:8080/index.html shots --plates=ci8 2>&1 | tee /tmp/capture.log
+ capture_rc=${PIPESTATUS[0]}
+ set -e
+ echo "capture exited $capture_rc"
+ # The log goes into shots/ so the always() artifact step can carry it off a failed run.
+ cp /tmp/capture.log shots/capture.log 2>/dev/null || true
+ if [ "$capture_rc" -ne 0 ]; then
+ echo "--- last 200 lines of the capture log ---"
+ tail -200 /tmp/capture.log || true
+ echo "--- end of the capture log ---"
+ last=$(grep -oE '^plate [A-Za-z0-9_.-]+' /tmp/capture.log | tail -1 | awk '{print $2}' || true)
+ first=$(grep -m1 '^SHOT FAILED ' /tmp/capture.log | cut -c1-400 || true)
+ total=$(grep -c '^SHOT FAILED ' /tmp/capture.log || true)
+ [ -n "$total" ] || total=0
+ if [ -z "$first" ]; then
+ first=$(grep -m1 '^CAPTURE INCOMPLETE: ' /tmp/capture.log | cut -c1-400 || true)
+ fi
+ if [ -n "$first" ] || [ -n "$last" ]; then
+ echo "::error::capture exited $capture_rc - $total plate(s) failed, last plate: ${last:-none}. First: ${first:-none}"
+ else
+ echo "::error::capture exited $capture_rc - no plate was reached; the capture log is in this step and in the capture-evidence artifact"
+ fi
+ exit 1
+ fi
+ echo "--- what we got ---"
+ ls -l shots || true
+ # A run that cannot produce proof must be red, not green with junk in it.
+ if [ ! -s shots/console.txt ]; then
+ echo "::error::shots/console.txt is empty - the capture never talked to the player"; exit 1
+ fi
+ n=$(ls shots/*.jpg 2>/dev/null | wc -l)
+ echo "frames: $n"
+ if [ "$n" -lt 4 ]; then echo "::error::only $n frames were captured"; exit 1; fi
+ bad=0
+ for f in shots/*.jpg; do
+ sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
+ if [ "$sz" -lt 20000 ]; then echo "::error::$f is $sz bytes - that is not a frame"; bad=1; fi
+ done
+ if [ "$bad" -ne 0 ]; then exit 1; fi
+ echo "capture proof ok: $n frames, console $(stat -c%s shots/console.txt) bytes"
 
-      - name: Headless capture
-        run: |
-          mkdir -p shots
-          (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
-          sleep 3
-          google-chrome --version || true
-          if ! curl -sf -o /dev/null http://127.0.0.1:8080/index.html; then
-            echo "::error::the web build is not being served at 8080"; exit 1
-          fi
-          echo "--- run capture (CDP, no npm) ---"
-          # The capture is wrapped in a 900 s wall-clock watchdog, well under the job's own cap.
-          # Three builds - 15, 16 and 17 - were killed at 900 s, 1500 s and 2400 s respectively and
-          # each died within five seconds of whatever cap was set, which is a process that never
-          # terminates, not one that is slow: shoot.js finished its plates and then waited on the
-          # chrome child and the devtools socket forever. shoot.js now exits explicitly after its
-          # summary, and this watchdog is the backstop. On expiry the tail of the log is printed and
-          # the step fails deliberately with the last plate name, instead of a job-level kill with
-          # no evidence at all.
-          # A capture that loses a plate, writes one frame under two names, or shoots a pose from
-          # the wrong camera is a failed build, not a green one. This used to end in
-          # `|| echo "capture exited $?"`, which swallowed the status: the guard in shoot.js could
-          # fire, print its reason, exit 1, and the job still reported success. The deadline skips
-          # in shoot.js exit 0, so a dropped 2D art pass stays a budget trade and not a fault.
-          # The annotation has to name the plate. shoot.js prints `SHOT FAILED <plate>: <reason>` for
-          # every fault and one `CAPTURE INCOMPLETE:` line naming all of them, but this step used to
-          # replace all of that with one generic sentence - so a red run read the same whether the
-          # camera never moved, a frame repeated another, or the pose was swallowed, and the only way
-          # to find out which was to open a 1.4 MB log. The output is teed so the annotation can
-          # quote the first fault while the log still streams.
-          set +e
-          # --plates=ci8 renders the verification set, not the film: eight plates that prove what the
-          # frames cannot say alone. At ~180 s a plate under software rendering the full 33 is 100
-          # minutes and no job cap holds it, which is what every red build tonight was really about.
-          # The watchdog is 1800 s because 8 plates x 180 s is 1440 s: at 900 s this build would be
-          # killed at plate five exactly as build 18 was, and prove nothing again.
-          timeout 1800 node scripts/capture.js http://127.0.0.1:8080/index.html shots --plates=ci8 2>&1 | tee /tmp/capture.log
-          capture_rc=${PIPESTATUS[0]}
-          set -e
-          echo "capture exited $capture_rc"
-          # The log goes into shots/ so the always() artifact step can carry it off a failed run.
-          cp /tmp/capture.log shots/capture.log 2>/dev/null || true
-          if [ "$capture_rc" -ne 0 ]; then
-            echo "--- last 200 lines of the capture log ---"
-            tail -200 /tmp/capture.log || true
-            echo "--- end of the capture log ---"
-            last=$(grep -oE '^plate [A-Za-z0-9_.-]+' /tmp/capture.log | tail -1 | awk '{print $2}' || true)
-            first=$(grep -m1 '^SHOT FAILED ' /tmp/capture.log | cut -c1-400 || true)
-            total=$(grep -c '^SHOT FAILED ' /tmp/capture.log || true)
-            [ -n "$total" ] || total=0
-            if [ -z "$first" ]; then
-              first=$(grep -m1 '^CAPTURE INCOMPLETE: ' /tmp/capture.log | cut -c1-400 || true)
-            fi
-            if [ -n "$first" ] || [ -n "$last" ]; then
-              echo "::error::capture exited $capture_rc - $total plate(s) failed, last plate: ${last:-none}. First: ${first:-none}"
-            else
-              echo "::error::capture exited $capture_rc - no plate was reached; the capture log is in this step and in the capture-evidence artifact"
-            fi
-            exit 1
-          fi
-          echo "--- what we got ---"
-          ls -l shots || true
-          # A run that cannot produce proof must be red, not green with junk in it.
-          if [ ! -s shots/console.txt ]; then
-            echo "::error::shots/console.txt is empty - the capture never talked to the player"; exit 1
-          fi
-          n=$(ls shots/*.jpg 2>/dev/null | wc -l)
-          echo "frames: $n"
-          if [ "$n" -lt 4 ]; then echo "::error::only $n frames were captured"; exit 1; fi
-          bad=0
-          for f in shots/*.jpg; do
-            sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
-            if [ "$sz" -lt 20000 ]; then echo "::error::$f is $sz bytes - that is not a frame"; bad=1; fi
-          done
-          if [ "$bad" -ne 0 ]; then exit 1; fi
-          echo "capture proof ok: $n frames, console $(stat -c%s shots/console.txt) bytes"
+ # The console is the only place Unity's own C# exceptions are written: shoot.js forwards
+ # Runtime.exceptionThrown, but a console line that does not carry [L7it] never reaches the job
+ # log. Printing the tail here makes the one file that explains a dead pose key readable without
+ # downloading anything.
+ - name: Print the tail of the console
+ if: always()
+ run: |
+ if [ -f shots/console.txt ]; then
+ echo "--- last 60 lines of shots/console.txt ---"
+ tail -60 shots/console.txt || true
+ echo "--- end of console.txt ---"
+ else
+ echo "no shots/console.txt was written"
+ fi
 
-      # The console is the only place Unity's own C# exceptions are written: shoot.js forwards
-      # Runtime.exceptionThrown, but a console line that does not carry [L7it] never reaches the job
-      # log. Printing the tail here makes the one file that explains a dead pose key readable without
-      # downloading anything.
-      - name: Print the tail of the console
-        if: always()
-        run: |
-          if [ -f shots/console.txt ]; then
-            echo "--- last 60 lines of shots/console.txt ---"
-            tail -60 shots/console.txt || true
-            echo "--- end of console.txt ---"
-          else
-            echo "no shots/console.txt was written"
-          fi
+ # A red capture has to leave evidence behind. Before this step the only record of a failed run
+ # was a job log that a cap could cut in half, and three builds in a row produced no diagnosis.
+ - name: Keep the capture evidence
+ if: always()
+ uses: actions/upload-artifact@v4
+ with:
+ name: capture-evidence
+ path: |
+ shots/capture.log
+ shots/console.txt
+ shots/plates.txt
+ unity-build.log
+ if-no-files-found: ignore
 
-      # A red capture has to leave evidence behind. Before this step the only record of a failed run
-      # was a job log that a cap could cut in half, and three builds in a row produced no diagnosis.
-      - name: Keep the capture evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: capture-evidence
-          path: |
-            shots/capture.log
-            shots/console.txt
-            shots/plates.txt
-            unity-build.log
-          if-no-files-found: ignore
+ - name: Encode the recording
+ if: always()
+ run: |
+ if [ -f shots/video/capture.webm ]; then
+ ffmpeg -y -i shots/video/capture.webm -vf scale=1280:720 -c:v libx264 -crf 30 \
+ -preset veryfast -pix_fmt yuv420p -movflags +faststart shots/play.mp4 || true
+ fi
+ ls -l shots || true
 
-      - name: Encode the recording
-        if: always()
-        run: |
-          if [ -f shots/video/capture.webm ]; then
-            ffmpeg -y -i shots/video/capture.webm -vf scale=1280:720 -c:v libx264 -crf 30 \
-              -preset veryfast -pix_fmt yuv420p -movflags +faststart shots/play.mp4 || true
-          fi
-          ls -l shots || true
+ - name: Base64 chunks of the recording
+ if: always()
+ run: |
+ if [ -f shots/play.mp4 ]; then
+ base64 -w0 shots/play.mp4 > shots/play.mp4.b64
+ split -b 700000 -d -a 2 shots/play.mp4.b64 shots/play.part
+ rm -f shots/play.mp4.b64
+ fi
+ ls -l shots || true
 
-      - name: Base64 chunks of the recording
-        if: always()
-        run: |
-          if [ -f shots/play.mp4 ]; then
-            base64 -w0 shots/play.mp4 > shots/play.mp4.b64
-            split -b 700000 -d -a 2 shots/play.mp4.b64 shots/play.part
-            rm -f shots/play.mp4.b64
-          fi
-          ls -l shots || true
+ - name: Keep shots on a branch
+ # Always, so a failed capture publishes its console too: two builds at 30-40 minutes each were
+ # spent guessing because a red run left nothing readable. Where it publishes depends on the
+ # outcome - a partial set must never be force-pushed over the last good frames, so a failed
+ # run goes to its own branch and says so in the commit message.
+ if: always()
+ run: |
+ git config user.email "ci@l7it.local"
+ git config user.name "l7it-ci"
+ N=$(ls shots/*.jpg 2>/dev/null | wc -l)
+ if [ "${{ job.status }}" = "success" ] && [ "$N" -ge 4 ]; then
+ SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
+ MSG="shots ${GITHUB_SHA::7}"
+ else
+ SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')-failed"
+ MSG="failed capture ${GITHUB_SHA::7}: ${N} plates and console.txt, not a delivery"
+ fi
+ if [ -d shots ] && [ "$N" -ge 1 ]; then
+ # An orphan branch holding nothing but shots/. A push onto a branch whose history
+ # carries a commit that edits .github/workflows/* is refused for a GitHub App token
+ # ("without \`workflows\` permission"), which is why every push from this step was
+ # rejected while the frames sat on the runner. A root commit whose tree is only
+ # shots/ contains no workflow change, so the token is allowed to create it.
+ git checkout --orphan "$SHOTS-tmp"
+ git rm -rf --cached . -q
+ git add -f shots
+ git commit -m "$MSG"
+ git push -f origin "HEAD:refs/heads/$SHOTS"
+ echo "published $N plates to $SHOTS"
+ else
+ echo "::warning::no shots were produced, nothing to publish"
+ fi
 
-      - name: Keep shots on a branch
-        # Always, so a failed capture publishes its console too: two builds at 30-40 minutes each were
-        # spent guessing because a red run left nothing readable. Where it publishes depends on the
-        # outcome - a partial set must never be force-pushed over the last good frames, so a failed
-        # run goes to its own branch and says so in the commit message.
-        if: always()
-        run: |
-          git config user.email "ci@l7it.local"
-          git config user.name "l7it-ci"
-          N=$(ls shots/*.jpg 2>/dev/null | wc -l)
-          if [ "${{ job.status }}" = "success" ] && [ "$N" -ge 4 ]; then
-            SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
-            MSG="shots ${GITHUB_SHA::7}"
-          else
-            SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')-failed"
-            MSG="failed capture ${GITHUB_SHA::7}: ${N} plates and console.txt, not a delivery"
-          fi
-          if [ -d shots ] && [ "$N" -ge 1 ]; then
-            # An orphan branch holding nothing but shots/. A push onto a branch whose history
-            # carries a commit that edits .github/workflows/* is refused for a GitHub App token
-            # ("without `workflows` permission"), which is why every push from this step was
-            # rejected while the frames sat on the runner. A root commit whose tree is only
-            # shots/ contains no workflow change, so the token is allowed to create it.
-            git checkout --orphan "$SHOTS-tmp"
-            git rm -rf --cached . -q
-            git add -f shots
-            git commit -m "$MSG"
-            git push -f origin "HEAD:refs/heads/$SHOTS"
-            echo "published $N plates to $SHOTS"
-          else
-            echo "::warning::no shots were produced, nothing to publish"
-          fi
+ - uses: actions/upload-artifact@v4
+ with:
+ name: oued-webgl
+ path: build/WebGL
+ if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: oued-webgl
-          path: build/WebGL
-          if-no-files-found: error
+ publish:
+ name: Publish playable build
+ runs-on: ubuntu-22.04
+ needs: [apk]
+ if: always() && github.ref_name == 'street3d'
+ steps:
+ - uses: actions/checkout@v4
 
-  publish:
-    name: Publish playable build
-    runs-on: ubuntu-22.04
-    needs: [apk]
-    if: always() && github.ref_name == 'street3d'
-    steps:
-      - uses: actions/checkout@v4
+ - name: Collect the builds
+ uses: actions/download-artifact@v4
+ with:
+ path: collect
 
-      - name: Collect the builds
-        uses: actions/download-artifact@v4
-        with:
-          path: collect
+ - name: Publish to the l7it-pages branch
+ run: |
+ ls -R collect | head -40
+ git config user.name "street3d-bot"
+ git config user.email "actions@users.noreply.github.com"
+ git fetch origin l7it-pages || true
+ if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
+ git checkout -B l7it-pages origin/l7it-pages
+ else
+ git checkout --orphan l7it-pages || true
+ git rm -rf --cached . -q || true
+ find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
+ fi
+ if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
+ if [ -d collect/oued-webgl ] && [ -n "$(ls -A collect/oued-webgl 2>/dev/null)" ]; then
+ find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect ! -name l7it.apk -exec rm -rf {} + || true
+ cp -r collect/oued-webgl/. . || true
+ if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
+ fi
+ touch .nojekyll
+ ls -la | head -30
+ git add -A
+ git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
+ git push -f origin l7it-pages
 
-      - name: Publish to the l7it-pages branch
-        run: |
-          ls -R collect | head -40
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git fetch origin l7it-pages || true
-          if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
-            git checkout -B l7it-pages origin/l7it-pages
-          else
-            git checkout --orphan l7it-pages || true
-            git rm -rf --cached . -q || true
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
-          fi
-          if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
-          if [ -d collect/oued-webgl ] && [ -n "$(ls -A collect/oued-webgl 2>/dev/null)" ]; then
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect ! -name l7it.apk -exec rm -rf {} + || true
-            cp -r collect/oued-webgl/. . || true
-            if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
-          fi
-          touch .nojekyll
-          ls -la | head -30
-          git add -A
-          git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin l7it-pages
+ publish-web:
+ name: Publish the web preview
+ runs-on: ubuntu-22.04
+ needs: [webgl]
+ if: always() && github.ref_name == 'street3d'
+ steps:
+ - uses: actions/checkout@v4
 
-  publish-web:
-    name: Publish the web preview
-    runs-on: ubuntu-22.04
-    needs: [webgl]
-    if: always() && github.ref_name == 'street3d'
-    steps:
-      - uses: actions/checkout@v4
+ - name: Collect the web build
+ uses: actions/download-artifact@v4
+ with:
+ name: oued-webgl
+ path: collect-web
 
-      - name: Collect the web build
-        uses: actions/download-artifact@v4
-        with:
-          name: oued-webgl
-          path: collect-web
+ - name: Add it to the l7it-pages branch
+ run: |
+ mv collect-web /tmp/collect-web
+ # GitHub refuses any file over 100 MB, and the WebGL data file is now far past that, so
+ # this push cannot succeed and used to turn a green capture into a red run. The preview
+ # link is a convenience, not the build: say plainly that it is stale and carry on, so a
+ # red run always means the game broke and never that the upload was too big.
+ DATA_BYTES=$(stat -c %s /tmp/collect-web/Build/WebGL.data 2>/dev/null || echo 0)
+ echo "web data: $DATA_BYTES bytes"
+ if [ "$DATA_BYTES" -gt 95000000 ]; then
+ echo "::warning::web preview NOT published: Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit"
+ {
+ echo "### Web preview not published"
+ echo ""
+ echo "Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit, so the"
+ echo "l7it-pages push was skipped. The preview link still serves the last build that fitted:"
+ echo "https://oeui-dev.github.io/fransawi-unity/"
+ } >> "$GITHUB_STEP_SUMMARY"
+ exit 0
+ fi
+ ls -la /tmp/collect-web | head -20
+ git config user.name "street3d-bot"
+ git config user.email "actions@users.noreply.github.com"
+ git fetch origin l7it-pages || true
+ if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
+ git checkout -B l7it-pages origin/l7it-pages
+ else
+ git checkout --orphan l7it-pages || true
+ git rm -rf --cached . -q || true
+ find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web -exec rm -rf {} + || true
+ fi
+ find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web ! -name l7it.apk -exec rm -rf {} + || true
+ cp -r /tmp/collect-web/. . || true
+ touch .nojekyll
+ git add -A
+ git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
+ git push -f origin l7it-pages
 
-      - name: Add it to the l7it-pages branch
-        run: |
-          mv collect-web /tmp/collect-web
-          # GitHub refuses any file over 100 MB, and the WebGL data file is now far past that, so
-          # this push cannot succeed and used to turn a green capture into a red run. The preview
-          # link is a convenience, not the build: say plainly that it is stale and carry on, so a
-          # red run always means the game broke and never that the upload was too big.
-          DATA_BYTES=$(stat -c %s /tmp/collect-web/Build/WebGL.data 2>/dev/null || echo 0)
-          echo "web data: $DATA_BYTES bytes"
-          if [ "$DATA_BYTES" -gt 95000000 ]; then
-            echo "::warning::web preview NOT published: Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit"
-            {
-              echo "### Web preview not published"
-              echo ""
-              echo "Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit, so the"
-              echo "l7it-pages push was skipped. The preview link still serves the last build that fitted:"
-              echo "https://oeui-dev.github.io/fransawi-unity/"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          ls -la /tmp/collect-web | head -20
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git fetch origin l7it-pages || true
-          if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
-            git checkout -B l7it-pages origin/l7it-pages
-          else
-            git checkout --orphan l7it-pages || true
-            git rm -rf --cached . -q || true
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web -exec rm -rf {} + || true
-          fi
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web ! -name l7it.apk -exec rm -rf {} + || true
-          cp -r /tmp/collect-web/. . || true
-          touch .nojekyll
-          git add -A
-          git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin l7it-pages
+ docs:
+ name: Sync the agent docs
+ runs-on: ubuntu-22.04
+ needs: [apk]
+ if: always() && github.ref_name == 'street3d'
+ steps:
+ - uses: actions/checkout@v4
+ with:
+ ref: street3d
+ fetch-depth: 0
 
-  docs:
-    name: Sync the agent docs
-    runs-on: ubuntu-22.04
-    needs: [apk]
-    if: always() && github.ref_name == 'street3d'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: street3d
-          fetch-depth: 0
+ - name: Add any agent doc that is not on the branch yet
+ continue-on-error: true
+ run: |
+ ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1)
+ if [ -z "$ZIP" ]; then echo "no project zip"; exit 0; fi
+ rm -rf /tmp/docs && mkdir -p /tmp/docs
+ unzip -o "$ZIP" 'Agents/*' 'AGENTS.md' -d /tmp/docs >/dev/null || true
+ if [ ! -d /tmp/docs/Agents ]; then echo "no Agents folder in the zip"; exit 0; fi
+ mkdir -p Agents
+ cp -rn /tmp/docs/Agents/. Agents/ 2>/dev/null || true
+ if [ -f /tmp/docs/AGENTS.md ] && [ ! -f AGENTS.md ]; then cp /tmp/docs/AGENTS.md ./AGENTS.md; fi
+ git config user.name "street3d-bot"
+ git config user.email "actions@users.noreply.github.com"
+ git add Agents AGENTS.md
+ git commit -m "agent docs [skip ci]" || echo "nothing to add"
+ git push origin street3d
 
-      - name: Add any agent doc that is not on the branch yet
-        continue-on-error: true
-        run: |
-          ZIP=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1)
-          if [ -z "$ZIP" ]; then echo "no project zip"; exit 0; fi
-          rm -rf /tmp/docs && mkdir -p /tmp/docs
-          unzip -o "$ZIP" 'Agents/*' 'AGENTS.md' -d /tmp/docs >/dev/null || true
-          if [ ! -d /tmp/docs/Agents ]; then echo "no Agents folder in the zip"; exit 0; fi
-          mkdir -p Agents
-          cp -rn /tmp/docs/Agents/. Agents/ 2>/dev/null || true
-          if [ -f /tmp/docs/AGENTS.md ] && [ ! -f AGENTS.md ]; then cp /tmp/docs/AGENTS.md ./AGENTS.md; fi
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add Agents AGENTS.md
-          git commit -m "agent docs [skip ci]" || echo "nothing to add"
-          git push origin street3d
+ materialize:
+ name: Materialize the project into the tree
+ runs-on: ubuntu-22.04
+ if: github.ref_name == 'street3d'
+ steps:
+ - uses: actions/checkout@v4
+ with:
+ ref: street3d
+ fetch-depth: 0
 
-  materialize:
-    name: Materialize the project into the tree
-    runs-on: ubuntu-22.04
-    if: github.ref_name == 'street3d'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: street3d
-          fetch-depth: 0
+ - name: Unpack the project over the tree
+ run: |
+ # Only the parts that arrived in THIS push. The branch still carries sixty-odd zips from
+ # earlier rounds, and unpacking every zip in the tree re-applies their stale files: on
+ # build 9 that reverted EnvArt.cs to the version before the road tint and the awning
+ # clamps, and PlayerRig.cs to the version before the visible= count and the derb pose,
+ # because the newer parts that had fixed those files were dropped and the older parts
+ # that still held the old copies were not. The tree is the record now; a part only ever
+ # adds to it once, on the push that brings it.
+ BASE="${{ github.event.before }}"
+ if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+ BASE=$(git rev-parse HEAD^ 2>/dev/null) || BASE=""
+ fi
+ if [ -n "$BASE" ]; then
+ FILES=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'project*.zip' 2>/dev/null | sort -V)
+ else
+ FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V | tail -1)
+ fi
+ if [ -z "$FILES" ]; then echo "no new project zip in this push; the tree is already the record"; exit 0; fi
+ rm -rf /tmp/proj && mkdir -p /tmp/proj
+ # Filenames can contain spaces (GitHub renames a duplicate upload to "name (2).zip"), and
+ # an unquoted $FILES splits on them, which silently skipped every part after the space.
+ while IFS= read -r z; do
+ [ -n "$z" ] || continue
+ echo "materialising from $z"
+ unzip -o "$z" -d /tmp/proj >/dev/null || { echo "::error::unzip failed for $z"; exit 1; }
+ done <<< "$FILES"
+ n=$(find /tmp/proj -type f | wc -l)
+ echo "unpacked $n files from $(echo "$FILES" | wc -l) zips"
+ [ "$n" -gt 0 ] || { echo "::error::the unpack produced no files at all"; exit 1; }
+ # What this push actually wrote, by hash, whether or not anything looks wrong. A revert
+ # then shows up in the log of the build that did it instead of three builds later, when
+ # a frame looks wrong and nobody can say which part moved the file.
+ ( cd /tmp/proj && find . -type f | sort | sed 's|^\./||' | while IFS= read -r f; do
+ printf '%s %s\n' "$(md5sum "$f" | cut -d' ' -f1)" "$f"
+ done ) > /tmp/partmd5.txt
+ echo "files written by this push:"
+ cat /tmp/partmd5.txt
+ { echo "### Files written by this push's parts"; echo ""; echo '\`\`\`'; cat /tmp/partmd5.txt; echo '\`\`\`'; } >> "$GITHUB_STEP_SUMMARY"
+ # There used to be a retire pass here: any script in Assets/Scripts that the unpacked
+ # project did not contain was moved to LegacyStory, on the theory that a full-project
+ # upload that omitted a file meant the file was retired. That theory died with the
+ # incremental unpack - /tmp/proj now holds only the parts this push brought, so the pass
+ # retired every script the push did not carry. On build 10 it moved 53 of the 56 files
+ # out of the compile path and the build failed with \`Game\`, \`World\` and \`EnvArtKit\`
+ # undefined. Under the tree-is-the-record rule a part only adds: a file absent from a
+ # part is unchanged, not deleted. The pass has nothing left to decide, so it is gone.
+ # The zip carries its own copy of .github/workflows/street3d.yml. Copying it back reverts
+ # every workflow change committed to the branch, and it also makes the push fail: the
+ # App token has no workflows permission, so GitHub refuses a commit that touches a
+ # workflow file. The workflow comes from the branch, never from the zip.
+ rm -rf /tmp/proj/.github
+ cp -r /tmp/proj/. .
+ git config user.name "street3d-bot"
+ git config user.email "actions@users.noreply.github.com"
+ git status --short | head -20 || true
+ echo "changed files: $(git status --porcelain | wc -l)"
+ # A project zip uploaded after the last materialize commit has to move the tree. If it
+ # does not, the build compiles the old tree and still reports green. A push that brings
+ # no new zip (a workflow edit, a doc, a README) legitimately changes nothing, so that
+ # case passes quietly instead of failing the run.
+ newest_zip=0
+ for z in project-zzzzzzzzzzzzzzzzzzzzzzz*.zip; do
+ [ -e "$z" ] || continue
+ t=$(git log -1 --format=%ct -- "$z" 2>/dev/null) || t=""
+ if [ -n "$t" ] && [ "$t" -gt "$newest_zip" ]; then newest_zip=$t; fi
+ done
+ last_mat=$(git log -1 --format=%ct --grep="materialize the project into the tree" 2>/dev/null) || last_mat=""
+ [ -n "$last_mat" ] || last_mat=0
+ git add -A
+ if git diff --cached --quiet; then
+ if [ "$newest_zip" -gt "$last_mat" ]; then
+ echo "::error::a project zip is newer than the last materialize, but the unpack produced no change in the tree"
+ exit 1
+ fi
+ echo "::warning::nothing to unpack - the tree already matches the newest project zip"
+ else
+ git commit -m "materialize the project into the tree [skip ci]"
+ git pull --rebase origin street3d
+ git push origin street3d
+ fi
 
-      - name: Unpack the project over the tree
-        run: |
-          # Only the parts that arrived in THIS push. The branch still carries sixty-odd zips from
-          # earlier rounds, and unpacking every zip in the tree re-applies their stale files: on
-          # build 9 that reverted EnvArt.cs to the version before the road tint and the awning
-          # clamps, and PlayerRig.cs to the version before the visible= count and the derb pose,
-          # because the newer parts that had fixed those files were dropped and the older parts
-          # that still held the old copies were not. The tree is the record now; a part only ever
-          # adds to it once, on the push that brings it.
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            BASE=$(git rev-parse HEAD^ 2>/dev/null) || BASE=""
-          fi
-          if [ -n "$BASE" ]; then
-            FILES=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'project*.zip' 2>/dev/null | sort -V)
-          else
-            FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V | tail -1)
-          fi
-          if [ -z "$FILES" ]; then echo "no new project zip in this push; the tree is already the record"; exit 0; fi
-          rm -rf /tmp/proj && mkdir -p /tmp/proj
-          # Filenames can contain spaces (GitHub renames a duplicate upload to "name (2).zip"), and
-          # an unquoted $FILES splits on them, which silently skipped every part after the space.
-          while IFS= read -r z; do
-            [ -n "$z" ] || continue
-            echo "materialising from $z"
-            unzip -o "$z" -d /tmp/proj >/dev/null || { echo "::error::unzip failed for $z"; exit 1; }
-          done <<< "$FILES"
-          n=$(find /tmp/proj -type f | wc -l)
-          echo "unpacked $n files from $(echo "$FILES" | wc -l) zips"
-          [ "$n" -gt 0 ] || { echo "::error::the unpack produced no files at all"; exit 1; }
-          # What this push actually wrote, by hash, whether or not anything looks wrong. A revert
-          # then shows up in the log of the build that did it instead of three builds later, when
-          # a frame looks wrong and nobody can say which part moved the file.
-          ( cd /tmp/proj && find . -type f | sort | sed 's|^\./||' | while IFS= read -r f; do
-              printf '%s  %s\n' "$(md5sum "$f" | cut -d' ' -f1)" "$f"
-            done ) > /tmp/partmd5.txt
-          echo "files written by this push:"
-          cat /tmp/partmd5.txt
-          { echo "### Files written by this push's parts"; echo ""; echo '```'; cat /tmp/partmd5.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          # There used to be a retire pass here: any script in Assets/Scripts that the unpacked
-          # project did not contain was moved to LegacyStory, on the theory that a full-project
-          # upload that omitted a file meant the file was retired. That theory died with the
-          # incremental unpack - /tmp/proj now holds only the parts this push brought, so the pass
-          # retired every script the push did not carry. On build 10 it moved 53 of the 56 files
-          # out of the compile path and the build failed with `Game`, `World` and `EnvArtKit`
-          # undefined. Under the tree-is-the-record rule a part only adds: a file absent from a
-          # part is unchanged, not deleted. The pass has nothing left to decide, so it is gone.
-          # The zip carries its own copy of .github/workflows/street3d.yml. Copying it back reverts
-          # every workflow change committed to the branch, and it also makes the push fail: the
-          # App token has no workflows permission, so GitHub refuses a commit that touches a
-          # workflow file. The workflow comes from the branch, never from the zip.
-          rm -rf /tmp/proj/.github
-          cp -r /tmp/proj/. .
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git status --short | head -20 || true
-          echo "changed files: $(git status --porcelain | wc -l)"
-          # A project zip uploaded after the last materialize commit has to move the tree. If it
-          # does not, the build compiles the old tree and still reports green. A push that brings
-          # no new zip (a workflow edit, a doc, a README) legitimately changes nothing, so that
-          # case passes quietly instead of failing the run.
-          newest_zip=0
-          for z in project-zzzzzzzzzzzzzzzzzzzzzzz*.zip; do
-            [ -e "$z" ] || continue
-            t=$(git log -1 --format=%ct -- "$z" 2>/dev/null) || t=""
-            if [ -n "$t" ] && [ "$t" -gt "$newest_zip" ]; then newest_zip=$t; fi
-          done
-          last_mat=$(git log -1 --format=%ct --grep="materialize the project into the tree" 2>/dev/null) || last_mat=""
-          [ -n "$last_mat" ] || last_mat=0
-          git add -A
-          if git diff --cached --quiet; then
-            if [ "$newest_zip" -gt "$last_mat" ]; then
-              echo "::error::a project zip is newer than the last materialize, but the unpack produced no change in the tree"
-              exit 1
-            fi
-            echo "::warning::nothing to unpack - the tree already matches the newest project zip"
-          else
-            git commit -m "materialize the project into the tree [skip ci]"
-            git pull --rebase origin street3d
-            git push origin street3d
-          fi
-
-      - name: Drop the superseded project zips
-        continue-on-error: true
-        run: |
-          # Every part zip goes, not just the three-digit ones. Once a part has been unpacked into
-          # the tree the tree is the record, and a zip left behind is a file waiting to be
-          # re-applied over a later fix. Keeping the one- and two-digit parts is what reverted
-          # EnvArt.cs and PlayerRig.cs on build 9.
-          git config user.email "ci@l7it.local"
-          git config user.name "l7it-ci"
-          kept=0; dropped=0
-          for f in project*.zip; do
-            [ -e "$f" ] || continue
-            git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f"
-          done
-          echo "dropped $dropped part zips; the tree is now the only record"
-          git commit -m "ci: drop the superseded project zips [skip ci]" || echo "nothing to drop"
-          git push origin street3d
+ - name: Drop the superseded project zips
+ continue-on-error: true
+ run: |
+ # Every part zip goes, not just the three-digit ones. Once a part has been unpacked into
+ # the tree the tree is the record, and a zip left behind is a file waiting to be
+ # re-applied over a later fix. Keeping the one- and two-digit parts is what reverted
+ # EnvArt.cs and PlayerRig.cs on build 9.
+ git config user.email "ci@l7it.local"
+ git config user.name "l7it-ci"
+ kept=0; dropped=0
+ for f in project*.zip; do
+ [ -e "$f" ] || continue
+ git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f"
+ done
+ echo "dropped $dropped part zips; the tree is now the only record"
+ git commit -m "ci: drop the superseded project zips [skip ci]" || echo "nothing to drop"
+ git push origin street3d
