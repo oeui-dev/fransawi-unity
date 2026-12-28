@@ -334,6 +334,45 @@ namespace L7it.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        // What is actually inside the build, biggest first. A 773 MB WebGL data file cannot be
+        // reasoned about from the sources: 116 MB of fbx and png becomes hundreds of megabytes once
+        // meshes, animation keyframes and textures are serialised, and guessing which of them owns
+        // the space is how a build gets spent on the wrong fix. This prints the top assets by
+        // packed size so the next change is chosen from a list instead of from a theory.
+        static void DumpPacked(BuildReport report, int top)
+        {
+            if (report == null) { Debug.Log("[L7it] packed: no build report"); return; }
+            var bundles = report.packedAssets;
+            if (bundles == null || bundles.Length == 0) { Debug.Log("[L7it] packed: report has no packed assets"); return; }
+
+            var merged = new Dictionary<string, long>();
+            for (int i = 0; i < bundles.Length; i++)
+            {
+                var contents = bundles[i].contents;
+                if (contents == null) continue;
+                for (int j = 0; j < contents.Length; j++)
+                {
+                    long bytes = (long)contents[j].packedSize;
+                    var path = contents[j].sourcePath;
+                    if (string.IsNullOrEmpty(path)) path = "(no source path)";
+                    long cur;
+                    merged.TryGetValue(path, out cur);
+                    merged[path] = cur + bytes;
+                }
+            }
+
+            long total = 0;
+            foreach (var kv in merged) total += kv.Value;
+            Debug.Log("[L7it] packed total=" + total + " bytes across " + merged.Count + " assets");
+
+            int n = 0;
+            foreach (var kv in merged.OrderByDescending(k => k.Value))
+            {
+                if (n++ >= top) break;
+                Debug.Log("[L7it] packed " + (kv.Value / 1024) + " KB  " + kv.Key);
+            }
+        }
+
         static void Build(BuildTarget target, string location)
         {
             var dir = Path.GetDirectoryName(location);
@@ -347,6 +386,7 @@ namespace L7it.EditorTools
                 options = BuildOptions.None,
             };
             var report = BuildPipeline.BuildPlayer(opts);
+            DumpPacked(report, 30);
             var s = report.summary;
             if (s.result != BuildResult.Succeeded)
             {

@@ -121,7 +121,7 @@ async function main() {
   // prompt plus two beats, not seventeen. Each build ships its own default; SHOT_FRAMES
   // overrides it for a one-off run.
   const WANT = new Set((process.env.SHOT_FRAMES ||
-    '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
+    '16-day-hud,00-cast-sheet,01-spawn,07-ground-spawn,05-ground-centre,06-ground-derb,10-beat-matin,12-beat-omar').split(','));
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
@@ -138,8 +138,12 @@ async function main() {
     // every frame gets the clean page, so a reload cannot bring the furniture back
     await cleanPage();
     await sleep(400);
-    // A marker in the page console before every frame, so the engine's per-frame visible= counts
-    // can be tied to the plate they were taken on instead of guessed at from camera position.
+    // Ask the engine for a renderer count at this exact moment. PlayerRig prints
+    // `[L7it] vis visible=N of M` on F2, so the number lands right above this plate's marker.
+    // The per-frame cam log only fires when the camera is blocked, which is why build 8 produced
+    // exactly one count for seven plates. F2 and not 0: CinematicLook binds Alpha0 to a closeup.
+    try { await press('F2'); await sleep(260); } catch (e) { console.log('vis key failed for ' + name); }
+    // A marker in the page console before every frame.
     try {
       await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' });
     } catch (e) { console.log('plate marker failed for ' + name + ': ' + (e && e.message)); }
@@ -164,7 +168,7 @@ async function main() {
     try { return JSON.parse(r.result.value); } catch (e) { return { c: false, w: 0 }; }
   };
 
-  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '9': 57, Escape: 27, Shift: 16 };
+  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   function codeOf(k) {
@@ -209,6 +213,8 @@ async function main() {
   // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
   await press('7'); await sleep(1200); await shot('05-ground-centre'); await press('7'); await sleep(400);
   await press('8'); await sleep(1200); await shot('06-ground-derb'); await press('8'); await sleep(400);
+  // the road under the camera, pitched down: the one frame that answers the texture question
+  await press('F3'); await sleep(1200); await shot('07-ground-spawn'); await press('F3'); await sleep(400);
 
   await keyDown('w'); await sleep(3500); await shot('02-walk'); await keyUp('w'); await sleep(600);
   await keyDown('Shift'); await keyDown('w'); await sleep(3200); await shot('03-run'); await keyUp('w'); await keyUp('Shift'); await sleep(900);
