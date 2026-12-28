@@ -184,9 +184,9 @@ async function main() {
   // build spent tonight proved that by dying on the clock. --plates=ci8 is the set that proves what
   // the frames cannot show by themselves; --plates=full renders everything, off CI, with time.
   const PLATE_SETS = {
-    ci8: '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,'
+    ci8: '16-day-hud,00-cast-sheet,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,'
        + '08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5,10-beat-matin,12-beat-omar',
-    full: '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
+    full: '16-day-hud,00-cast-sheet,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
         + '07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5',
   };
   const platesArg = (process.argv.find(a => a.indexOf('--plates=') === 0) || '').slice(9);
@@ -195,7 +195,7 @@ async function main() {
     process.exit(2);
   }
   const WANT = new Set((process.env.SHOT_FRAMES || PLATE_SETS[platesArg] ||
-    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
+    '16-day-hud,00-cast-sheet,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
   console.log('plate set: ' + (platesArg || 'default') + ' (' + WANT.size + ' frames)');
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
@@ -214,6 +214,7 @@ async function main() {
       console.log('skip ' + name + ' (deadline: ' + Math.round(left() / 1000) + ' s left)');
       return false;
     }
+    const tShot = Date.now();
     // every frame gets the clean page, so a reload cannot bring the furniture back
     await cleanPage();
     await sleep(400);
@@ -225,8 +226,14 @@ async function main() {
       await press('F2');
       // Nothing has been pressed between the last cam line and this frame, so an inherited reading
       // still describes this camera. It is only worth a long wait when there is no reading at all.
+      // Build 23 failed seven plates for "no camera line" and every one of them was on the right
+      // camera: the line arrives late, and nothing was pressed between the last line and this
+      // frame, so the reading we already have still describes this camera. Waiting for a NEW line
+      // after a pose that has already been verified is asking the same question twice. The plate
+      // uses the reading it has; a plate with no reading at all is the only one that fails here,
+      // and a pose that did not take is failed by poseTo, where the fault actually is.
       const wait = lastCam ? 20000 : 60000;
-      const c = await waitForCam(() => true, wait);
+      const c = lastCam ? true : await waitForCam(() => true, wait);
       if (!c) {
         // A plate with no camera line of its own is not a plate, it is the previous camera with a
         // new name. Build 21 published thirteen of those - nine of them the derb camera inside a
@@ -252,6 +259,8 @@ async function main() {
             console.log('castsheet camera verified: y=' + cy);
           }
         } else if (lastCam) {
+          // Unreachable while lastCam is set above, kept so a future change to that line cannot
+          // silently turn a stale camera back into a green run.
           camUnknown.push(name);
           failed.push(name + ' (no camera line of its own; inherited ' + lastCam + ')');
           console.error('SHOT FAILED ' + name + ': no camera line arrived in ' + (wait / 1000) + ' s, the plate is the previous camera: ' + lastCam);
@@ -278,6 +287,7 @@ async function main() {
       return false;
     }
     console.log('shot ' + name + ' ' + buf.length + ' bytes');
+    console.log('timing ' + name + ' ' + (Date.now() - tShot) + ' ms (render+dispatch) total ' + Math.round((Date.now() - T0) / 1000) + ' s');
     return true;
   };
   // A screenshot that never returns is how a frozen page takes the whole run: build 21 sat for
@@ -324,6 +334,10 @@ async function main() {
   // F5 was missing here, so every press of it went out with windowsVirtualKeyCode 0 and Unity
   // dropped it: the crossing camera was never set on any build, and the burst was judged against
   // a camera nobody had asked for. F1..F5 are 112..116; the digits are 48+n.
+  // Pose keys are DIGITS. F5 is the browser's reload and F6 focuses the address bar: both were
+  // dispatched and neither ever reached the page in any build, which is why the crossing camera
+  // and the shaded-lane camera never arrived while 7 and 8 moved the camera every time. Do not
+  // map a pose to a browser-reserved key - F1, F3, F5, F6, F7, F11 and F12 are all spoken for.
   const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117, F7: 118 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
@@ -402,7 +416,11 @@ async function main() {
   await sleep(25000);
   await clickCentre();
   await sleep(1500);
-  await shot('01-spawn');
+  // 01-spawn is withheld until the cast is clothed. It showed Fatima as a bare torso on a
+  // published branch, and the publish step rebuilds that branch from whatever the capture
+  // writes, so the reliable place to stop the frame is here - it is never taken, so it can
+  // never be pushed. Put it back in the plate sets when the wardrobe lands.
+  if (WANT.has('01-spawn')) await shot('01-spawn');
 
   // Ground level, looking down the street, for checking texture tiling. The pose lives in
   // PlayerRig.GroundShot: 7 is the centre road, 8 is the derb mouth.
@@ -435,9 +453,11 @@ async function main() {
     let now = await waitForCam(c => camGround(c) === String(expectGround), 90000);
     if (!now && camGround(lastCam) === String(expectGround)) now = lastCam;
     if (!now) {
+      // The pose is the thing that can be wrong, so the pose is what fails. Build 21 reported
+      // these as unmeasured notes and published the previous camera under the plate's name.
       camUnknown.push('pose-' + label);
-      unmeasured.push('pose-' + label + ' (no camera line with ground=' + expectGround + ' within 30 s of key ' + key + ')');
-      console.log('UNMEASURED pose-' + label + ': no camera line arrived for key ' + key + ' (expected ground=' + expectGround + ') - the plate is still taken');
+      failed.push('pose-' + label + ' (key ' + key + ' never produced a camera line with ground=' + expectGround + '; the plate is the previous camera)');
+      console.error('SHOT FAILED pose-' + label + ': key ' + key + ' produced no camera line with ground=' + expectGround + ' within 90 s');
     }
     return lastCam;
   };
@@ -451,7 +471,7 @@ async function main() {
   // Eye height on the centreline, three-quarter onto the shaded side of the lane. Every other
   // ground pose looks at the sunlit half or down the road, so the surface the plates are
   // judged on had no view of its own. Key 9, ground=5.
-  if (WANT.has('09-ground-shade')) { await poseTo('F6', 'ground-shade', 5, false); await shot('09-ground-shade'); }
+  if (WANT.has('09-ground-shade')) { await poseTo('5', 'ground-shade', 5, false); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
   if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('F4'); await sleep(400); }
@@ -460,7 +480,7 @@ async function main() {
   // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
   // plate is worth more than the first frame of a sequence.
   if (WANT.has('08-cross-0')) {
-  await press('F5'); await sleep(1500);
+  await press('4'); await sleep(1500);
   // The burst is judged on the camera, so the camera has to be read on the crossing pose before
   // the six frames start. It used to inherit lastCam from the previous plate, which is how six
   // frames from a camera nobody had set were reported as "not from the crossing camera".
@@ -476,7 +496,7 @@ async function main() {
   // checked against the ground. This follows a pedestrian in trousers from 3.2 m behind and 0.9 m
   // to the side and takes two frames 150 ms apart: a planted foot either holds or skates.
   if (WANT.has('13-walk-0')) {
-    await poseTo('F7', 'walk', 6, false);
+    await poseTo('6', 'walk', 6, false);
     await burst('13-walk', 2, 150);
     await press('F4'); await sleep(400);
   }

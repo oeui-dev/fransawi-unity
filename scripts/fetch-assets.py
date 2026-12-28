@@ -113,6 +113,7 @@ SLOTS = [
     ("shutter_metal",    "Metal032"),
     ("kerb_paint",       "Concrete046"),
     ("paving",           "PavingStones152"),
+    ("cobble",           "PavingStones131"),
     ("zellige_tiles",    "Tiles074"),
     ("road",             "PavingStones138"),
     ("awning_cloth",     "Fabric066"),

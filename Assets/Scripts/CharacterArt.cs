@@ -971,8 +971,15 @@ namespace L7it
             var holder = new GameObject("hair_" + name);
             holder.transform.SetParent(body.transform, false);
             holder.transform.localScale = Vector3.one * scale;
-            holder.transform.localPosition = target - hb.center * scale;
-            holder.transform.localRotation = Quaternion.identity;
+            // The baked hair mesh is authored Z-up (the body mesh's convention) and the body's
+            // transform is Y-up. Parented with an identity rotation its height axis lies along the
+            // body's forward, and the cap ends up a head-height from the skull: `wbC` read
+            // y = 1.967 against a skull at 1.693 while every other reading said the object was
+            // correct. Rotate the mesh into the body's space, and rotate the offset by the same
+            // amount so its centre still lands on the target.
+            Quaternion meshToBody = Quaternion.Euler(-90f, 0f, 0f);
+            holder.transform.localRotation = meshToBody;
+            holder.transform.localPosition = target - meshToBody * (hb.center * scale);
             holder.AddComponent<MeshFilter>().sharedMesh = baked;
             var mr = holder.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
@@ -1354,12 +1361,20 @@ namespace L7it
             // wrong shape: the bone is posed by the animator after this runs, and the cloth rode it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
+            // The hijab mesh is built Z-up - its own log says the head is at c=(0, 0, 1.652) with
+            // up=2 - and the body is Y-up, so an identity rotation lays its height along the
+            // body's forward and the cloth gathers at the collar instead of on the skull. The
+            // artist's Quaternion.Inverse(body.transform.rotation) could not fix that: the body's
+            // rotation was never the problem, the mesh's up axis was.
+            holder.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             holder.transform.localPosition = Vector3.zero;
-            holder.transform.localRotation = Quaternion.identity;
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
                       + " body=" + body.transform.position.ToString("F3")
-                      + " skull=" + body.transform.TransformPoint(c).ToString("F3"));
+                      + " skull=" + body.transform.TransformPoint(c).ToString("F3")
+                      + " holderY=" + holder.transform.position.y.ToString("F3")
+                      + " skullY=" + body.transform.TransformPoint(c).y.ToString("F3")
+                      + " dy=" + (holder.transform.position.y - body.transform.TransformPoint(c).y).ToString("F3"));
 
             Debug.Log("[L7it] hijab " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3")
                       + " tris=" + kept + " fwd=" + fwd.ToString("F2") + " src=" + eyeSource
@@ -1459,8 +1474,9 @@ namespace L7it
             // wrong shape: the bone is posed by the animator after this runs, and the cloth rode it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
+            // Same axis fix as the hijab: the turban is built Z-up and the body is Y-up.
+            holder.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             holder.transform.localPosition = Vector3.zero;
-            holder.transform.localRotation = Quaternion.identity;
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }
@@ -1524,16 +1540,19 @@ namespace L7it
             // belongs to nobody - a prefab copy that outlived the frame it was made in. So ask the
             // scene, not the character: every hair object in it, and where each one actually is.
             var all = Object.FindObjectsOfType<MeshRenderer>();
-            int n = 0;
+            int n = 0, en = 0;
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < all.Length; i++)
             {
                 var rr = all[i];
                 if (rr == null || !rr.gameObject.name.ToLowerInvariant().Contains("hair")) continue;
                 n++;
+                // total counts every hair renderer whether or not it can draw, so it cannot tell a
+                // stray copy from a live one. enabled counts the ones that can.
+                if (rr.enabled) en++;
                 if (n <= 4) sb.Append(rr.gameObject.name).Append("@").Append(rr.transform.position.ToString("F2")).Append(" ");
             }
-            Debug.Log("[L7it] hairscene total=" + n + " first=" + sb);
+            Debug.Log("[L7it] hairscene total=" + n + " enabled=" + en + " first=" + sb);
             Destroy(this);
         }
     }

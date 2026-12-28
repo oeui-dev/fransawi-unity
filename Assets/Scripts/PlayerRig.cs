@@ -93,14 +93,14 @@ namespace L7it
             // 5 is the shaded-lane plate: eye height on the centreline, three-quarter onto the
             // shaded side of the lane. Every other ground pose looks at the sunlit half or down
             // the road, so the surface the plates are judged on had no view of its own.
-            // F6, not 9: the capture presses 9 to raise the cast sheet's lineup, and binding this
-            // to 9 made the lineup plate a street view instead.
-            if (Input.GetKeyDown(KeyCode.F6)) GroundShot = 5;
+            // Alpha5, not 9 and not F6: 9 raises the cast sheet's lineup, and F6 is the browser's
+            // address bar - build 23 pressed F6 and no camera line ever arrived.
+            if (Input.GetKeyDown(KeyCode.Alpha5)) GroundShot = 5;
             // 6 is the walk camera: it stands 3.2 m behind and 0.9 m to the side of a pedestrian
             // in trousers and looks at their hips. Every character in the cast wears a djellaba to
             // the ankles, so no plate in thirteen builds showed a foot, a knee or a stride, and
             // the crowd's 1.25 m/s clip speed has never been measured against the ground.
-            if (Input.GetKeyDown(KeyCode.F7)) GroundShot = 6;
+            if (Input.GetKeyDown(KeyCode.Alpha6)) GroundShot = 6;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
@@ -113,7 +113,12 @@ namespace L7it
             // Absolute too: F5 always means the crossing camera. The burst that judges a walk is six
             // frames from this camera and nothing else, so a missed keystroke must not leave it
             // somewhere else - and a second F5 must not switch it off. F4 clears.
-            if (Input.GetKeyDown(KeyCode.F5)) GroundShot = 4;
+            // Alpha4, not F5. F5 is the browser's reload and F6 focuses the address bar: both were
+            // dispatched and neither ever produced a camera line in any build, which is why the
+            // crossing camera never arrived and the six cross frames were copies of whatever the
+            // lens was pointing at. The digit keys are the ones that demonstrably work - 7 and 8
+            // have moved the camera in every build they were used in.
+            if (Input.GetKeyDown(KeyCode.Alpha4)) GroundShot = 4;
             // A pose change prints its camera on the frame it takes effect, with no key press from
             // the harness: that is the reading that says whether the pose key did anything at all.
             if (GroundShot != gsBefore) _camPrint = true;
@@ -128,6 +133,13 @@ namespace L7it
             {
                 CountVisible();
                 Debug.Log("[L7it] vis visible=" + _rendVis + " of " + _rendTotal);
+                // What is actually in the frame, named. The lighting agent can measure that the
+                // right half of 05-ground-centre is 0.031 dark but cannot tell a facade that
+                // ambient never reaches from a dark prop standing in front of one, and neither can
+                // any number of pixels. Two rays through fixed viewport points, each naming the
+                // nearest renderer whose bounds it crosses, settle it in one build.
+                ProbePixel(0.50f, 0.50f);
+                ProbePixel(0.75f, 0.50f);
                 // The plate's camera, printed with the plate. Build 11 wrote four plates that were
                 // one frame and nothing in the log said the camera had not moved, so the harness
                 // believed it. shoot.js now reads this line and fails the run when two plates share
@@ -208,6 +220,55 @@ namespace L7it
             Cam.fieldOfView = PhotoFov;
         }
 
+        // Name the nearest renderer under a viewport point. Bounds rather than colliders: the
+        // world's primitives have their colliders destroyed at build, so a physics raycast hits
+        // almost nothing and would answer "no hit" for a wall that is plainly in the frame.
+        void ProbePixel(float ux, float uy)
+        {
+            if (Cam == null) return;
+            Ray ray = Cam.ViewportPointToRay(new Vector3(ux, uy, 0f));
+            Renderer best = null;
+            float bestD = float.MaxValue;
+            var all = Object.FindObjectsOfType<MeshRenderer>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                float d;
+                if (!r.bounds.IntersectRay(ray, out d)) continue;
+                if (d < bestD) { bestD = d; best = r; }
+            }
+            string px = "px=(" + ux.ToString("F2") + "," + uy.ToString("F2") + ")";
+            if (best == null)
+            {
+                Debug.Log("[L7it] probe " + px + " no renderer under this ray within the scene");
+                return;
+            }
+            var m = best.sharedMaterial;
+            Debug.Log("[L7it] probe " + px + " hit=" + best.gameObject.name
+                      + " mat=" + (m != null ? m.name : "none")
+                      + " shader=" + (m != null && m.shader != null ? m.shader.name : "none")
+                      + " dist=" + bestD.ToString("F2")
+                      + " y=" + best.transform.position.y.ToString("F2"));
+        }
+
+        // Frame time, once a second, because there is no frame-time number anywhere in the build
+        // and every capture takes 25 minutes for a dozen plates with nothing saying whether that
+        // is the renderer or the harness. One line, no per-frame spam.
+        float _ftAccum;
+        int _ftFrames;
+        void FrameTimeTick()
+        {
+            _ftAccum += Time.unscaledDeltaTime;
+            _ftFrames++;
+            if (_ftAccum < 1f) return;
+            Debug.Log("[L7it] frame ms=" + (_ftAccum * 1000f / _ftFrames).ToString("F1")
+                      + " fps=" + _ftFrames.ToString("F1")
+                      + " over=" + _ftAccum.ToString("F2") + "s");
+            _ftAccum = 0f;
+            _ftFrames = 0;
+        }
+
         void CountVisible()
         {
             if (_allRend == null || _allRend.Length == 0)
@@ -227,6 +288,7 @@ namespace L7it
 
         public void LateUpdate()
         {
+            FrameTimeTick();
             LateUpdateCamera();
             if (!_camPrint) return;
             _camPrint = false;
@@ -267,9 +329,33 @@ namespace L7it
                     // Follow a pedestrian, not a cast member: the crowd is the only thing in the
                     // street whose legs are visible. The camera sits behind and to the side so the
                     // planted foot is against the road, which is what tells a stride from a skate.
-                    var pedGo = GameObject.Find("Cast_ped_hoodie");
-                    if (pedGo == null) pedGo = GameObject.Find("Cast_ped_jeans");
-                    if (pedGo == null) pedGo = GameObject.Find("Cast_ped_");
+                    // Say what was searched for and how many candidates there were, before
+                    // falling back. Build 23's walk pair fell back to the ground pose and the
+                    // frames were a near-black street with no way to tell a wrong name from a
+                    // crowd that had not spawned yet: `found=0` answers that in one line.
+                    Transform ped = null;
+                    int nPed = 0;
+                    string firstPed = "none";
+                    var allT = Object.FindObjectsOfType<Transform>();
+                    for (int i = 0; i < allT.Length; i++)
+                    {
+                        var tn = allT[i] != null ? allT[i].name : null;
+                        if (tn == null || !tn.StartsWith("Cast_ped_")) continue;
+                        nPed++;
+                        if (firstPed == "none") firstPed = tn;
+                        if (ped == null && tn == "Cast_ped_hoodie") ped = allT[i];
+                        else if (ped == null && tn == "Cast_ped_jeans") ped = allT[i];
+                    }
+                    if (ped == null && nPed > 0)
+                    {
+                        for (int i = 0; i < allT.Length; i++)
+                        {
+                            var tn = allT[i] != null ? allT[i].name : null;
+                            if (tn != null && tn.StartsWith("Cast_ped_")) { ped = allT[i]; break; }
+                        }
+                    }
+                    Debug.Log("[L7it] walkcam looking for Cast_ped_hoodie, found=" + nPed + " first=" + firstPed);
+                    var pedGo = ped != null ? ped.gameObject : null;
                     if (pedGo != null)
                     {
                         Vector3 pf = pedGo.transform.forward;
