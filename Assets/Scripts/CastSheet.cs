@@ -30,22 +30,46 @@ namespace L7it
             Show();
         }
 
-        public static void Show()
+        // The six the brief names, in one row, so two shots a week apart can be held side by side.
+        static readonly string[] Lineup = { "oued", "salma", "larbi", "fatima", "bennis", "hassan" };
+        public static bool LineupBuilt;
+
+        public static void Show() { ShowLineup(); }
+
+        public static void ShowLineup()
         {
             if (Game.Player == null) return;
             var origin = new Vector3(0f, 400f, 0f);
-            if (!Built) Build(origin);
-            Built = true;
+            if (!LineupBuilt) BuildLineup(origin);
+            LineupBuilt = true;
 
             var cam = Game.Player.Cam;
             if (cam == null) return;
-            // Freeze the camera on the grid: photo mode with the free camera, placed once.
             Game.Player.PhotoMode = true;
             Game.Player.FreeCamera = true;
-            Game.Player.FreezeCamera(origin + new Vector3(0f, 2.5f, 14.2f), origin + new Vector3(0f, 1.05f, -1.2f), 36f);
-            if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);   // no HUD in the sheet
+            Game.Player.FreezeCamera(origin + new Vector3(0f, 1.58f, 7.4f), origin + new Vector3(0f, 1.02f, 0f), 34f);
+            if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
             IsOpen = true;
-            Debug.Log("[L7it] cast sheet shown, looks=" + Cast3D.Roster.Length);
+            Debug.Log("[L7it] lineup shown, six=" + Lineup.Length);
+        }
+
+        static void BuildLineup(Vector3 o)
+        {
+            var root = new GameObject("CastLineupRoot");
+            root.transform.position = o;
+            Stage(root.transform, o);
+
+            const float gap = 0.92f;
+            float left = -gap * (Lineup.Length - 1) * 0.5f;
+            for (int i = 0; i < Lineup.Length; i++)
+            {
+                var look = Cast3D.Get(Lineup[i]);
+                if (look == null) { Debug.LogWarning("[L7it] lineup: no look " + Lineup[i]); continue; }
+                var p = o + new Vector3(left + gap * i, 0f, 0f);
+                Cast3D.Spawn(look, p, 0f);
+                Label(root.transform, look.id, p + new Vector3(0f, 2.04f, 0f), i == 0);
+            }
+            Debug.Log("[L7it] lineup built, gap=" + gap);
         }
 
         // Three heads, close, so a face can actually be judged. Fourteen people across one frame
@@ -374,4 +398,26 @@ namespace L7it
             GUI.Label(new Rect(18f, 18f, 900f, 120f), text, style);
         }
     }
+    // The capture script presses 9 for the cast plate and the HUD has no binding for it, so the
+    // binding lives next to the plate it opens rather than in another agent's HUD.
+    public class CastSheetHotkey : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            var go = new GameObject("CastSheetHotkey");
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<CastSheetHotkey>();
+        }
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Alpha9))
+            {
+                if (CastSheet.IsOpen) CastSheet.Hide(); else CastSheet.Show();
+            }
+            if (Input.GetKeyDown(KeyCode.Alpha8)) CastSheet.ShowClose();
+        }
+    }
+
 }

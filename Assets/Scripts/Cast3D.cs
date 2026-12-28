@@ -7,7 +7,7 @@ namespace L7it
 {
     public enum HairStyle { Buzz = 0, ShortCurls = 1, LooseCurls = 2, Crop = 3, Long = 4, Bun = 5, Bald = 6 }
     public enum Beard { None = 0, Moustache = 1, Chin = 2, Both = 3, Full = 4 }
-    public enum Top { Sweater = 0, Overcoat = 1, Hoodie = 2, Knit = 3, Djellaba = 4, Apron = 5, Kaftan = 6 }
+    public enum Top { Sweater = 0, Overcoat = 1, Hoodie = 2, Knit = 3, Djellaba = 4, Apron = 5, Kaftan = 6, Tee = 7 }
     public enum Headwear { None = 0, Hijab = 1, Turban = 2 }
 
     // One person's build, read off the reference photographs. Every field is a separate
@@ -29,6 +29,9 @@ namespace L7it
         public Color topColor = new Color(0.52f, 0.40f, 0.30f);
         public Color bottomColor = new Color(0.14f, 0.16f, 0.21f);
         public Color collarColor = new Color(0.90f, 0.91f, 0.90f);
+        // Shoes are a silhouette and a colour, not a default: worn trainers are a different object
+        // from black leather, and the player's pair is the one the camera looks at most.
+        public Color shoeColor = new Color(0.10f, 0.09f, 0.085f);
         public bool collar = true;
         public float age = 0.3f;
         public Headwear headwear = Headwear.None;
@@ -73,13 +76,13 @@ namespace L7it
             new Look { id = "bennis", skin = new Color(0.55f, 0.40f, 0.31f), hair = HairStyle.Crop,
                 hairColor = new Color(0.42f, 0.41f, 0.39f), beard = Beard.Moustache, headWidth = 1.02f, headLength = 1.04f,
                 height = 1.00f, shoulders = 1.02f, torso = 1.02f, top = Top.Knit,
-                topColor = new Color(0.16f, 0.18f, 0.22f), bottomColor = new Color(0.10f, 0.10f, 0.12f),
+                topColor = new Color(0.13f, 0.27f, 0.27f), bottomColor = new Color(0.30f, 0.22f, 0.15f),
                 collarColor = new Color(0.92f, 0.93f, 0.94f), collar = true, age = 0.72f },
 
             new Look { id = "larbi", skin = new Color(0.58f, 0.44f, 0.34f), hair = HairStyle.Crop,
                 hairColor = new Color(0.55f, 0.54f, 0.52f), beard = Beard.Both, headWidth = 1.04f, headLength = 1.02f, jaw = 1.05f,
                 height = 1.01f, shoulders = 1.07f, torso = 1.08f, top = Top.Overcoat,
-                topColor = new Color(0.18f, 0.18f, 0.20f), bottomColor = new Color(0.12f, 0.12f, 0.13f),
+                topColor = new Color(0.26f, 0.27f, 0.30f), bottomColor = new Color(0.42f, 0.42f, 0.44f),
                 collarColor = new Color(0.86f, 0.87f, 0.88f), collar = true, age = 0.82f },
 
             new Look { id = "joundy", skin = new Color(0.48f, 0.34f, 0.25f), hair = HairStyle.Buzz,
@@ -91,7 +94,7 @@ namespace L7it
             new Look { id = "hassan", skin = new Color(0.56f, 0.42f, 0.32f), hair = HairStyle.Crop,
                 hairColor = new Color(0.78f, 0.77f, 0.74f), beard = Beard.Full, headWidth = 1.0f, headLength = 1.03f,
                 height = 0.96f, shoulders = 0.98f, torso = 1.0f, top = Top.Djellaba,
-                topColor = new Color(0.72f, 0.70f, 0.62f), bottomColor = new Color(0.66f, 0.64f, 0.58f),
+                topColor = new Color(0.93f, 0.92f, 0.88f), bottomColor = new Color(0.88f, 0.86f, 0.80f),
                 collar = false, age = 0.95f , headwear = Headwear.Turban, headwearColor = new Color(0.62f, 0.64f, 0.58f)},
 
             // The player, from photo 1: warm mid-brown skin, black short curls, thin moustache and
@@ -99,10 +102,12 @@ namespace L7it
             // another photograph and the player changes face.
             new Look { id = "oued", skin = new Color(0.54f, 0.38f, 0.27f), hair = HairStyle.ShortCurls,
                 hairColor = new Color(0.06f, 0.05f, 0.045f), beard = Beard.Both, headWidth = 1.0f, headLength = 1.0f, jaw = 1.0f,
-                height = 1.00f, shoulders = 1.00f, torso = 1.0f, top = Top.Overcoat,
-                // The reference photographs of him are a long brown overcoat over a cream knit with
-                // beige trousers. A sweater and navy trousers gave a grey leotard with a belt.
-                topColor = new Color(0.24f, 0.16f, 0.11f), bottomColor = new Color(0.52f, 0.47f, 0.38f),
+                height = 1.00f, shoulders = 1.00f, torso = 1.0f, top = Top.Tee,
+                // The player, per the brief: natural skin, hair, a t-shirt, trousers and worn
+                // trainers. He is on screen more than anyone, so he is the one who must never be a
+                // dark silhouette: cream tee, olive trousers, off-white trainers.
+                topColor = new Color(0.84f, 0.82f, 0.76f), bottomColor = new Color(0.34f, 0.34f, 0.27f),
+                shoeColor = new Color(0.76f, 0.74f, 0.69f),
                 collar = true, collarColor = new Color(0.88f, 0.89f, 0.90f), age = 0.20f },
 
             // Salma, from the editorial shoot (4972/4971/4970/4969): long straight black hair with
@@ -113,7 +118,7 @@ namespace L7it
                 height = 0.96f, shoulders = 0.90f, torso = 0.92f, top = Top.Knit,
                 // Deep madder, not primary red: the street is lime, ochre and terracotta, and a
                 // neon dress was the only saturated thing in the frame.
-                topColor = new Color(0.30f, 0.10f, 0.095f), bottomColor = new Color(0.25f, 0.085f, 0.08f),
+                topColor = new Color(0.30f, 0.10f, 0.095f), bottomColor = new Color(0.16f, 0.19f, 0.27f),
                 collar = false, age = 0.24f },
 
             // Nadia, from 4975 (the mother on the marina): auburn-brown curls to the shoulder,
@@ -133,7 +138,7 @@ namespace L7it
                 height = 0.95f, shoulders = 0.94f, torso = 1.06f, stance = 3f, top = Top.Kaftan,
                 topColor = new Color(0.62f, 0.34f, 0.30f), bottomColor = new Color(0.58f, 0.31f, 0.28f),
                 collar = true, collarColor = new Color(0.80f, 0.72f, 0.55f), age = 0.58f,
-                headwear = Headwear.Hijab, headwearColor = new Color(0.07f, 0.06f, 0.06f) },
+                headwear = Headwear.Hijab, headwearColor = new Color(0.90f, 0.89f, 0.85f) },
 
             // Lina, from 4977 (the youngest of the three on stage) with 4967 for her hair: long
             // straight dark hair, slim, dark pinafore over a light tee, 20-25.
@@ -150,7 +155,7 @@ namespace L7it
             new Look { id = "fatima", skin = new Color(0.68f, 0.50f, 0.45f), hair = HairStyle.Bun,
                 hairColor = new Color(0.72f, 0.71f, 0.68f), beard = Beard.None, headWidth = 1.06f, headLength = 0.97f, jaw = 1.07f,
                 height = 0.94f, shoulders = 0.97f, torso = 1.03f, top = Top.Djellaba,
-                topColor = new Color(0.88f, 0.87f, 0.83f), bottomColor = new Color(0.84f, 0.83f, 0.79f),
+                topColor = new Color(0.74f, 0.63f, 0.56f), bottomColor = new Color(0.70f, 0.60f, 0.54f),
                 collar = true, collarColor = new Color(0.76f, 0.77f, 0.79f),
                 age = 0.92f, headwear = Headwear.Hijab, headwearColor = new Color(0.13f, 0.30f, 0.24f) },
 
@@ -164,6 +169,66 @@ namespace L7it
                 collar = false, age = 0.14f },
 
         };
+        // The crowd. Eight ordinary people, one outfit each, no two sharing a garment colour or a
+        // garment type. They are not story characters and they are not in the cast sheet: they
+        // exist so the street is a street. Ids are stable because the crowd spawner cycles them.
+        public static readonly Look[] Pedestrians =
+        {
+            // 1: a boy in a grey hoodie and black jeans, white trainers.
+            new Look { id = "ped_hoodie", skin = new Color(0.64f, 0.46f, 0.32f), hair = HairStyle.Crop,
+                hairColor = new Color(0.09f, 0.08f, 0.07f), height = 0.97f, shoulders = 0.94f, torso = 0.95f,
+                top = Top.Hoodie, topColor = new Color(0.52f, 0.53f, 0.55f), bottomColor = new Color(0.12f, 0.12f, 0.14f),
+                shoeColor = new Color(0.86f, 0.86f, 0.84f), collar = false, age = 0.10f, hairMesh = "Hair_Buzzed" },
+
+            // 2: an older man in a brown djellaba and dark slippers.
+            new Look { id = "ped_djellaba", skin = new Color(0.50f, 0.35f, 0.24f), hair = HairStyle.Crop,
+                hairColor = new Color(0.30f, 0.28f, 0.26f), beard = Beard.Full, height = 0.99f, shoulders = 1.02f,
+                top = Top.Djellaba, topColor = new Color(0.42f, 0.31f, 0.20f), bottomColor = new Color(0.38f, 0.28f, 0.18f),
+                shoeColor = new Color(0.22f, 0.16f, 0.11f), collar = true, collarColor = new Color(0.80f, 0.78f, 0.70f),
+                age = 0.86f, hairMesh = "Hair_Buzzed" },
+
+            // 3: an older woman in a teal kaftan with a matching headscarf.
+            new Look { id = "ped_kaftan", skin = new Color(0.60f, 0.42f, 0.31f), hair = HairStyle.Bun, female = true,
+                height = 0.94f, shoulders = 0.94f, torso = 1.04f, top = Top.Kaftan,
+                topColor = new Color(0.16f, 0.36f, 0.34f), bottomColor = new Color(0.14f, 0.32f, 0.30f),
+                collar = true, collarColor = new Color(0.78f, 0.66f, 0.30f), age = 0.78f,
+                headwear = Headwear.Hijab, headwearColor = new Color(0.16f, 0.34f, 0.32f), hairMesh = "Hair_Buns" },
+
+            // 4: a young woman, mustard knit and blue jeans.
+            new Look { id = "ped_jeans", skin = new Color(0.70f, 0.50f, 0.36f), hair = HairStyle.Long, female = true,
+                hairColor = new Color(0.16f, 0.11f, 0.08f), height = 0.95f, shoulders = 0.88f, torso = 0.92f,
+                stance = -5f, top = Top.Knit, topColor = new Color(0.68f, 0.52f, 0.18f),
+                bottomColor = new Color(0.20f, 0.28f, 0.42f), shoeColor = new Color(0.72f, 0.70f, 0.66f),
+                collar = false, age = 0.18f, hairMesh = "Hair_Long" },
+
+            // 5: a shopkeeper in an olive apron over a pale shirt.
+            new Look { id = "ped_apron", skin = new Color(0.56f, 0.40f, 0.28f), hair = HairStyle.Crop,
+                hairColor = new Color(0.12f, 0.10f, 0.09f), beard = Beard.Moustache, height = 0.98f,
+                shoulders = 1.00f, torso = 1.02f, top = Top.Apron,
+                topColor = new Color(0.32f, 0.36f, 0.26f), bottomColor = new Color(0.24f, 0.22f, 0.20f),
+                collar = true, collarColor = new Color(0.88f, 0.87f, 0.83f), age = 0.44f, hairMesh = "Hair_Buzzed" },
+
+            // 6: a woman in a camel coat and a soft headscarf.
+            new Look { id = "ped_coat", skin = new Color(0.62f, 0.44f, 0.33f), hair = HairStyle.Bun, female = true,
+                height = 0.97f, shoulders = 0.96f, torso = 1.0f, stance = 4f, top = Top.Overcoat,
+                topColor = new Color(0.58f, 0.46f, 0.32f), bottomColor = new Color(0.30f, 0.26f, 0.22f),
+                collar = true, collarColor = new Color(0.86f, 0.84f, 0.78f), age = 0.52f,
+                headwear = Headwear.Hijab, headwearColor = new Color(0.72f, 0.66f, 0.58f), hairMesh = "Hair_Buns" },
+
+            // 7: a teenager in a red tee and grey joggers.
+            new Look { id = "ped_tee", skin = new Color(0.58f, 0.40f, 0.27f), hair = HairStyle.ShortCurls,
+                hairColor = new Color(0.10f, 0.09f, 0.08f), height = 0.94f, shoulders = 0.90f, torso = 0.90f,
+                top = Top.Tee, topColor = new Color(0.62f, 0.16f, 0.14f), bottomColor = new Color(0.44f, 0.45f, 0.47f),
+                shoeColor = new Color(0.80f, 0.79f, 0.76f), collar = false, age = 0.06f, hairMesh = "Hair_Buzzed" },
+
+            // 8: a working man in a navy sweater and grey work trousers.
+            new Look { id = "ped_work", skin = new Color(0.52f, 0.37f, 0.26f), hair = HairStyle.Buzz,
+                hairColor = new Color(0.14f, 0.12f, 0.10f), beard = Beard.Chin, height = 1.01f, shoulders = 1.05f,
+                torso = 1.03f, top = Top.Sweater, topColor = new Color(0.18f, 0.24f, 0.36f),
+                bottomColor = new Color(0.46f, 0.46f, 0.44f), shoeColor = new Color(0.20f, 0.18f, 0.16f),
+                collar = true, collarColor = new Color(0.70f, 0.70f, 0.66f), age = 0.40f, hairMesh = "Hair_Buzzed" },
+        };
+
 
         // Which body and which pack mesh each person wears. Kept here, keyed by id, so the
         // roster above stays a readable table of people rather than a list of file names.
@@ -217,6 +282,11 @@ namespace L7it
 
         // The CC0 body is centred on its hips, so its feet sit below the root. Every spawn
         // lifts the whole model by this, which is the only thing that works on a skinned mesh.
+        // The last character's foot offset. Kept because Bootstrap and Life read it immediately
+        // after their own Spawn call, which is the only moment it is correct: ten characters spawn
+        // in sequence and they do not share a body. Everything inside this file uses the local
+        // value or the per-instance CharacterFoot, never this field, so a stale read can only come
+        // from a caller that spawns one character and measures another.
         public static float FootOffset = 0f;
 
         static string HasParam(Animator a, string name)
@@ -278,6 +348,9 @@ namespace L7it
                 var b = smr.localBounds;
                 h = Mathf.Max(0.5f, b.size.y);
                 FootOffset = -b.min.y;
+                var foot = go.GetComponent<CharacterFoot>();
+                if (foot == null) foot = go.AddComponent<CharacterFoot>();
+                foot.Offset = FootOffset;   // per instance: this body's own sole, not the last one's
                 // Materials and clothes are the pack's own art, applied once the bones are known
                 // (see CharacterArt.Dress below). Nothing procedural paints the body any more.
             }
@@ -632,6 +705,13 @@ namespace L7it
     // Measures the hands on the frame that renders, not the bind pose. The animator writes the
     // idle pose during Update, so a probe added at spawn sees the rest pose; this one waits for a
     // few LateUpdate ticks, by which time the pose the camera photographs is the pose it measures.
+    // One character's own sole height. The static Cast3D.FootOffset is a convenience for callers
+    // that spawn and then measure in the same breath; this is the value that belongs to the body.
+    public class CharacterFoot : MonoBehaviour
+    {
+        public float Offset;
+    }
+
     public class RigProbe : MonoBehaviour
     {
         string id = "";
@@ -672,10 +752,14 @@ namespace L7it
                 {
                     var m = r.sharedMaterial;
                     string tex = (m != null && m.mainTexture != null) ? m.mainTexture.name : "none";
+                    string col = (m != null && m.HasProperty("_Color"))
+                        ? (m.GetColor("_Color").r.ToString("F2") + "," + m.GetColor("_Color").g.ToString("F2") + "," + m.GetColor("_Color").b.ToString("F2"))
+                        : "no-color";
                     Debug.Log("[L7it] facemat " + r.gameObject.name
                               + " mat=" + (m != null ? m.name : "none")
                               + " shader=" + (m != null && m.shader != null ? m.shader.name : "none")
-                              + " mainTex=" + tex);
+                              + " mainTex=" + tex
+                              + " color=" + col);
                 }
             }
             {

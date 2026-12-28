@@ -310,8 +310,16 @@ namespace L7it
             // Clothes from the body's own skin.
             // Offsets are cloth thickness, not skin: 2 cm reads as a bodysuit. A knit sits about
             // 3 cm off the body and widens toward the hem; a coat sits 6 cm off and widens to 14.
-            var shirt = BuildShell(body, "shirt", (p, bone) => { float u = UpOf(p, up); return u > footY + 0.36f * hUp && u < footY + 0.90f * hUp && !IsHand(bone); },
-                                   0.024f, 0.032f, footY + 0.80f * hUp, footY + 0.44f * hUp);
+            bool tee = look.top == Top.Tee;
+            var shirt = BuildShell(body, "shirt", (p, bone) =>
+                                   {
+                                       float u = UpOf(p, up);
+                                       if (u <= footY + 0.36f * hUp || u >= footY + 0.90f * hUp) return false;
+                                       if (IsHand(bone)) return false;
+                                       if (tee && IsLowerArm(bone)) return false;   // short sleeve
+                                       return true;
+                                   },
+                                   0.024f, 0.032f, footY + 0.80f * hUp, footY + 0.44f * hUp, footY + 0.005f);
             // Different fabrics answer the light differently, and that difference is what makes a
             // street read as a street: wool djellaba is dull, denim has a slight sheen, cotton
             // knit sits between them.
@@ -322,6 +330,7 @@ namespace L7it
                 case Top.Kaftan:   topSmooth = 0.14f;  break;   // silk-blend, catches more light
                 case Top.Overcoat: topSmooth = 0.075f; break;   // wool coat
                 case Top.Apron:    topSmooth = 0.16f;  break;   // cotton canvas
+                case Top.Tee:      topSmooth = 0.14f;  break;   // cotton jersey
                 default:           topSmooth = 0.11f;  break;   // jumper, hoodie, knit
             }
             float bottomSmooth = look.top == Top.Knit || look.top == Top.Hoodie ? 0.17f : 0.12f;  // denim vs cloth
@@ -329,7 +338,7 @@ namespace L7it
             if (shirt != null) shirt.sharedMaterial = Cloth(look.id + "_top", look.topColor, topSmooth, true);
 
             var trousers = BuildShell(body, "trousers", (p, bone) => UpOf(p, up) <= footY + 0.58f * hUp && !IsFoot(bone),
-                                      0.024f, 0.044f, footY + 0.56f * hUp, footY + 0.02f * hUp);
+                                      0.024f, 0.044f, footY + 0.56f * hUp, footY + 0.02f * hUp, footY + 0.005f);
             if (trousers != null) trousers.sharedMaterial = Cloth(look.id + "_bottom", look.bottomColor, bottomSmooth, true);
 
             // The outer layer, and the one that gives the silhouette: a coat that hangs from the
@@ -368,7 +377,7 @@ namespace L7it
                     var d = p - cCentre; d -= upv * UpOf(d, up);
                     float ang = Mathf.Atan2(Vector3.Dot(d, ax), Vector3.Dot(d, front));
                     return Mathf.Abs(ang) > 0.16f;
-                }, 0.042f, 0.100f, footY + 0.78f * hUp, cb);
+                }, 0.042f, 0.100f, footY + 0.78f * hUp, cb, footY + 0.005f);
                 if (coat != null)
                 {
                     float tl = 0.30f * look.topColor.r + 0.59f * look.topColor.g + 0.11f * look.topColor.b;
@@ -379,8 +388,8 @@ namespace L7it
                 }
             }
 
-            var shoes = BuildShell(body, "shoes", (p, bone) => IsFoot(bone), 0.010f);
-            if (shoes != null) shoes.sharedMaterial = Cloth(look.id + "_shoe", new Color(0.10f, 0.09f, 0.085f), 0.35f, false);
+            var shoes = BuildShell(body, "shoes", (p, bone) => IsFoot(bone), 0.014f);
+            if (shoes != null) shoes.sharedMaterial = Cloth(look.id + "_shoe", look.shoeColor, 0.35f, false);
 
             if (look.collar && shirt != null && CollarsEnabled)
             {
@@ -456,6 +465,14 @@ namespace L7it
             return axis == 2 ? p.z : (axis == 0 ? p.x : p.y);
         }
 
+        // A tee stops above the elbow. The shell is cut from the body's own vertices, so a short
+        // sleeve is a bone test: everything bound to the forearm and below is bare skin.
+        static bool IsLowerArm(string bone)
+        {
+            if (string.IsNullOrEmpty(bone)) return false;
+            return bone.StartsWith("lowerarm") || bone.StartsWith("forearm") || bone.StartsWith("lower_arm");
+        }
+
         static bool IsHand(string bone)
         {
             if (string.IsNullOrEmpty(bone)) return false;
@@ -473,7 +490,7 @@ namespace L7it
         // the body's own bones, so it moves with the animation instead of hovering over it.
         static SkinnedMeshRenderer BuildShell(SkinnedMeshRenderer body, string name, System.Func<Vector3, string, bool> keep, float gap)
         {
-            return BuildShell(body, name, keep, gap, 0f, 0f, 0f);
+            return BuildShell(body, name, keep, gap, 0f, 0f, 0f, float.NegativeInfinity);
         }
 
         // gap is how far the cloth stands off the skin at the top of the garment. flare is how much
@@ -481,6 +498,12 @@ namespace L7it
         // muscle underneath. refY is the height the flare starts from, bottomY the hem.
         static SkinnedMeshRenderer BuildShell(SkinnedMeshRenderer body, string name, System.Func<Vector3, string, bool> keep,
                                               float gap, float flare, float refY, float bottomY)
+        {
+            return BuildShell(body, name, keep, gap, flare, refY, bottomY, float.NegativeInfinity);
+        }
+
+        static SkinnedMeshRenderer BuildShell(SkinnedMeshRenderer body, string name, System.Func<Vector3, string, bool> keep,
+                                              float gap, float flare, float refY, float bottomY, float floorY)
         {
             var mesh = body.sharedMesh;
             if (mesh == null) return null;
@@ -560,6 +583,22 @@ namespace L7it
                         next[i] = Vector3.Lerp(keepPos[i], sum / list.Count, 0.45f);
                     }
                     for (int i = 0; i < n; i++) keepPos[i] = next[i];
+                }
+            }
+
+            // A hem must never hang below the sole. FootPlant measures the lowest vertex of every
+            // renderer under the character and moves the root until that vertex touches the ground,
+            // so one garment dipping below the foot buries the whole body in the road. Clamping the
+            // shell at the sole leaves the shoe as the lowest thing it can find, whatever the hem,
+            // the smoothing or a flare does.
+            if (!float.IsNegativeInfinity(floorY))
+            {
+                for (int i = 0; i < keepPos.Count; i++)
+                {
+                    if (UpOf(keepPos[i], up) >= floorY) continue;
+                    var v = keepPos[i];
+                    if (up == 0) v.x = floorY; else if (up == 1) v.y = floorY; else v.z = floorY;
+                    keepPos[i] = v;
                 }
             }
 
@@ -692,19 +731,27 @@ namespace L7it
                     if (sm.sharedMesh != null && sm.sharedMesh.vertexCount > 200) { mesh = sm.sharedMesh; break; }
             if (mesh == null) { Object.Destroy(inst); Debug.LogWarning("[L7it] hair mesh empty: " + name); return; }
 
-            var holder = new GameObject("hair_holder");
-            holder.transform.SetParent(body.transform.parent, false);
-            holder.transform.localPosition = body.transform.localPosition;
-            holder.transform.localRotation = body.transform.localRotation;
-            holder.transform.localScale = body.transform.localScale;
+            // The hair mesh is authored in the same space as the body mesh, so the correct place for
+            // it is a child of the body renderer with an identity local transform: same parent, same
+            // vertices, same coordinates, and it cannot drift.
+            //
+            // It used to be parented to the head BONE with the world pose preserved, which is only
+            // right when the body renderer sits at the model origin with no rotation. When it does
+            // not, the hair lands wherever the difference puts it - on the branch it pooled at road
+            // level, and then FootPlant measured the hair as the lowest vertex under the character
+            // and lifted the whole body 0.42 m so the hair could touch the pavement. A body standing
+            // on its own hair. The cost of this version is that the hair does not follow the head
+            // bone; the benefit is that it is where the model put it, every time.
+            var holder = new GameObject("hair_" + name);
+            holder.transform.SetParent(body.transform, false);
+            holder.transform.localPosition = Vector3.zero;
+            holder.transform.localRotation = Quaternion.identity;
+            holder.transform.localScale = Vector3.one;
             holder.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = holder.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
-
-            // hang it off the head bone, keeping the world pose it has now
-            holder.transform.SetParent(head, true);
             Object.Destroy(inst);
             Debug.Log("[L7it] hair " + look.id + " <- " + name + " verts=" + mesh.vertexCount);
         }

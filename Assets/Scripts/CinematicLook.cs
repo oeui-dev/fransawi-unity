@@ -859,7 +859,7 @@ namespace L7it
             // Options.Apply() and the quality level both write shadowDistance after Start, which is why
             // the boot line kept printing 100. This is a ceiling, not a floor: a player who lowers the
             // shadow quality still gets 18 or 40, but nothing pushes it back above 60.
-            if (QualitySettings.shadowDistance > 60.5f) QualitySettings.shadowDistance = 60f;
+            if (QualitySettings.shadowDistance > 80.5f) QualitySettings.shadowDistance = 80f;
 
         }
     }
@@ -868,6 +868,7 @@ namespace L7it
     public class CinePostEffect : MonoBehaviour
     {
         Material _mat, _aoMat, _shaftMat, _dofMat, _bloomMat, _glass;
+        bool _gradeLogged;
         Camera _cam;
 
         void Awake()
@@ -901,6 +902,22 @@ namespace L7it
                 return;
             }
             if (_cam != null) _cam.depthTextureMode |= DepthTextureMode.Depth;
+
+            // Say what is actually being applied, once. Six systems tonight were silent about what
+            // they were doing and every silence cost a build.
+            if (!_gradeLogged)
+            {
+                _gradeLogged = true;
+                Debug.Log("[L7it] grade: exposure=" + look.Exposure.ToString("0.000")
+                          + " contrast=" + look.Contrast.ToString("0.00")
+                          + " saturation=" + look.Saturation.ToString("0.00")
+                          + " bloom=" + look.BloomAmount.ToString("0.00") + "@" + look.BloomThreshold.ToString("0.00")
+                          + " vignette=" + look.Vignette.ToString("0.00")
+                          + " grain=" + look.Grain.ToString("0.000")
+                          + " lift=" + look.Lift.ToString("0.000")
+                          + " ao=" + look.AOAmount.ToString("0.00")
+                          + " enabled=" + Settings.postProcessing);
+            }
 
             int w = Mathf.Max(1, src.width / 2);
             int h = Mathf.Max(1, src.height / 2);

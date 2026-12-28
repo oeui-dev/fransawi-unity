@@ -70,7 +70,12 @@ Shader "L7it/CinePost"
                 float3 lin = max(tex2D(_MainTex, i.uv).rgb, 0.0) * _Exposure;
 
                 // contact occlusion, multiplied in linear before the shoulder
-                float ao = tex2D(_AOTex, i.uv).r;
+                // FLOORED at 0.60: occlusion may darken a surface by at most 40%. Measured on the
+                // combined build, the AO pass returned 0 over 45-95% of the frame - a road seen at a
+                // grazing angle has a depth-derived normal that puts every sample behind its own plane,
+                // so occ came back at the maximum and the whole surface went to black. A contact shadow
+                // is worth 40% of the light; it is never worth the picture.
+                float ao = max(tex2D(_AOTex, i.uv).r, 0.60);
                 lin *= lerp(1.0, ao, _AOAmount);
 
                 // light in the air
@@ -121,6 +126,12 @@ Shader "L7it/CinePost"
                 float hi = saturate((luma - 0.70) / 0.30);
                 float3 hl = dot(c, float3(0.2126, 0.7152, 0.0722)).xxx;
                 c = lerp(c, hl, hi * _HighDesat);
+
+                // The film black is applied again AFTER the contrast, because the contrast pivot at 0.5
+                // divides the toe by _Contrast and takes anything under 0.076 to zero. That is why the
+                // lift above was invisible: p1 and p5 measured 0.000 on every plate. A print never has
+                // true black, and neither does this one now.
+                c = max(c, film);
 
                 float2 d = i.uv - 0.5;
                 d.x *= 1.05;
