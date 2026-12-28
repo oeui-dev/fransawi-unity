@@ -1,0 +1,5041 @@
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-7.50, 1.16, -52.84) R=(-7.07, 1.16, -52.84) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-7.28, 1.04, -52.88)
+
+[L7it] hands karim pose=animated L=(6.20, 1.36, 1.40) R=(6.98, 1.36, 1.40) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(6.60, 1.33, 1.38)
+
+[L7it] hands omar pose=animated L=(-5.91, 1.20, -45.52) R=(-6.42, 1.20, -45.52) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-6.17, 1.09, -45.48)
+
+[L7it] hands joundy pose=animated L=(5.72, 1.34, -48.05) R=(6.39, 1.35, -48.05) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(6.07, 1.29, -48.08)
+
+[L7it] hands larbi pose=animated L=(-7.43, 1.33, -43.09) R=(-6.71, 1.33, -43.09) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-7.06, 1.28, -43.11)
+
+[L7it] hands bennis pose=animated L=(6.42, 1.26, 9.20) R=(5.80, 1.26, 9.20) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(6.10, 1.18, 9.23)
+
+[L7it] hands fatima pose=animated L=(-7.56, 1.10, 10.88) R=(-7.12, 1.10, 10.88) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-7.33, 1.04, 10.81)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.15 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.90 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_lina stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_oued stateHash=1432961145 normTime=2.300 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_joundy stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_larbi stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=81563449 normTime=4.297 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8066 weights=8066 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim hassan animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips hassan count=3
+
+[L7it] animclip hassan #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip hassan #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip hassan #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress hassan renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5384 weights=5384 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2416 weights=2416 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=7698 weights=7698 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed hassan = True
+
+[L7it] hair hassan <- Hair_Beard verts=608
+
+[L7it] head bounds n=1375 centre=(0.000, -0.005, 1.693) r=0.117
+
+[L7it] turban RGBA(0.620, 0.640, 0.580, 1.000) r=0.117 c=(0.000, -0.005, 1.693)
+
+[L7it] hands hassan pose=bind gap=1.316 handToPelvis=0.819
+
+[L7it] cast hassan h=0.50 head=True spine=True neck=True hair=Crop top=Djellaba
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] close cast plate shown
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-1.14, 400.98, 59.96) R=(-0.51, 401.00, 59.94) gap=0.632 handToPelvis=0.347 fingerBones=40 pelvis=(-0.80, 400.92, 59.97)
+
+[L7it] hands fatima pose=animated L=(-0.26, 400.89, 59.99) R=(0.22, 400.91, 59.98) gap=0.474 handToPelvis=0.262 fingerBones=40 pelvis=(0.00, 400.85, 59.97)
+
+[L7it] hands salma pose=animated L=(0.59, 400.94, 59.99) R=(0.98, 400.96, 59.99) gap=0.389 handToPelvis=0.226 fingerBones=40 pelvis=(0.80, 400.87, 59.97)
+
+[L7it] hands hassan pose=animated L=(-1.12, 400.95, 59.01) R=(-0.53, 400.97, 58.99) gap=0.590 handToPelvis=0.325 fingerBones=40 pelvis=(-0.80, 400.88, 59.02)
+
+[L7it] hands bennis pose=animated L=(-0.36, 401.02, 59.00) R=(0.31, 401.05, 58.98) gap=0.664 handToPelvis=0.362 fingerBones=40 pelvis=(0.00, 400.98, 59.02)
+
+[L7it] hands larbi pose=animated L=(0.39, 401.09, 58.99) R=(1.15, 401.12, 58.97) gap=0.761 handToPelvis=0.412 fingerBones=40 pelvis=(0.80, 401.07, 59.02)
+
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-6.42, 1.16, -52.24) R=(-6.84, 1.16, -52.24) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-6.64, 1.04, -52.20)
+
+[L7it] hands karim pose=animated L=(5.87, 1.36, -54.13) R=(6.65, 1.36, -54.13) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(6.27, 1.33, -54.15)
+
+[L7it] hands omar pose=animated L=(-6.48, 1.20, -40.17) R=(-6.99, 1.20, -40.17) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-6.74, 1.09, -40.13)
+
+[L7it] hands joundy pose=animated L=(6.84, 1.34, -13.37) R=(7.51, 1.35, -13.37) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(7.18, 1.29, -13.39)
+
+[L7it] hands larbi pose=animated L=(-6.13, 1.33, 8.41) R=(-6.84, 1.33, 8.40) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-6.49, 1.28, 8.43)
+
+[L7it] hands bennis pose=animated L=(7.58, 1.26, 37.28) R=(6.95, 1.26, 37.28) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(7.26, 1.18, 37.31)
+
+[L7it] hands fatima pose=animated L=(-5.99, 1.10, 9.07) R=(-6.42, 1.10, 9.07) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-6.21, 1.04, 9.13)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8066 weights=8066 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim hassan animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips hassan count=3
+
+[L7it] animclip hassan #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip hassan #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip hassan #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress hassan renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5384 weights=5384 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2416 weights=2416 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=7698 weights=7698 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed hassan = True
+
+[L7it] hair hassan <- Hair_Beard verts=608
+
+[L7it] head bounds n=1375 centre=(0.000, -0.005, 1.693) r=0.117
+
+[L7it] turban RGBA(0.620, 0.640, 0.580, 1.000) r=0.117 c=(0.000, -0.005, 1.693)
+
+[L7it] hands hassan pose=bind gap=1.316 handToPelvis=0.819
+
+[L7it] cast hassan h=0.50 head=True spine=True neck=True hair=Crop top=Djellaba
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] close cast plate shown
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-1.14, 400.99, 59.94) R=(-0.49, 401.02, 59.92) gap=0.649 handToPelvis=0.354 fingerBones=40 pelvis=(-0.80, 400.93, 59.97)
+
+[L7it] hands fatima pose=animated L=(-0.26, 400.91, 59.98) R=(0.23, 400.92, 59.97) gap=0.487 handToPelvis=0.265 fingerBones=40 pelvis=(0.00, 400.86, 59.98)
+
+[L7it] hands salma pose=animated L=(0.59, 400.96, 59.98) R=(0.99, 400.97, 59.97) gap=0.400 handToPelvis=0.230 fingerBones=40 pelvis=(0.80, 400.88, 59.98)
+
+[L7it] hands hassan pose=animated L=(-1.12, 400.96, 59.00) R=(-0.51, 400.99, 58.98) gap=0.605 handToPelvis=0.332 fingerBones=40 pelvis=(-0.80, 400.89, 59.02)
+
+[L7it] hands bennis pose=animated L=(-0.36, 401.04, 58.99) R=(0.32, 401.07, 58.97) gap=0.681 handToPelvis=0.369 fingerBones=40 pelvis=(0.00, 400.98, 59.02)
+
+[L7it] hands larbi pose=animated L=(0.39, 401.11, 58.97) R=(1.17, 401.14, 58.95) gap=0.781 handToPelvis=0.420 fingerBones=40 pelvis=(0.80, 401.07, 59.02)
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-6.91, 1.16, 7.09) R=(-7.33, 1.16, 7.09) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-7.13, 1.04, 7.13)
+
+[L7it] hands karim pose=animated L=(7.67, 1.36, -56.21) R=(6.89, 1.36, -56.21) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(7.27, 1.33, -56.19)
+
+[L7it] hands omar pose=animated L=(-6.02, 1.20, -45.21) R=(-6.54, 1.20, -45.21) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-6.29, 1.09, -45.17)
+
+[L7it] hands joundy pose=animated L=(6.59, 1.34, 24.48) R=(5.92, 1.35, 24.47) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(6.25, 1.29, 24.50)
+
+[L7it] hands larbi pose=animated L=(-6.37, 1.33, -15.01) R=(-7.09, 1.33, -15.01) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-6.74, 1.28, -14.99)
+
+[L7it] hands bennis pose=animated L=(6.94, 1.26, -20.49) R=(7.57, 1.26, -20.49) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(7.26, 1.18, -20.52)
+
+[L7it] hands fatima pose=animated L=(-6.87, 1.10, 16.89) R=(-7.31, 1.10, 16.89) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-7.10, 1.04, 16.96)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim hassan animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips hassan count=3
+
+[L7it] animclip hassan #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip hassan #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip hassan #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress hassan renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5384 weights=5384 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2416 weights=2416 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=7698 weights=7698 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed hassan = True
+
+[L7it] hair hassan <- Hair_Beard verts=608
+
+[L7it] head bounds n=1375 centre=(0.000, -0.005, 1.693) r=0.117
+
+[L7it] turban RGBA(0.620, 0.640, 0.580, 1.000) r=0.117 c=(0.000, -0.005, 1.693)
+
+[L7it] hands hassan pose=bind gap=1.316 handToPelvis=0.819
+
+[L7it] cast hassan h=0.50 head=True spine=True neck=True hair=Crop top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim nadia animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips nadia count=3
+
+[L7it] animclip nadia #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip nadia #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip nadia #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress nadia renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5666 weights=5666 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed nadia = True
+
+[L7it] hair nadia <- Hair_Buns verts=3502
+
+[L7it] hands nadia pose=bind gap=1.263 handToPelvis=0.794
+
+[L7it] cast nadia h=0.50 head=True spine=True neck=True hair=LooseCurls top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim zineb animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips zineb count=3
+
+[L7it] animclip zineb #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip zineb #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip zineb #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress zineb renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5682 weights=5682 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8090 weights=8090 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed zineb = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.070, 0.060, 0.060, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands zineb pose=bind gap=1.179 handToPelvis=0.750
+
+[L7it] cast zineb h=0.50 head=True spine=True neck=True hair=Bun top=Kaftan
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8066 weights=8066 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim amina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips amina count=3
+
+[L7it] animclip amina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip amina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip amina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress amina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5626 weights=5626 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed amina = True
+
+[L7it] hair amina <- Hair_Long verts=3082
+
+[L7it] hands amina pose=bind gap=1.112 handToPelvis=0.732
+
+[L7it] cast amina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] cast sheet shown, looks=14
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-4.89, 400.99, 0.07) R=(-4.29, 401.02, -0.18) gap=0.649 handToPelvis=0.354 fingerBones=40 pelvis=(-4.56, 400.93, -0.03)
+
+[L7it] hands omar pose=animated L=(-3.54, 401.00, 0.07) R=(-3.03, 401.02, -0.16) gap=0.561 handToPelvis=0.313 fingerBones=40 pelvis=(-3.26, 400.91, -0.03)
+
+[L7it] hands karim pose=animated L=(-2.41, 401.14, 0.03) R=(-1.59, 401.16, -0.21) gap=0.860 handToPelvis=0.461 fingerBones=40 pelvis=(-1.95, 401.12, -0.03)
+
+[L7it] hands mehdi pose=animated L=(-0.88, 400.97, 0.08) R=(-0.48, 400.99, -0.14) gap=0.468 handToPelvis=0.272 fingerBones=40 pelvis=(-0.66, 400.86, -0.03)
+
+[L7it] hands bennis pose=animated L=(0.29, 401.04, 0.08) R=(0.92, 401.07, -0.20) gap=0.681 handToPelvis=0.369 fingerBones=40 pelvis=(0.64, 400.98, -0.03)
+
+[L7it] hands larbi pose=animated L=(1.54, 401.11, 0.08) R=(2.25, 401.14, -0.23) gap=0.781 handToPelvis=0.420 fingerBones=40 pelvis=(1.94, 401.07, -0.03)
+
+[L7it] hands joundy pose=animated L=(2.86, 401.13, 0.08) R=(3.54, 401.15, -0.22) gap=0.734 handToPelvis=0.395 fingerBones=40 pelvis=(3.24, 401.08, -0.03)
+
+[L7it] hands hassan pose=animated L=(4.23, 400.96, 0.07) R=(4.79, 400.99, -0.17) gap=0.605 handToPelvis=0.332 fingerBones=40 pelvis=(4.54, 400.89, -0.03)
+
+[L7it] hands salma pose=animated L=(-3.45, 400.96, -3.14) R=(-3.08, 400.97, -3.29) gap=0.400 handToPelvis=0.230 fingerBones=40 pelvis=(-3.26, 400.88, -3.22)
+
+[L7it] hands nadia pose=animated L=(-2.22, 400.95, -3.14) R=(-1.73, 400.97, -3.31) gap=0.518 handToPelvis=0.281 fingerBones=40 pelvis=(-1.95, 400.90, -3.23)
+
+[L7it] hands zineb pose=animated L=(-0.89, 400.93, -3.11) R=(-0.46, 400.95, -3.33) gap=0.485 handToPelvis=0.267 fingerBones=40 pelvis=(-0.66, 400.87, -3.22)
+
+[L7it] hands lina pose=animated L=(0.46, 400.93, -3.16) R=(0.81, 400.94, -3.27) gap=0.358 handToPelvis=0.212 fingerBones=40 pelvis=(0.65, 400.84, -3.22)
+
+[L7it] hands fatima pose=animated L=(1.70, 400.91, -3.13) R=(2.15, 400.92, -3.32) gap=0.487 handToPelvis=0.265 fingerBones=40 pelvis=(1.94, 400.86, -3.22)
+
+[L7it] hands amina pose=animated L=(3.02, 400.95, -3.11) R=(3.43, 400.97, -3.33) gap=0.457 handToPelvis=0.251 fingerBones=40 pelvis=(3.24, 400.90, -3.22)
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-5.83, 1.16, -27.80) R=(-6.26, 1.16, -27.80) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-6.05, 1.04, -27.76)
+
+[L7it] hands karim pose=animated L=(6.14, 1.36, -32.25) R=(6.92, 1.36, -32.24) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(6.54, 1.33, -32.26)
+
+[L7it] hands omar pose=animated L=(-6.51, 1.20, 33.52) R=(-5.99, 1.20, 33.52) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-6.24, 1.09, 33.49)
+
+[L7it] hands joundy pose=animated L=(7.43, 1.34, -19.44) R=(6.76, 1.35, -19.44) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(7.09, 1.29, -19.42)
+
+[L7it] hands larbi pose=animated L=(-5.66, 1.33, 39.77) R=(-6.38, 1.33, 39.77) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-6.03, 1.28, 39.79)
+
+[L7it] hands bennis pose=animated L=(7.29, 1.26, -48.00) R=(6.67, 1.26, -48.00) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(6.97, 1.18, -47.98)
+
+[L7it] hands fatima pose=animated L=(-6.60, 1.10, -1.21) R=(-7.04, 1.10, -1.22) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-6.82, 1.04, -1.15)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8066 weights=8066 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim hassan animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips hassan count=3
+
+[L7it] animclip hassan #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip hassan #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip hassan #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress hassan renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5384 weights=5384 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2416 weights=2416 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=7698 weights=7698 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed hassan = True
+
+[L7it] hair hassan <- Hair_Beard verts=608
+
+[L7it] head bounds n=1375 centre=(0.000, -0.005, 1.693) r=0.117
+
+[L7it] turban RGBA(0.620, 0.640, 0.580, 1.000) r=0.117 c=(0.000, -0.005, 1.693)
+
+[L7it] hands hassan pose=bind gap=1.316 handToPelvis=0.819
+
+[L7it] cast hassan h=0.50 head=True spine=True neck=True hair=Crop top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim nadia animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips nadia count=3
+
+[L7it] animclip nadia #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip nadia #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip nadia #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress nadia renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5666 weights=5666 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed nadia = True
+
+[L7it] hair nadia <- Hair_Buns verts=3502
+
+[L7it] hands nadia pose=bind gap=1.263 handToPelvis=0.794
+
+[L7it] cast nadia h=0.50 head=True spine=True neck=True hair=LooseCurls top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim amina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips amina count=3
+
+[L7it] animclip amina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip amina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip amina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress amina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5626 weights=5626 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed amina = True
+
+[L7it] hair amina <- Hair_Long verts=3082
+
+[L7it] hands amina pose=bind gap=1.112 handToPelvis=0.732
+
+[L7it] cast amina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim zineb animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips zineb count=3
+
+[L7it] animclip zineb #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip zineb #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip zineb #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress zineb renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5682 weights=5682 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8090 weights=8090 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed zineb = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.070, 0.060, 0.060, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands zineb pose=bind gap=1.179 handToPelvis=0.750
+
+[L7it] cast zineb h=0.50 head=True spine=True neck=True hair=Bun top=Kaftan
+
+[L7it] roster plate built rows=2 camDist=5.7 riser=0.15
+
+[L7it] roster plate shown, count=14
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.10, 400.99, 59.94) R=(-2.45, 401.02, 59.92) gap=0.649 handToPelvis=0.354 fingerBones=40 pelvis=(-2.76, 400.93, 59.97)
+
+[L7it] hands salma pose=animated L=(-2.05, 400.96, 59.98) R=(-1.65, 400.97, 59.97) gap=0.400 handToPelvis=0.230 fingerBones=40 pelvis=(-1.84, 400.88, 59.98)
+
+[L7it] hands fatima pose=animated L=(-1.18, 400.91, 59.98) R=(-0.69, 400.92, 59.97) gap=0.487 handToPelvis=0.265 fingerBones=40 pelvis=(-0.92, 400.86, 59.98)
+
+[L7it] hands karim pose=animated L=(-0.44, 401.14, 59.86) R=(0.42, 401.16, 59.94) gap=0.860 handToPelvis=0.461 fingerBones=40 pelvis=(0.01, 401.12, 59.97)
+
+[L7it] hands hassan pose=animated L=(0.60, 400.96, 59.95) R=(1.21, 400.99, 59.93) gap=0.605 handToPelvis=0.332 fingerBones=40 pelvis=(0.92, 400.89, 59.97)
+
+[L7it] hands nadia pose=animated L=(1.57, 400.95, 59.95) R=(2.09, 400.97, 59.98) gap=0.518 handToPelvis=0.281 fingerBones=40 pelvis=(1.85, 400.90, 59.97)
+
+[L7it] hands amina pose=animated L=(2.52, 400.95, 60.00) R=(2.97, 400.97, 59.95) gap=0.457 handToPelvis=0.251 fingerBones=40 pelvis=(2.76, 400.90, 59.97)
+
+[L7it] hands bennis pose=animated L=(-3.04, 401.19, 58.99) R=(-2.36, 401.22, 58.97) gap=0.681 handToPelvis=0.369 fingerBones=40 pelvis=(-2.68, 401.13, 59.02)
+
+[L7it] hands larbi pose=animated L=(-2.02, 401.26, 58.97) R=(-1.24, 401.29, 58.95) gap=0.781 handToPelvis=0.420 fingerBones=40 pelvis=(-1.61, 401.22, 59.02)
+
+[L7it] hands joundy pose=animated L=(-0.92, 401.28, 58.98) R=(-0.19, 401.30, 58.96) gap=0.734 handToPelvis=0.395 fingerBones=40 pelvis=(-0.53, 401.23, 59.02)
+
+[L7it] hands omar pose=animated L=(0.24, 401.15, 59.00) R=(0.80, 401.17, 58.99) gap=0.561 handToPelvis=0.313 fingerBones=40 pelvis=(0.54, 401.06, 59.02)
+
+[L7it] hands mehdi pose=animated L=(1.36, 401.12, 59.04) R=(1.83, 401.14, 58.98) gap=0.468 handToPelvis=0.272 fingerBones=40 pelvis=(1.61, 401.01, 59.02)
+
+[L7it] hands lina pose=animated L=(2.50, 401.08, 59.01) R=(2.85, 401.09, 59.05) gap=0.358 handToPelvis=0.212 fingerBones=40 pelvis=(2.69, 400.99, 59.03)
+
+[L7it] hands zineb pose=animated L=(3.50, 401.08, 59.04) R=(3.98, 401.10, 59.01) gap=0.485 handToPelvis=0.267 fingerBones=40 pelvis=(3.76, 401.02, 59.03)
+
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-7.61, 1.16, -14.66) R=(-7.18, 1.16, -14.66) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-7.39, 1.04, -14.70)
+
+[L7it] hands karim pose=animated L=(6.48, 1.36, 47.42) R=(7.27, 1.36, 47.42) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(6.88, 1.33, 47.40)
+
+[L7it] hands omar pose=animated L=(-7.05, 1.20, -2.22) R=(-7.56, 1.20, -2.22) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.31, 1.09, -2.19)
+
+[L7it] hands joundy pose=animated L=(6.73, 1.34, -14.93) R=(7.40, 1.35, -14.92) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(7.07, 1.29, -14.95)
+
+[L7it] hands larbi pose=animated L=(-7.41, 1.33, -33.85) R=(-6.69, 1.33, -33.85) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-7.04, 1.28, -33.87)
+
+[L7it] hands bennis pose=animated L=(6.91, 1.26, -51.08) R=(7.53, 1.26, -51.08) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(7.23, 1.18, -51.11)
+
+[L7it] hands fatima pose=animated L=(-6.23, 1.10, -14.96) R=(-6.67, 1.10, -14.96) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-6.46, 1.04, -14.90)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.15 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.90 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_lina stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_oued stateHash=1432961145 normTime=2.290 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_joundy stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_larbi stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=81563449 normTime=4.279 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] trace: ombre-joundy (secret) from Joundy - 1 total
+
+[L7it] warp pos=-6.70,0.21,16.16 yaw=270.0
+
+[L7it] word lost: Bonjour
+
+[L7it] walked past the golden word without reading it
+
+[L7it] warp pos=-7.80,0.21,12.07 yaw=0.0
+
+[L7it] rig pos=-7.5,12.1 yaw=0.0 dist=2.2 cam=-7.5,1.7,9.9
+
+[L7it] warp pos=-6.50,0.21,-36.34 yaw=0.0
+
+[L7it] photo slot road <- road 1024x1024
+
+[L7it] photo slot paving <- paving 1024x1024
+
+[L7it] photo slot kerb_paint <- kerb_paint 1024x1024
+
+[L7it] photo slot shutter_metal <- shutter_metal 1024x1024
+
+[L7it] photo slot wall_painted <- wall_painted 1024x1024
+
+[L7it] photo slot door_wood <- door_wood 1024x512
+
+[L7it] photo slot zellige_tiles <- zellige_tiles 1024x1024
+
+[L7it] photo slot awning_cloth <- awning_cloth 1024x1024
+
+[L7it] photo slot wall_plaster <- wall_plaster 1024x1024
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim lina animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips lina count=3
+
+[L7it] animclip lina #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip lina #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip lina #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress lina renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5570 weights=5570 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed lina = True
+
+[L7it] hair lina <- Hair_Long verts=3082
+
+[L7it] hands lina pose=bind gap=0.866 handToPelvis=0.622
+
+[L7it] cast lina h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim salma animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips salma count=3
+
+[L7it] animclip salma #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip salma #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip salma #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress salma renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5642 weights=5642 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2436 weights=2436 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed salma = True
+
+[L7it] hair salma <- Hair_Long verts=3082
+
+[L7it] hands salma pose=bind gap=0.970 handToPelvis=0.673
+
+[L7it] cast salma h=0.50 head=True spine=True neck=True hair=Long top=Knit
+
+[L7it] skyline: minaret + 4 palms
+
+[L7it] medina gate at z=-20
+
+[L7it] corniche: sea plane at z=112
+
+[L7it] tram + rails built
+
+[L7it] world built, renderers=4405
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim oued animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips oued count=3
+
+[L7it] animclip oued #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip oued #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip oued #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress oued renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5158 weights=5158 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=5996 weights=5996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed oued = True
+
+[L7it] hair oued <- Hair_Buzzed verts=486
+
+[L7it] hair oued <- Hair_Beard verts=608
+
+[L7it] hands oued pose=bind gap=1.413 handToPelvis=0.870
+
+[L7it] rig body=superhero bones=70 hand=2 fingers=40 head=1 spine=3 names: cast_oued armature root pelvis spine_01 spine_02 spine_03 clavicle_l upperarm_l lowerarm_l hand_l index_01_l index_02_l index_03_l 
+
+[L7it] cast oued h=0.50 head=True spine=True neck=True hair=ShortCurls top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim mehdi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips mehdi count=3
+
+[L7it] animclip mehdi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip mehdi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip mehdi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress mehdi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=4996 weights=4996 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2408 weights=2408 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed mehdi = True
+
+[L7it] hair mehdi <- Hair_Buzzed verts=486
+
+[L7it] hands mehdi pose=bind gap=1.013 handToPelvis=0.692
+
+[L7it] cast mehdi h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim karim animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips karim count=3
+
+[L7it] animclip karim #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip karim #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip karim #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress karim renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9824 weights=9824 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10122 weights=10122 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=10012 weights=10012 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed karim = True
+
+[L7it] hair karim <- Hair_Buzzed verts=486
+
+[L7it] hair karim <- Hair_Beard verts=608
+
+[L7it] hands karim pose=bind gap=1.882 handToPelvis=1.081
+
+[L7it] cast karim h=0.50 head=True spine=True neck=True hair=Buzz top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim omar animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips omar count=3
+
+[L7it] animclip omar #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip omar #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip omar #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress omar renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=5026 weights=5026 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=2400 weights=2400 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed omar = True
+
+[L7it] hair omar <- Hair_SimpleParted verts=760
+
+[L7it] hands omar pose=bind gap=1.219 handToPelvis=0.786
+
+[L7it] cast omar h=0.50 head=True spine=True neck=True hair=LooseCurls top=Hoodie
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim joundy animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips joundy count=3
+
+[L7it] animclip joundy #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip joundy #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip joundy #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress joundy renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9792 weights=9792 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9980 weights=9980 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=8520 weights=8520 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed joundy = True
+
+[L7it] hair joundy <- Hair_Buzzed verts=486
+
+[L7it] hair joundy <- Hair_Beard verts=608
+
+[L7it] hands joundy pose=bind gap=1.602 handToPelvis=0.946
+
+[L7it] cast joundy h=0.50 head=True spine=True neck=True hair=Buzz top=Apron
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim larbi animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips larbi count=3
+
+[L7it] animclip larbi #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip larbi #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip larbi #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress larbi renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9800 weights=9800 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=10050 weights=10050 srcWeights=7275 srcVerts=7275
+
+[L7it] shell coat verts=9950 weights=9950 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed larbi = True
+
+[L7it] hair larbi <- Hair_SimpleParted verts=760
+
+[L7it] hair larbi <- Hair_Beard verts=608
+
+[L7it] hands larbi pose=bind gap=1.705 handToPelvis=0.996
+
+[L7it] cast larbi h=0.50 head=True spine=True neck=True hair=Crop top=Overcoat
+
+[L7it] body marked by inference: SuperHero_Male verts=7275
+
+[L7it] anim bennis animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips bennis count=3
+
+[L7it] animclip bennis #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip bennis #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip bennis #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress bennis renderers=3 body=SuperHero_Male verts=7275
+
+[L7it] shell shirt verts=9744 weights=9744 srcWeights=7275 srcVerts=7275
+
+[L7it] shell trousers verts=9844 weights=9844 srcWeights=7275 srcVerts=7275
+
+[L7it] shell shoes verts=1604 weights=1604 srcWeights=7275 srcVerts=7275
+
+[L7it] clothed bennis = True
+
+[L7it] hair bennis <- Hair_SimpleParted verts=760
+
+[L7it] hands bennis pose=bind gap=1.484 handToPelvis=0.899
+
+[L7it] cast bennis h=0.50 head=True spine=True neck=True hair=Crop top=Knit
+
+[L7it] body marked by inference: Superhero_Female verts=7364
+
+[L7it] anim fatima animator=True controller=Oued avatar=True human=True valid=True speedParam=yes
+
+[L7it] animclips fatima count=3
+
+[L7it] animclip fatima #0 name=Armature|Idle_Loop len=2.500 empty=False legacy=False
+
+[L7it] animclip fatima #1 name=Armature|Walk_Loop len=1.333 empty=False legacy=False
+
+[L7it] animclip fatima #2 name=Armature|Jog_Fwd_Loop len=0.933 empty=False legacy=False
+
+[L7it] dress fatima renderers=3 body=Superhero_Female verts=7364
+
+[L7it] shell shirt verts=5670 weights=5670 srcWeights=7364 srcVerts=7364
+
+[L7it] shell trousers verts=2432 weights=2432 srcWeights=7364 srcVerts=7364
+
+[L7it] shell coat verts=8062 weights=8062 srcWeights=7364 srcVerts=7364
+
+[L7it] shell shoes verts=1556 weights=1556 srcWeights=7364 srcVerts=7364
+
+[L7it] clothed fatima = True
+
+[L7it] head bounds n=1481 centre=(0.000, 0.000, 1.652) r=0.114
+
+[L7it] hijab RGBA(0.130, 0.300, 0.240, 1.000) r=0.114 c=(0.000, 0.000, 1.652) tris=1066 fwd=(0.00, -1.00, 0.00) src=Eyes up=2 drape=5
+
+[L7it] hands fatima pose=bind gap=1.187 handToPelvis=0.750
+
+[L7it] cast fatima h=0.50 head=True spine=True neck=True hair=Bun top=Djellaba
+
+[L7it] bootstrap done. interactables=10
+
+[L7it] hands bennis pose=animated L=(-9.48, 1.26, 17.09) R=(-9.48, 1.26, 16.46) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(-9.50, 1.18, 16.77)
+
+[L7it] hands salma pose=animated L=(-10.41, 1.11, 14.71) R=(-10.42, 1.13, 14.31) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-10.42, 1.04, 14.49)
+
+[L7it] hands mehdi pose=animated L=(-11.80, 1.12, 18.48) R=(-11.86, 1.14, 18.02) gap=0.466 handToPelvis=0.269 fingerBones=40 pelvis=(-11.82, 1.02, 18.23)
+
+[L7it] hands karim pose=animated L=(-13.32, 1.28, 14.94) R=(-13.25, 1.31, 14.08) gap=0.856 handToPelvis=0.459 fingerBones=40 pelvis=(-13.23, 1.28, 14.49)
+
+[L7it] hands omar pose=animated L=(-7.30, 1.20, 11.51) R=(-6.81, 1.20, 11.69) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.04, 1.09, 11.57)
+
+[L7it] hands lina pose=animated L=(-8.98, 1.08, 13.64) R=(-8.65, 1.10, 13.49) gap=0.357 handToPelvis=0.211 fingerBones=40 pelvis=(-8.81, 1.00, 13.55)
+
+[L7it] hands fatima pose=animated L=(6.44, 1.06, -43.04) R=(6.29, 1.08, -42.58) gap=0.486 handToPelvis=0.265 fingerBones=40 pelvis=(6.37, 1.02, -42.79)
+
+[L7it] hands salma pose=animated L=(-6.31, 1.11, -36.72) R=(-6.32, 1.13, -37.12) gap=0.399 handToPelvis=0.229 fingerBones=40 pelvis=(-6.32, 1.04, -36.94)
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat hair_holder mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyebrows mat=hair_oued shader=L7it/Hair mainTex=hair_albedo
+
+[L7it] facemat Eyes mat=eyes_oued shader=Standard mainTex=eyes
+
+[L7it] facemat SuperHero_Male mat=skinsh_oued shader=L7it/Skin mainTex=none
+
+[L7it] facemat shirt mat=cloth_oued_top shader=Standard mainTex=none
+
+[L7it] facemat trousers mat=cloth_oued_bottom shader=Standard mainTex=none
+
+[L7it] facemat coat mat=cloth_oued_coat shader=Standard mainTex=none
+
+[L7it] facemat shoes mat=clothflat_oued_shoe shader=Standard mainTex=none
+
+[L7it] hands oued pose=animated L=(-3.54, 1.18, -45.04) R=(-2.90, 1.21, -45.07) gap=0.646 handToPelvis=0.351 fingerBones=40 pelvis=(-3.20, 1.12, -45.03)
+
+[L7it] hands mehdi pose=animated L=(-6.94, 1.16, -1.94) R=(-6.52, 1.16, -1.94) gap=0.428 handToPelvis=0.253 fingerBones=40 pelvis=(-6.72, 1.04, -1.98)
+
+[L7it] hands karim pose=animated L=(6.98, 1.36, -22.76) R=(7.77, 1.36, -22.76) gap=0.785 handToPelvis=0.403 fingerBones=40 pelvis=(7.38, 1.33, -22.78)
+
+[L7it] hands omar pose=animated L=(-7.39, 1.20, -54.41) R=(-6.87, 1.20, -54.41) gap=0.513 handToPelvis=0.285 fingerBones=40 pelvis=(-7.12, 1.09, -54.45)
+
+[L7it] hands joundy pose=animated L=(6.75, 1.34, 28.62) R=(7.42, 1.35, 28.62) gap=0.670 handToPelvis=0.348 fingerBones=40 pelvis=(7.09, 1.29, 28.60)
+
+[L7it] hands larbi pose=animated L=(-6.81, 1.33, 47.61) R=(-7.52, 1.33, 47.61) gap=0.713 handToPelvis=0.369 fingerBones=40 pelvis=(-7.18, 1.28, 47.63)
+
+[L7it] hands bennis pose=animated L=(6.83, 1.26, 53.99) R=(7.45, 1.26, 53.99) gap=0.622 handToPelvis=0.328 fingerBones=40 pelvis=(7.15, 1.18, 53.96)
+
+[L7it] hands fatima pose=animated L=(-5.86, 1.10, -56.13) R=(-6.30, 1.10, -56.13) gap=0.439 handToPelvis=0.242 fingerBones=40 pelvis=(-6.08, 1.04, -56.06)
+
+[L7it] footplant Cast_joundy settled min=0.160 h=2.074 scale=0.990 verts=38373 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.160 h=1.525 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.160 h=2.265 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_omar settled min=0.160 h=1.697 scale=0.980 verts=17507 renderers=6
+
+[L7it] footplant Cast_larbi settled min=0.160 h=2.097 scale=1.010 verts=39881 renderers=7
+
+[L7it] footplant Cast_bennis settled min=0.160 h=1.911 scale=1.000 verts=29669 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.160 h=1.645 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_mehdi settled min=0.159 h=1.551 scale=0.930 verts=17485 renderers=6
+
+[L7it] footplant Cast_karim settled min=0.158 h=2.279 scale=1.050 verts=40039 renderers=7
+
+[L7it] footplant Cast_lina settled min=0.158 h=1.485 scale=0.920 verts=18390 renderers=6
+
+[L7it] footplant Cast_fatima settled min=0.158 h=1.663 scale=0.940 verts=27339 renderers=8
+
+[L7it] footplant Cast_salma settled min=0.158 h=1.621 scale=0.960 verts=18466 renderers=6
+
+[L7it] footplant Cast_oued settled min=0.198 h=1.796 scale=1.000 verts=23643 renderers=7
+
+[L7it] warp pos=-6.70,0.21,16.16 yaw=270.0
+
+[L7it] word lost: Bonjour
+
+[L7it] walked past the golden word without reading it
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.15 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.90 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_lina stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_salma stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_oued stateHash=1432961145 normTime=1.897 stateSpeed=1.00 speedParam=0.00 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_mehdi stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_karim stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_omar stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_joundy stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_larbi stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_bennis stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
+
+[L7it] animstate Cast_fatima stateHash=81563449 normTime=3.543 stateSpeed=1.00 speedParam=0.42 ctrl=Oued avatarHuman=True
