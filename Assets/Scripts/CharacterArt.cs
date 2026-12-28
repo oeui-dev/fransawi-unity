@@ -978,6 +978,12 @@ namespace L7it
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
+            // The copy of the prefab we instantiated to bake from is destroyed at the END of the
+            // frame, and until then its own renderers are live. `hairscene` in build 20 counted
+            // 58-65 hair renderers in the scene against roughly 20 that any character should own,
+            // so the copies are surviving and floating. Switch them off before the deferred
+            // destroy, so the frame they live in cannot show them.
+            foreach (var rr in inst.GetComponentsInChildren<Renderer>(true)) rr.enabled = false;
             Object.Destroy(inst);
             // Build 11 put hair on every character and no frame ever showed any. This line says
             // what the hair object actually became: how many renderers it carries, what material
@@ -1343,12 +1349,7 @@ namespace L7it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
             holder.transform.localPosition = Vector3.zero;
-            // The cloth is authored in body-MESH space, the hair in the renderer's rotated space:
-            // an identity local rotation therefore turns the hijab with the character and lands it
-            // up and to the left of the skull. Cancelling the renderer's rotation puts the cloth
-            // where its own vertices say. This is the artist's own cheap test, not the proper fix
-            // (building the mesh in the renderer's space); the plate decides whether it holds.
-            holder.transform.localRotation = Quaternion.Inverse(body.transform.rotation);
+            holder.transform.localRotation = Quaternion.identity;
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] hijabout world=" + holder.transform.position.ToString("F3")
                       + " body=" + body.transform.position.ToString("F3")
@@ -1453,9 +1454,7 @@ namespace L7it
             // off the head - the three cream objects floating above the cast sheet.
             holder.transform.SetParent(body.transform, false);
             holder.transform.localPosition = Vector3.zero;
-            // Same one-line correction as the hijab: the turban's vertices are in body-mesh space,
-            // so the renderer's own rotation has to be cancelled or the wrap tilts off the crown.
-            holder.transform.localRotation = Quaternion.Inverse(body.transform.rotation);
+            holder.transform.localRotation = Quaternion.identity;
             holder.transform.localScale = Vector3.one;
             Debug.Log("[L7it] turban " + colour.ToString() + " r=" + r.ToString("F3") + " c=" + c.ToString("F3"));
         }

@@ -533,7 +533,10 @@ namespace L7it
             // The road surface is a warm light paving set, not asphalt: a medina lane, and the
             // plate is judged on how the light lands on it. Own prefix so it takes the road slot
             // rather than the PavingStones branch above, which is the pavement.
-            else if (name.StartsWith("RoadStone")) { s.Slot = "road"; s.Scale = 0.33f; s.Smooth = 0.28f; s.Bump = 1.0f; }
+            // The slot is "roadstone", not "road": SlotTexture tries Art2D/Surfaces/film_<slot> first,
+            // and film_road is in the tree at 0.0804 linear, so a slot named "road" never reaches
+            // the paving that was fetched for it. The measurement in Surfaces() caught that.
+            else if (name.StartsWith("RoadStone")) { s.Slot = "roadstone"; s.Scale = 0.33f; s.Smooth = 0.28f; s.Bump = 1.0f; }
             else if (name.StartsWith("PavingStones")) { s.Slot = "paving"; s.Scale = 0.33f; s.Smooth = 0.30f; s.Bump = 1.0f; }
             else if (name.StartsWith("Cobble")) { s.Slot = "cobble"; s.Scale = 0.55f; s.Smooth = 0.22f; s.Bump = 1.0f; }
             else if (name.StartsWith("Bricks097")) { s.Slot = "brick"; s.Scale = 0.50f; s.Smooth = 0.18f; s.Bump = 1.0f; }
@@ -702,7 +705,7 @@ namespace L7it
             // colour was set to, are two of the four numbers that decide how light the surface is.
             Debug.Log("[L7it] road material " + roadM[0].name
                       + " tint=" + roadM[0].color.r.ToString("F2") + "/" + roadM[0].color.g.ToString("F2") + "/" + roadM[0].color.b.ToString("F2")
-                      + " (four tints " + roadM[0].color.r.ToString("F2") + ".." + roadM[3].color.r.ToString("F2") + ", slot road, set PavingStones138)");
+                      + " (four tints " + roadM[0].color.r.ToString("F2") + ".." + roadM[3].color.r.ToString("F2") + ", slot roadstone, set PavingStones138)");
             var walk = Mats.Tinted("PavingStones152_v0", new Color(0.80f, 0.77f, 0.71f));
             var derb = Mats.Tinted("Cobble001_v0", new Color(0.80f, 0.73f, 0.62f));
 
@@ -812,11 +815,11 @@ namespace L7it
             // The road is the surface the plates are judged on, so its albedo is measured here
             // rather than argued about: mean linear luma of the texture the road materials
             // actually got, Rec.709 weights, read back off the GPU.
-            var roadTex = SlotTexture("road");
+            var roadTex = SlotTexture("roadstone");
             if (roadTex == null)
-                Debug.Log("[L7it] road albedo slot=road MISSING: no Textures/Slots/env_road - the road keeps its material tint only");
+                Debug.Log("[L7it] road albedo slot=roadstone MISSING: no Textures/Slots/env_roadstone - the road keeps its material tint only");
             else
-                Debug.Log("[L7it] road albedo slot=road tex=" + roadTex.name + " " + roadTex.width + "x" + roadTex.height
+                Debug.Log("[L7it] road albedo slot=roadstone tex=" + roadTex.name + " " + roadTex.width + "x" + roadTex.height
                           + " luma=" + MeanLinearLuma(roadTex).ToString("F4") + " (linear Rec.709, measured on the assigned texture)");
         }
 

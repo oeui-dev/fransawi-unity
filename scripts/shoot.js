@@ -233,7 +233,7 @@ async function main() {
     try {
       await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' });
     } catch (e) { console.log('plate marker failed for ' + name + ': ' + (e && e.message)); }
-    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
+    const r = await grab(name);
     const buf = Buffer.from(r.data, 'base64');
     fs.writeFileSync(path.join(out, name + '.jpg'), buf);
     plateHash[name] = crypto.createHash('md5').update(buf).digest('hex');
@@ -246,6 +246,19 @@ async function main() {
     }
     console.log('shot ' + name + ' ' + buf.length + ' bytes');
     return true;
+  };
+  // A screenshot that never returns is how a frozen page takes the whole run: build 21 sat for
+  // thirty minutes after its thirteenth plate. Every frame now has its own 60 s clock. A frame
+  // that is merely slow gets one retry at 120 s before the plate is called failed, because under
+  // software rendering a frame legitimately takes up to two minutes and a 60 s cap alone would
+  // fail good plates.
+  const grab = async (label) => {
+    try {
+      return await withTimeout(send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }), 60000, 'screenshot ' + label);
+    } catch (e) {
+      console.log('screenshot ' + label + ' did not return in 60 s (' + (e && e.message) + ') - one retry at 120 s');
+      return await withTimeout(send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }), 120000, 'screenshot ' + label + ' retry');
+    }
   };
   // A plate that never comes back must not take the run with it. Three builds in a row were killed
   // at the job's cap with nothing to show; a plate that stalls now says so and the run moves on.
@@ -278,7 +291,7 @@ async function main() {
   // F5 was missing here, so every press of it went out with windowsVirtualKeyCode 0 and Unity
   // dropped it: the crossing camera was never set on any build, and the burst was judged against
   // a camera nobody had asked for. F1..F5 are 112..116; the digits are 48+n.
-  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116 };
+  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   function codeOf(k) {
@@ -313,7 +326,7 @@ async function main() {
       if (!WANT.has(name)) continue;
       lastName = name;
       try { await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' }); } catch (e) { }
-      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
+      const r = await grab(name);
       const buf = Buffer.from(r.data, 'base64');
       fs.writeFileSync(path.join(out, name + '.jpg'), buf);
       burstHash[name] = crypto.createHash('md5').update(buf).digest('hex');
@@ -343,7 +356,10 @@ async function main() {
   await keyDown('w'); await sleep(1600); await keyUp('w'); await sleep(900);
   await shot('16-day-hud');
 
-  // 2. the cast sheet
+  // 2. the cast sheet. Key 9 is the lineup's, and nothing else may claim it: build 21 bound the
+  // shaded-lane camera to 9, so this press set that camera instead, the lineup plate came out as
+  // a street view with one dark figure in it, and the only frame that can judge the skin path was
+  // unusable. The shaded-lane plate is on F6 now.
   await press('9');
   await sleep(4500);
   await shot('00-cast-sheet');
@@ -378,12 +394,13 @@ async function main() {
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
     }
     await press(key);
-    let now = await waitForCam(c => camGround(c) === String(expectGround) && c !== ref, 30000);
-    if (!now) {
-      console.log('pose ' + label + ': nothing from ' + key + ' in 30 s, pressing again');
-      await press(key);
-      now = await waitForCam(c => camGround(c) === String(expectGround) && c !== ref, 30000);
-    }
+    // One wait, not two. Build 21 pressed every pose key twice and still declared all four
+    // unmeasured, while the plates underneath came out on exactly the right camera - the line
+    // arrives late, not never, and the second press bought nothing but another minute. A camera
+    // line that already says what we asked for is the answer, even if it is the one we started
+    // from: `c !== ref` threw away the commonest correct case, a pose that was already set.
+    let now = await waitForCam(c => camGround(c) === String(expectGround), 90000);
+    if (!now && camGround(lastCam) === String(expectGround)) now = lastCam;
     if (!now) {
       camUnknown.push('pose-' + label);
       unmeasured.push('pose-' + label + ' (no camera line with ground=' + expectGround + ' within 30 s of key ' + key + ')');
@@ -401,7 +418,7 @@ async function main() {
   // Eye height on the centreline, three-quarter onto the shaded side of the lane. Every other
   // ground pose looks at the sunlit half or down the road, so the surface the plates are
   // judged on had no view of its own. Key 9, ground=5.
-  if (WANT.has('09-ground-shade')) { await poseTo('9', 'ground-shade', 5, false); await shot('09-ground-shade'); }
+  if (WANT.has('09-ground-shade')) { await poseTo('F6', 'ground-shade', 5, false); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
   if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('F4'); await sleep(400); }

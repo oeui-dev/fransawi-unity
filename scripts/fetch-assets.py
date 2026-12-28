@@ -159,7 +159,7 @@ ENV_SLOTS = [
     ("plaster",  "Plaster007"),
     ("tiles",    "Tiles007"),
     ("asphalt",  "Asphalt033"),
-    ("road",     "PavingStones138"),
+    ("roadstone", "PavingStones138"),
     ("paving",   "PavingStones152"),
     ("cobble",   "PavingStones131"),
     ("brick",    "Bricks097"),

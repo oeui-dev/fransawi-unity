@@ -93,7 +93,9 @@ namespace L7it
             // 5 is the shaded-lane plate: eye height on the centreline, three-quarter onto the
             // shaded side of the lane. Every other ground pose looks at the sunlit half or down
             // the road, so the surface the plates are judged on had no view of its own.
-            if (Input.GetKeyDown(KeyCode.Alpha9)) GroundShot = 5;
+            // F6, not 9: the capture presses 9 to raise the cast sheet's lineup, and binding this
+            // to 9 made the lineup plate a street view instead.
+            if (Input.GetKeyDown(KeyCode.F6)) GroundShot = 5;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
