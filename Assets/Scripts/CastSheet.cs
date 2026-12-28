@@ -50,6 +50,15 @@ namespace L7it
             Game.Player.FreezeCamera(origin + new Vector3(0f, 1.58f, 7.4f), origin + new Vector3(0f, 1.02f, 0f), 34f);
             if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
             IsOpen = true;
+            // The capture reads this line to prove the camera is where the lineup is. Build 21
+            // built and showed the lineup, then photographed it from y = 1.58 - a street camera -
+            // because PlayerRig does not tick while the lineup is up, so no [L7it] cam line ever
+            // described this camera and the harness inherited the previous plate's. The lineup
+            // stages at y = 400 and a camera below y = 100 cannot contain it, so this plate asserts
+            // on this number instead of being exempt from the rule that caught everything else.
+            Debug.Log("[L7it] castsheet cam pos=" + cam.transform.position.ToString("F3")
+                      + " fov=" + cam.fieldOfView.ToString("F1")
+                      + " lineup=" + Lineup.Length + " staged=400");
             Debug.Log("[L7it] lineup shown, six=" + Lineup.Length);
         }
 

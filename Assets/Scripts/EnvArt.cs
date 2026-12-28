@@ -815,12 +815,34 @@ namespace L7it
             // The road is the surface the plates are judged on, so its albedo is measured here
             // rather than argued about: mean linear luma of the texture the road materials
             // actually got, Rec.709 weights, read back off the GPU.
-            var roadTex = SlotTexture("roadstone");
-            if (roadTex == null)
-                Debug.Log("[L7it] road albedo slot=roadstone MISSING: no Textures/Slots/env_roadstone - the road keeps its material tint only");
-            else
-                Debug.Log("[L7it] road albedo slot=roadstone tex=" + roadTex.name + " " + roadTex.width + "x" + roadTex.height
-                          + " luma=" + MeanLinearLuma(roadTex).ToString("F4") + " (linear Rec.709, measured on the assigned texture)");
+            // A single luma for the slot is not enough: if only some of the road renderers got the
+            // paving and the rest fell back, one number describes a surface that is half one
+            // texture and half another, and reads as authoritative anyway. Count the renderers,
+            // group them by the texture they actually carry, and measure each group.
+            int roadRends = 0;
+            var roadGroups = new Dictionary<string, int>();
+            for (int i = 0; i < rends.Length; i++)
+            {
+                var rm = rends[i].sharedMaterial;
+                if (rm == null || rm.name == null || !rm.name.StartsWith("RoadStone")) continue;
+                roadRends++;
+                var rt2 = rm.HasProperty("_MainTex") ? rm.mainTexture : null;
+                string key = rt2 == null ? "none" : rt2.name;
+                int had;
+                roadGroups.TryGetValue(key, out had);
+                roadGroups[key] = had + 1;
+            }
+            Debug.Log("[L7it] road albedo renderers=" + roadRends + " materials=" + roadGroups.Count + " groups=" + roadGroups.Count);
+            if (roadRends == 0)
+                Debug.Log("[L7it] road albedo slot=roadstone NO RENDERERS: no MeshRenderer carries a RoadStone material");
+            foreach (var kv in roadGroups)
+            {
+                // Measure the texture this group actually carries, not the one the slot meant to give it.
+                var gtex = Resources.Load<Texture2D>("Textures/Slots/" + kv.Key);
+                if (gtex == null) gtex = SlotTexture("roadstone");
+                Debug.Log("[L7it] road albedo group tex=" + kv.Key + " renderers=" + kv.Value
+                          + " luma=" + MeanLinearLuma(gtex).ToString("F4") + " (linear Rec.709, measured on the texture that group carries)");
+            }
         }
 
         // ---------------------------------------------------------------- graffiti

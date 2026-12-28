@@ -96,6 +96,11 @@ namespace L7it
             // F6, not 9: the capture presses 9 to raise the cast sheet's lineup, and binding this
             // to 9 made the lineup plate a street view instead.
             if (Input.GetKeyDown(KeyCode.F6)) GroundShot = 5;
+            // 6 is the walk camera: it stands 3.2 m behind and 0.9 m to the side of a pedestrian
+            // in trousers and looks at their hips. Every character in the cast wears a djellaba to
+            // the ankles, so no plate in thirteen builds showed a foot, a knee or a stride, and
+            // the crowd's 1.25 m/s clip speed has never been measured against the ground.
+            if (Input.GetKeyDown(KeyCode.F7)) GroundShot = 6;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
@@ -257,11 +262,43 @@ namespace L7it
                     Cam.fieldOfView = 50f;
                     return;
                 }
+                if (GroundShot == 6)
+                {
+                    // Follow a pedestrian, not a cast member: the crowd is the only thing in the
+                    // street whose legs are visible. The camera sits behind and to the side so the
+                    // planted foot is against the road, which is what tells a stride from a skate.
+                    var pedGo = GameObject.Find("Cast_ped_hoodie");
+                    if (pedGo == null) pedGo = GameObject.Find("Cast_ped_jeans");
+                    if (pedGo == null) pedGo = GameObject.Find("Cast_ped_");
+                    if (pedGo != null)
+                    {
+                        Vector3 pf = pedGo.transform.forward;
+                        pf.y = 0f;
+                        if (pf.sqrMagnitude < 0.01f) pf = Vector3.forward;
+                        pf.Normalize();
+                        Vector3 ps = Vector3.Cross(Vector3.up, pf);
+                        Vector3 cp = pedGo.transform.position - pf * 3.2f + ps * 0.9f + Vector3.up * 1.55f;
+                        Cam.transform.position = cp;
+                        Cam.transform.rotation = Quaternion.LookRotation(pedGo.transform.position + Vector3.up * 0.95f - cp);
+                        Cam.fieldOfView = 42f;
+                        return;
+                    }
+                    // No pedestrian to follow: fall back to the ground-centre camera rather than
+                    // leaving the lens wherever the last plate put it.
+                    Cam.transform.position = new Vector3(0f, 1.10f, -18f);
+                    Cam.transform.rotation = Quaternion.Euler(3f, 0f, 0f);
+                    Cam.fieldOfView = 55f;
+                    return;
+                }
                 if (GroundShot == 5)
                 {
+                    // 65 degrees of yaw put the lens on the right-hand facade and filled the frame
+                    // with plaster. The lane runs along z, so looking down it is yaw 0; a lean of
+                    // 20 degrees onto the shaded side shows that face without losing the road, and
+                    // 12 degrees of pitch puts the surface in the lower half.
                     Cam.transform.position = new Vector3(0f, 1.58f, -30f);
-                    Cam.transform.rotation = Quaternion.Euler(8f, 65f, 0f);
-                    Cam.fieldOfView = 60f;
+                    Cam.transform.rotation = Quaternion.Euler(12f, 20f, 0f);
+                    Cam.fieldOfView = 65f;
                     return;
                 }
                 if (GroundShot == 3)
@@ -277,10 +314,15 @@ namespace L7it
                 // byte-identical), because nothing that moves is ever in that frame. Same spot,
                 // same alley, now at eye height and yawed 30 degrees onto the mouth at
                 // x = -3.42, z = -50, so the cast crosses it and the sunlit lane is behind them.
-                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(-8f, 1.55f, -58f);
+                // The derb opening spans z = -61 to -55 in the side=-1 facade and runs 13 m back
+                // in -x, so the alley's axis is x and its centreline is z = -58. Yaw 90 looks
+                // along that axis toward the mouth and the sunlit lane; yaw 30 (build 21) looked
+                // at the alley's own side wall. This stands 3.5 m inside the mouth, on the
+                // centreline, at eye height, with a wider lens so the mouth fills the frame.
+                Vector3 gp = GroundShot == 1 ? new Vector3(0f, 1.10f, -18f) : new Vector3(-7f, 1.55f, -58f);
                 Cam.transform.position = gp;
-                Cam.transform.rotation = GroundShot == 1 ? Quaternion.Euler(3f, 0f, 0f) : Quaternion.Euler(2f, 30f, 0f);
-                Cam.fieldOfView = GroundShot == 1 ? 55f : 50f;
+                Cam.transform.rotation = GroundShot == 1 ? Quaternion.Euler(3f, 0f, 0f) : Quaternion.Euler(2f, 90f, 0f);
+                Cam.fieldOfView = GroundShot == 1 ? 55f : 60f;
                 return;
             }
 

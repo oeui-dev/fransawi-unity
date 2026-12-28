@@ -184,7 +184,7 @@ async function main() {
   // build spent tonight proved that by dying on the clock. --plates=ci8 is the set that proves what
   // the frames cannot show by themselves; --plates=full renders everything, off CI, with time.
   const PLATE_SETS = {
-    ci8: '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,09-ground-shade,'
+    ci8: '16-day-hud,00-cast-sheet,01-spawn,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,'
        + '08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5,10-beat-matin,12-beat-omar',
     full: '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
         + '07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5',
@@ -195,7 +195,7 @@ async function main() {
     process.exit(2);
   }
   const WANT = new Set((process.env.SHOT_FRAMES || PLATE_SETS[platesArg] ||
-    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
+    '16-day-hud,00-cast-sheet,01-spawn,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
   console.log('plate set: ' + (platesArg || 'default') + ' (' + WANT.size + ' frames)');
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
@@ -204,6 +204,9 @@ async function main() {
   // to spare: the street pass always completes, the optional passes only run when they fit.
   const DEADLINE = Date.now() + 1650000;
   const left = () => DEADLINE - Date.now();
+  // 00-cast-sheet sets its own camera (CastSheet.cs FreezeCamera) and PlayerRig does not tick
+  // while the lineup is up, so it is the one plate that can never have a [L7it] cam line.
+  const CAST_SHEET = '00-cast-sheet';
   const shotInner = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
     lastName = name;
@@ -225,8 +228,38 @@ async function main() {
       const wait = lastCam ? 20000 : 60000;
       const c = await waitForCam(() => true, wait);
       if (!c) {
-        if (lastCam) console.log('no new cam line for ' + name + ' in ' + (wait / 1000) + ' s; inheriting ' + lastCam);
-        else { camUnknown.push(name); console.log('camera unreadable for ' + name + ' (no [L7it] cam line at all)'); }
+        // A plate with no camera line of its own is not a plate, it is the previous camera with a
+        // new name. Build 21 published thirteen of those - nine of them the derb camera inside a
+        // plaster wall, and 09-ground-shade asked for ground=5 and got ground=2 - because an
+        // inherited reading was only a note. It still publishes the file (a frame that exists is
+        // worth having) but it now fails the run, so a wrong picture is loud instead of green.
+        // 00-cast-sheet is the one exemption: CastSheet sets that camera itself and PlayerRig does
+        // not tick while the lineup is up, so no [L7it] cam line can ever arrive for it.
+        if (name === CAST_SHEET) {
+          // The cast sheet is not exempt, it is asserted. CastSheet prints its own camera as
+          // `[L7it] castsheet cam pos=(x, y, z)`; the lineup stages at y = 400 and a camera below
+          // y = 100 cannot contain it. Build 21 built and showed the lineup and then photographed
+          // it from y = 1.58, which is how a shopfront has been filed as a cast sheet every round.
+          const m = /castsheet cam pos=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/.exec(gameLog.join('\n'));
+          const cy = m ? parseFloat(m[2]) : null;
+          if (cy === null) {
+            failed.push(name + ' (no castsheet cam line: cannot prove the camera is at the lineup)');
+            console.error('SHOT FAILED ' + name + ': no [L7it] castsheet cam line - the lineup camera cannot be verified');
+          } else if (cy < 100) {
+            failed.push(name + ' (camera y=' + cy + ', the lineup stages at y=400)');
+            console.error('SHOT FAILED ' + name + ': camera y=' + cy + ' cannot contain a lineup staged at y=400');
+          } else {
+            console.log('castsheet camera verified: y=' + cy);
+          }
+        } else if (lastCam) {
+          camUnknown.push(name);
+          failed.push(name + ' (no camera line of its own; inherited ' + lastCam + ')');
+          console.error('SHOT FAILED ' + name + ': no camera line arrived in ' + (wait / 1000) + ' s, the plate is the previous camera: ' + lastCam);
+        } else {
+          camUnknown.push(name);
+          failed.push(name + ' (no camera line at all)');
+          console.error('SHOT FAILED ' + name + ': no [L7it] cam line at all');
+        }
       }
     } catch (e) { console.log('vis key failed for ' + name); }
     // A marker in the page console before every frame.
@@ -291,7 +324,7 @@ async function main() {
   // F5 was missing here, so every press of it went out with windowsVirtualKeyCode 0 and Unity
   // dropped it: the crossing camera was never set on any build, and the burst was judged against
   // a camera nobody had asked for. F1..F5 are 112..116; the digits are 48+n.
-  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117 };
+  const KEYCODES = { w: 87, a: 65, s: 83, d: 68, f: 70, e: 69, '1': 49, '2': 50, '3': 51, '7': 55, '8': 56, '9': 57, Escape: 27, Shift: 16, F2: 113, F3: 114, F4: 115, F5: 116, F6: 117, F7: 118 };
   const keyDown = async (k) => send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   const keyUp = async (k) => send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: codeOf(k), windowsVirtualKeyCode: KEYCODES[k] || 0, nativeVirtualKeyCode: KEYCODES[k] || 0 });
   function codeOf(k) {
@@ -437,6 +470,16 @@ async function main() {
     camUnknown.push('burst');
   }
   await burst('08-cross', 6, 150);
+
+  // The walk pair. Thirteen plates went by with every character in a djellaba to the ankles, so
+  // no foot, knee or stride was ever visible and the crowd's 1.25 m/s clip speed has never been
+  // checked against the ground. This follows a pedestrian in trousers from 3.2 m behind and 0.9 m
+  // to the side and takes two frames 150 ms apart: a planted foot either holds or skates.
+  if (WANT.has('13-walk-0')) {
+    await poseTo('F7', 'walk', 6, false);
+    await burst('13-walk', 2, 150);
+    await press('F4'); await sleep(400);
+  }
   // F4, not a second F5: F5 is absolute now, so pressing it again would leave the crossing camera
   // on for whatever comes next. F4 is the unconditional way out.
   await press('F4'); await sleep(400);
@@ -519,7 +562,7 @@ async function main() {
     const distinctCams = new Set(cams);
     const distinctHashes = new Set(burstNames.map(n => burstHash[n]));
     for (const n of burstNames) console.log('  burst ' + n + ' md5=' + burstHash[n] + ' ' + (burstCam[n] || 'cam unknown'));
-    const notCrossing = burstNames.filter(n => !/ground=4\b/.test(burstCam[n] || ''));
+    const notCrossing = burstNames.filter(n => n.indexOf('08-cross') === 0 && !/ground=4\b/.test(burstCam[n] || ''));
     if (notCrossing.length) {
       // A frame from the wrong pose is still a frame. After six builds without one, a plate that can
       // be looked at is worth more than a plate that satisfies an assertion: the burst annotates and

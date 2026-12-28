@@ -978,6 +978,12 @@ namespace L7it
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
+            // On, explicitly. QA read 81 of 81 hairdraw lines as visibleAtBuild=False and called it a
+            // renderer switch; isVisible is "a camera drew this in the last frame", so it is always
+            // false on the frame an object is created, and the same probe logged visible=True in
+            // build 19. This line is a no-op if the renderer is already enabled - it is here so the
+            // question is settled rather than argued, and the next hairdraw line prints enabled=True.
+            mr.enabled = true;
             // The copy of the prefab we instantiated to bake from is destroyed at the END of the
             // frame, and until then its own renderers are live. `hairscene` in build 20 counted
             // 58-65 hair renderers in the scene against roughly 20 that any character should own,
