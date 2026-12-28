@@ -14,7 +14,7 @@ namespace L7it
 
         // camera rig
         public float Yaw = 0f;
-        public float Pitch = 26f;
+        public float Pitch = 18f;
         public float Dist = 3.2f;
         int _logFrames;
         public float Height = 2.45f;
