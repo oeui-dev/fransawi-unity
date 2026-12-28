@@ -378,12 +378,23 @@ jobs:
 
       - name: Unpack the project over the tree
         run: |
-          # The upload is split into parts that share one prefix and sort in order, so the project
-          # can stay under the 25 MiB upload cap. Only that family is unpacked: the branch still
-          # carries forty older zips, and unpacking those would resurrect scripts that were deleted.
-          FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V)
-          if [ -z "$FILES" ]; then FILES=$(ls -1 project*.zip 2>/dev/null | sort -V | tail -1); fi
-          if [ -z "$FILES" ]; then echo "no project zip"; exit 0; fi
+          # Only the parts that arrived in THIS push. The branch still carries sixty-odd zips from
+          # earlier rounds, and unpacking every zip in the tree re-applies their stale files: on
+          # build 9 that reverted EnvArt.cs to the version before the road tint and the awning
+          # clamps, and PlayerRig.cs to the version before the visible= count and the derb pose,
+          # because the newer parts that had fixed those files were dropped and the older parts
+          # that still held the old copies were not. The tree is the record now; a part only ever
+          # adds to it once, on the push that brings it.
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git rev-parse HEAD^ 2>/dev/null) || BASE=""
+          fi
+          if [ -n "$BASE" ]; then
+            FILES=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'project*.zip' 2>/dev/null | sort -V)
+          else
+            FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V | tail -1)
+          fi
+          if [ -z "$FILES" ]; then echo "no new project zip in this push; the tree is already the record"; exit 0; fi
           rm -rf /tmp/proj && mkdir -p /tmp/proj
           # Filenames can contain spaces (GitHub renames a duplicate upload to "name (2).zip"), and
           # an unquoted $FILES splits on them, which silently skipped every part after the space.
@@ -395,6 +406,15 @@ jobs:
           n=$(find /tmp/proj -type f | wc -l)
           echo "unpacked $n files from $(echo "$FILES" | wc -l) zips"
           [ "$n" -gt 0 ] || { echo "::error::the unpack produced no files at all"; exit 1; }
+          # What this push actually wrote, by hash, whether or not anything looks wrong. A revert
+          # then shows up in the log of the build that did it instead of three builds later, when
+          # a frame looks wrong and nobody can say which part moved the file.
+          ( cd /tmp/proj && find . -type f | sort | sed 's|^\./||' | while IFS= read -r f; do
+              printf '%s  %s\n' "$(md5sum "$f" | cut -d' ' -f1)" "$f"
+            done ) > /tmp/partmd5.txt
+          echo "files written by this push:"
+          cat /tmp/partmd5.txt
+          { echo "### Files written by this push's parts"; echo ""; echo '```'; cat /tmp/partmd5.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p LegacyStory
           moved=0
           for f in Assets/Scripts/*.cs; do
@@ -443,19 +463,17 @@ jobs:
       - name: Drop the superseded project zips
         continue-on-error: true
         run: |
-          # Forty-odd zips from earlier pushes make the branch listing unreadable and every one of
-          # them is a future stale-zip trap. The current family stays; the rest go.
+          # Every part zip goes, not just the three-digit ones. Once a part has been unpacked into
+          # the tree the tree is the record, and a zip left behind is a file waiting to be
+          # re-applied over a later fix. Keeping the one- and two-digit parts is what reverted
+          # EnvArt.cs and PlayerRig.cs on build 9.
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
           kept=0; dropped=0
           for f in project*.zip; do
             [ -e "$f" ] || continue
-            case "$f" in
-              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9].zip) kept=$((kept+1)) ;;
-              project-zzzzzzzzzzzzzzzzzzzzzzz[0-9][0-9].zip) kept=$((kept+1)) ;;
-              *) git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f" ;;
-            esac
+            git rm -q "$f" && dropped=$((dropped+1)) || rm -f "$f"
           done
-          echo "kept $kept current parts, dropped $dropped superseded zips"
+          echo "dropped $dropped part zips; the tree is now the only record"
           git commit -m "ci: drop the superseded project zips [skip ci]" || echo "nothing to drop"
           git push origin street3d
