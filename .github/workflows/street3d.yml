@@ -303,6 +303,23 @@ jobs:
       - name: Add it to the l7it-pages branch
         run: |
           mv collect-web /tmp/collect-web
+          # GitHub refuses any file over 100 MB, and the WebGL data file is now far past that, so
+          # this push cannot succeed and used to turn a green capture into a red run. The preview
+          # link is a convenience, not the build: say plainly that it is stale and carry on, so a
+          # red run always means the game broke and never that the upload was too big.
+          DATA_BYTES=$(stat -c %s /tmp/collect-web/Build/WebGL.data 2>/dev/null || echo 0)
+          echo "web data: $DATA_BYTES bytes"
+          if [ "$DATA_BYTES" -gt 95000000 ]; then
+            echo "::warning::web preview NOT published: Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit"
+            {
+              echo "### Web preview not published"
+              echo ""
+              echo "Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit, so the"
+              echo "l7it-pages push was skipped. The preview link still serves the last build that fitted:"
+              echo "https://oeui-dev.github.io/fransawi-unity/"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           ls -la /tmp/collect-web | head -20
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
