@@ -1,0 +1,13 @@
+play pass: INCOMPLETE
+seconds of play: unknown
+player walked: unknown
+camera followed: unknown
+camera after turn: unknown
+state at start: no telemetry line
+state after walk: no telemetry line
+state after turn: no telemetry line
+state after interact: no telemetry line
+exceptions: 0
+first exception: none
+frames: play-0-start 147113 b md5=7e9aadf062df037a457692db36c89bcb | play-1-walk 149468 b md5=e0fed0a5006c5b182cae8c4f28879021 | play-2-turn 149268 b md5=b1ab1cd20ce86ee6efc7945ca07f28a5 | play-3-interact 149268 b md5=b1ab1cd20ce86ee6efc7945ca07f28a5
+why: the player never printed a telemetry line - the play flag never reached it

@@ -1,0 +1,6 @@
+05-ground-centre  c3373c32839caba5e640b2a888c88c7c  cam pos=(0.000, 1.100, -18.000) rot=(3.00, 0.00, 0.00) fov=55.0 ground=1 frozen=False
+
+16-day-hud  351afbcf67cfadc9adfd97e38285745a  cam pos=(0.000, 2.506, -45.671) rot=(18.00, 0.01, 0.00) fov=55.0 ground=0 frozen=False
+
+00-cast-sheet  8c231e5c8bea350ab9e32b6a8651523a  cam pos=(0.000, 2.506, -45.671) rot=(18.00, 0.01, 0.00) fov=55.0 ground=0 frozen=False
+
