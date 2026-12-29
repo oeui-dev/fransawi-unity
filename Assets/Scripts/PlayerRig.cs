@@ -4,6 +4,14 @@ namespace L7it
 {
     public class PlayerRig : MonoBehaviour
     {
+        #if UNITY_WEBGL && !UNITY_EDITOR
+        // The pose bridge: l7it.jslib supplies L7itPoseGet, and the harness sets the pose from the
+        // page instead of pressing a key. This page stops accepting key events after four per load,
+        // so a keystroke is not a channel the capture can rely on.
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int L7itPoseGet();
+        int _lastJsPose = -1;
+        #endif
         public Transform Body;
         public Animator Anim;
         public Camera Cam;
@@ -159,6 +167,23 @@ namespace L7it
             // cast sheet freezes the camera, and that plate needs a count more than any other.
             // F2, not 0: CinematicLook binds Alpha0 to a cinematic closeup, so pressing 0 before
             // every plate would have posed the camera for every frame in the set.
+            // The pose bridge. This page stops accepting key events after four per page load - build 26
+            // and build 27 both show exactly four, then silence, with the hold length making no
+            // difference - so the capture cannot set a pose with a keyboard. window.l7itPose(n) sets a
+            // number in the page; l7it.jslib reads it back here and the same pose path runs, camera
+            // line and all. No focus, no dispatch, no frame timing.
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            int jsPose = L7itPoseGet();
+            if (jsPose >= 0 && jsPose != _lastJsPose)
+            {
+                _lastJsPose = jsPose;
+                int jsBefore = GroundShot;
+                GroundShot = jsPose;
+                if (GroundShot != jsBefore) _camPrint = true;
+                Debug.Log("[L7it] posejs " + jsPose + " -> ground=" + GroundShot
+                          + (GroundShot != jsBefore ? " (changed)" : " (no change)"));
+            }
+            #endif
             if (Input.GetKeyDown(KeyCode.F2))
             {
                 CountVisible();
