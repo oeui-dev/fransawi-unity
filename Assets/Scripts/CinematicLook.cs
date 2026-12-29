@@ -684,9 +684,14 @@ namespace L7it
 
         void SetAmbient(AmbientMode mode, Color sky, Color equator, Color ground, float intensity)
         {
+            // Also re-assert when something outside this file has changed the mode underneath us:
+            // CastSheet writes Flat and never restores it, and with only the cached fields compared
+            // the cached Trilight looked "already applied", so every later frame rendered Flat.
             if (mode == _ambMode
                 && Mathf.Approximately(intensity, _ambIntensity)
-                && sky == _ambSky && equator == _ambEquator && ground == _ambGround) return;
+                && sky == _ambSky && equator == _ambEquator && ground == _ambGround
+                && RenderSettings.ambientMode == mode
+                && Mathf.Approximately(RenderSettings.ambientIntensity, intensity)) return;
 
             _ambMode = mode; _ambIntensity = intensity;
             _ambSky = sky; _ambEquator = equator; _ambGround = ground;

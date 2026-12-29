@@ -398,6 +398,34 @@ async function main() {
   // So the key is HELD until the game acknowledges it. The page prints one posekey line per key
   // that reaches it, naming the key and the pose it produced; that line is the acknowledgement.
   // Release on the acknowledgement, or at 30 s, and log the hold and the frames that passed.
+  // The pose bridge. window.l7itPose is read once a frame by PlayerRig through l7it.jslib, so the
+  // pose is set without a keystroke. This exists because the page accepts exactly four key events
+  // per load and then goes deaf (build 26 and build 27, with 50 ms presses and with 12 s holds
+  // alike), which is why five pose plates in a row never had a camera of their own.
+  const poseViaBridge = async (n, label) => {
+    const s0 = poseSeq;
+    const f0 = frameSeq;
+    const t0 = Date.now();
+    try {
+      await send('Runtime.evaluate', { expression: 'window.l7itPose = ' + Number(n) + ';', returnByValue: true });
+    } catch (e) {
+      console.log('bridge ' + n + ' threw: ' + e.message);
+      return 'error';
+    }
+    let ack = null;
+    while (Date.now() - t0 < 120000) {
+      if (poseSeq > s0) { ack = lastPose; break; }
+      await sleep(250);
+    }
+    const heldMs = Date.now() - t0;
+    const frames = frameSeq - f0;
+    const route = ack ? 'bridge' : 'bridge-noack';
+    console.log('keyhold js' + n + ' (' + label + ') -> ' + route
+      + ' waited=' + heldMs + 'ms frames=' + frames
+      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no pose line in 120 s'));
+    return route;
+  };
+
   const pressUntilAck = async (k, label) => {
     const before = await activeTag();
     if (before.indexOf('CANVAS') !== 0) { await clickCentre(); await sleep(400); }
@@ -502,7 +530,7 @@ async function main() {
   // nothing prints nothing, which is the answer. F4 is pressed only for the beat poses, which
   // need the ground pose cleared first, and its own line is waited for before the pose key goes
   // out - F4 runs last in Tick, so a reset and a pose in one frame end as reset-only.
-  const poseTo = async (key, label, expectGround, clear) => {
+  const poseTo = async (key, label, expectGround, clear, bridgePose) => {
     let ref = lastCam;
     if (clear) {
       await pressUntilAck('Escape', label + '-clear');
@@ -510,7 +538,11 @@ async function main() {
       if (cleared) { lastCam = cleared; ref = cleared; }
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
     }
-    const route = await pressUntilAck(key, label);
+    // The bridge first when the pose has a GroundShot value; the key is the fallback, and on a
+    // page whose keyboard is dead the fallback is what used to fail silently.
+    let route = 'none';
+    if (bridgePose !== undefined && bridgePose !== null) route = await poseViaBridge(bridgePose, label);
+    if (route !== 'bridge') route = await pressUntilAck(key, label);
     // One wait, not two. Build 21 pressed every pose key twice and still declared all four
     // unmeasured, while the plates underneath came out on exactly the right camera - the line
     // arrives late, not never, and the second press bought nothing but another minute. A camera
@@ -532,12 +564,12 @@ async function main() {
   // build 20's thirteen frames were on disk and the run reported nothing, which is worse than
   // a red build because the plates could not be counted.
   try {
-  if (WANT.has('05-ground-centre')) { await poseTo('7', 'ground-centre', 1, false); await shot('05-ground-centre'); }
-  if (WANT.has('06-ground-derb')) { await poseTo('8', 'ground-derb', 2, false); await shot('06-ground-derb'); }
+  if (WANT.has('05-ground-centre')) { await poseTo('7', 'ground-centre', 1, false, 1); await shot('05-ground-centre'); }
+  if (WANT.has('06-ground-derb')) { await poseTo('8', 'ground-derb', 2, false, 2); await shot('06-ground-derb'); }
   // Eye height on the centreline, three-quarter onto the shaded side of the lane. Every other
   // ground pose looks at the sunlit half or down the road, so the surface the plates are
   // judged on had no view of its own. Key 9, ground=5.
-  if (WANT.has('09-ground-shade')) { await poseTo('5', 'ground-shade', 5, false); await shot('09-ground-shade'); }
+  if (WANT.has('09-ground-shade')) { await poseTo('5', 'ground-shade', 5, false, 5); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
   if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('Escape'); await sleep(400); }
@@ -577,7 +609,7 @@ async function main() {
   // checked against the ground. This follows a pedestrian in trousers from 3.2 m behind and 0.9 m
   // to the side and takes two frames 150 ms apart: a planted foot either holds or skates.
   if (WANT.has('13-walk-0')) {
-    await poseTo('6', 'walk', 6, false);
+    await poseTo('6', 'walk', 6, false, 6);
     await burst('13-walk', 2, 150);
     await press('Escape'); await sleep(400);
   }
