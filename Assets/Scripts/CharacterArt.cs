@@ -1004,6 +1004,14 @@ namespace L7it
             // so the copies are surviving and floating. Switch them off before the deferred
             // destroy, so the frame they live in cannot show them.
             foreach (var rr in inst.GetComponentsInChildren<Renderer>(true)) rr.enabled = false;
+            // Off is not enough. Object.Destroy only takes effect at the end of the frame, so the copy
+            // is alive - countable by hairscene and drawable by the camera - for the whole frame it was
+            // created in. Deactivating the GameObject takes it out of FindObjectsOfType and out of every
+            // camera in that same frame, while leaving the bake above on a live renderer, which is the
+            // only state BakeMesh is reliable in. DestroyImmediate would also work and is rejected on
+            // purpose: this runs inside the cast build, and destroying an object in the middle of an
+            // iteration is the kind of hazard that produces a build nobody can explain.
+            inst.SetActive(false);
             Object.Destroy(inst);
             // Build 11 put hair on every character and no frame ever showed any. This line says
             // what the hair object actually became: how many renderers it carries, what material

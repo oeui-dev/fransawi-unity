@@ -292,7 +292,11 @@ namespace L7it
                 // SphericalHarmonicsL2.Evaluate wants Color[] for its out parameter, not float[]
                 // (build 25 died on CS1503 at this line). The channels come back as linear floats,
                 // which is exactly what the luma wants.
-                var res = new Color[3];
+                // One result per direction, not three. Build 27 threw on every probe with
+                // "Length of the directions array and the results array must match", which is why every
+                // probe line in every build printed sh=-1.0000: the catch ran, the number was the
+                // sentinel, and the black wall was never measured at all.
+                var res = new Color[dirs.Length];
                 sh.Evaluate(dirs, res);
                 amb = 0.2126f * res[0].r + 0.7152f * res[0].g + 0.0722f * res[0].b;
             }
@@ -306,7 +310,18 @@ namespace L7it
                       + " sh=" + amb.ToString("F4")
                       + " ambMode=" + RenderSettings.ambientMode.ToString()
                       + " ambInt=" + RenderSettings.ambientIntensity.ToString("F2")
-                      + " ao=" + (m != null && m.HasProperty("_OcclusionStrength") ? m.GetFloat("_OcclusionStrength").ToString("F2") : "n/a"));
+                      + " ao=" + (m != null && m.HasProperty("_OcclusionStrength") ? m.GetFloat("_OcclusionStrength").ToString("F2") : "n/a")
+                      // Three numbers that separate a dark light from a white material lit badly from a
+                      // shared material mutated by another consumer. _Color is what the shader multiplies the
+                      // texture by; the texture name says whether the slot arrived at all; the instance id
+                      // says whether this wall shares one material instance with every other wall on the slot.
+                      + " col=" + (m != null && m.HasProperty("_Color") ? m.GetColor("_Color").ToString("F3") : "n/a")
+                      + " tex=" + (m != null && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") != null ? m.GetTexture("_MainTex").name : "none")
+                      // GetInstanceID() became a hard error in Unity 6.7 (CS0619, "use GetEntityId
+                      // instead"), and it is the reason builds 30, 31, 34, 35 and 36 never compiled.
+                      // The field only has to say whether two walls share one material instance, and
+                      // the object hash answers that without an API Unity has deprecated.
+                      + " matId=" + (m != null ? m.GetHashCode().ToString() : "none"));
         }
 
         // Every hair, hijab and turban holder in the scene, with its world y, next to the y of the
