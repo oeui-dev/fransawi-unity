@@ -241,10 +241,13 @@ async function main() {
       const lines = [];
       lines.push('plate set: ' + (platesArg || 'default') + '  wanted: ' + WANT.size + '  at ' + new Date().toISOString());
       lines.push('column 1: frame  column 2: outcome  column 3: detail');
+      let onDisk = new Set();
+      try { onDisk = new Set(fs.readdirSync(out).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4))); } catch (e) { }
       for (const n of Array.from(WANT)) {
         let outcome = 'not reached';
         let detail = '';
         if (plateHash[n]) { outcome = 'shot'; detail = plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'); }
+        else if (onDisk.has(n)) { outcome = 'shot'; detail = 'frame on disk, hash not recorded (killed mid-plate)'; }
         else if (WITHHELD.has(n)) { outcome = 'withheld'; detail = 'not taken by design'; }
         else {
           const f = failed.find(x => x.indexOf(n + ' ') === 0 || x.indexOf(n + ' (') === 0);
@@ -341,11 +344,14 @@ async function main() {
     } catch (e) { console.log('plate marker failed for ' + name + ': ' + (e && e.message)); }
     const r = await grab(name);
     const buf = Buffer.from(r.data, 'base64');
-    fs.writeFileSync(path.join(out, name + '.jpg'), buf);
     plateHash[name] = crypto.createHash('md5').update(buf).digest('hex');
     plateCam[name] = lastCam;
-    console.log('plate ' + name + ' md5=' + plateHash[name] + ' cam=' + (lastCam || 'unknown'));
+    fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+    // The record is written in the same tick as the frame, before anything else can be killed:
+    // build 40 left two walk frames on disk with no line in the record because the kill landed
+    // between the file write and the summary at the end of main.
     writeRecord();
+    console.log('plate ' + name + ' md5=' + plateHash[name] + ' cam=' + (lastCam || 'unknown'));
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);

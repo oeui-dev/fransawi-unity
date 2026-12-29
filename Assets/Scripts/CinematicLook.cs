@@ -781,6 +781,7 @@ namespace L7it
             else
             {
                 // Night and the interior keep the old flat path untouched.
+                Debug.Log("[L7it] look writes Flat for state=" + name + " ai=" + p.AmbientIntensity + " ambient=" + p.Ambient);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = p.AmbientTint * (p.Ambient * 3.2f);
             }

@@ -259,13 +259,12 @@ namespace L7it
         
         // Put it back at the end of the same method: the sheet is built and the scene gets its
         // own ambient back before anything else is rendered or probed.
+        // The rebuild that stood here was taken out: it cost frames and the probe still read
+        // sh=0.0032 with ambMode=Flat afterwards, so the probe was never this file's doing.
+        // What stands here now names the mode being restored, so the log says who wrote Flat.
+        Debug.Log("[L7it] castsheet restore mode=" + ambModeBefore + " light=" + ambLightBefore.r.ToString("F2"));
         RenderSettings.ambientMode = ambModeBefore;
         RenderSettings.ambientLight = ambLightBefore;
-        // Putting the mode back is not enough: the ambient probe is only rebuilt when Unity is
-        // told to, so a capture that runs before the next LateUpdate measures the cast sheet's
-        // near-zero probe against the real scene. That is the black half of build 37's frames:
-        // col white, tex present, ao 1.00, and sh=0.0032 where the renderer logged 0.183.
-        DynamicGI.UpdateEnvironment();
     }
 
         static void Build(Vector3 o)
@@ -345,13 +344,12 @@ namespace L7it
         
         // Put it back at the end of the same method: the sheet is built and the scene gets its
         // own ambient back before anything else is rendered or probed.
+        // The rebuild that stood here was taken out: it cost frames and the probe still read
+        // sh=0.0032 with ambMode=Flat afterwards, so the probe was never this file's doing.
+        // What stands here now names the mode being restored, so the log says who wrote Flat.
+        Debug.Log("[L7it] castsheet restore mode=" + ambModeBefore + " light=" + ambLightBefore.r.ToString("F2"));
         RenderSettings.ambientMode = ambModeBefore;
         RenderSettings.ambientLight = ambLightBefore;
-        // Putting the mode back is not enough: the ambient probe is only rebuilt when Unity is
-        // told to, so a capture that runs before the next LateUpdate measures the cast sheet's
-        // near-zero probe against the real scene. That is the black half of build 37's frames:
-        // col white, tex present, ao 1.00, and sh=0.0032 where the renderer logged 0.183.
-        DynamicGI.UpdateEnvironment();
     }
 
         // The frame has to carry the numbers: if a character is in the wrong place, the reason
