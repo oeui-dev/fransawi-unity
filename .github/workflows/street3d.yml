@@ -585,7 +585,7 @@ jobs:
           if [ -n "$BASE" ]; then
             FILES=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'project*.zip' 2>/dev/null | sort -V)
           else
-            FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz*.zip 2>/dev/null | sort -V | tail -1)
+            FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz-assets-*.zip 2>/dev/null | sort -V)
           fi
           if [ -z "$FILES" ]; then echo "no new project zip in this push; the tree is already the record"; exit 0; fi
           rm -rf /tmp/proj && mkdir -p /tmp/proj
