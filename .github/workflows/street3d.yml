@@ -1,4 +1,5 @@
 # Diagnostic trigger: this run exists so a red build hands us the editor log as an artifact.
+# Build 34 adds the runner's own diagnostics path, which is where the job output actually lives.
 name: Street3D
 
 on:
@@ -195,7 +196,16 @@ jobs:
           # The runner's own record of this job's output carries everything game-ci printed,
           # including the Unity log when the editor was told to write it to stdout. This is the
           # copy that survives when no file inside the build container comes back.
+          # The runner keeps its diagnostics next to _temp, not inside it: RUNNER_TEMP is
+          # /home/runner/work/_temp and the worker logs are in /home/runner/work/_diag, which is
+          # why run 159 uploaded a ci-logs artifact with nothing in it but the summary line.
           wlog=$(ls -t "$RUNNER_TEMP"/_diag/Worker_*.log 2>/dev/null | head -1)
+          if [ -z "$wlog" ]; then
+            wlog=$(ls -t "$(dirname "$RUNNER_TEMP")"/_diag/Worker_*.log 2>/dev/null | head -1)
+          fi
+          if [ -z "$wlog" ]; then
+            wlog=$(find /home/runner/work -maxdepth 3 -name 'Worker_*.log' 2>/dev/null | head -1)
+          fi
           if [ -n "$wlog" ]; then
             cp "$wlog" ci-logs/worker.log
             if [ -z "$log" ]; then
