@@ -10,9 +10,10 @@
 // focus, no CDP dispatch, no dependence on how long a frame takes. PlayerRig calls L7itPoseGet
 // each Tick and treats a new value exactly like a pose key: it sets GroundShot, prints its camera
 // line, and the plate is taken from the camera that line names.
-// Proves in the log that this file reached the build at all: if this line never appears, the
-// framework was compiled without the jslib and every bridge call is a stub returning zero.
-console.log('[L7it] jslib loaded');
+// A top-level var is fine here; a top-level console.log is not, because emscripten runs this file
+// through node to extract its symbols and reads the result as JSON.
+var _l7itSaidAlive = 0;
+var _l7itSaidPlay = 0;
 
 mergeInto(LibraryManager.library, {
   L7itPoseGet: function () {
@@ -25,9 +26,14 @@ mergeInto(LibraryManager.library, {
   // bridge would prove the bridge, not the game.
   L7itPlayGet: function () {
     var v = (typeof window.l7itPlay === 'number') ? window.l7itPlay : 0;
+    // Said once, on the first frame, from inside a function. A top-level console.log here looks
+    // harmless and is not: emscripten runs the js library through node to extract its symbols and
+    // reads the result as JSON, so anything that writes to stdout at load time corrupts that parse
+    // and the whole WebGL link fails with a JSONDecodeError. Build 54 died exactly that way.
+    if (!_l7itSaidAlive) { _l7itSaidAlive = 1; console.log('[L7it] jslib alive, play=' + v); }
     // Said once, the moment the flag is first seen from inside the library. Silence here while the
     // page reads back 1 means the game and the harness are not looking at the same window.
-    if (v !== 0 && !L7itPlayGet._said) { L7itPlayGet._said = 1; console.log('[L7it] jslib sees play=' + v); }
+    if (v !== 0 && !_l7itSaidPlay) { _l7itSaidPlay = 1; console.log('[L7it] jslib sees play=' + v); }
     return v;
   }
 });
