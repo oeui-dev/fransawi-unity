@@ -236,6 +236,7 @@ namespace L7it
             floor.transform.localScale = new Vector3(2.8f, 1f, 2.4f);
             var fr = floor.GetComponent<Renderer>();
             if (fr != null) fr.sharedMaterial = Mats.Flat("CastFloor", new Color(0.22f, 0.23f, 0.25f), 0.1f, 0f);
+            Cast3D.YCheck("castsheet-floor", floor, floor.transform.position, null);
 
             var back = GameObject.CreatePrimitive(PrimitiveType.Cube);
             var bc = back.GetComponent<Collider>(); if (bc != null) Object.Destroy(bc);
@@ -287,6 +288,7 @@ namespace L7it
             floor.transform.localScale = new Vector3(2.8f, 1f, 2.4f);
             var fr = floor.GetComponent<Renderer>();
             if (fr != null) fr.sharedMaterial = Mats.Flat("CastFloor", new Color(0.22f, 0.23f, 0.25f), 0.1f, 0f);
+            Cast3D.YCheck("castsheet-floor", floor, floor.transform.position, null);
 
             var back = GameObject.CreatePrimitive(PrimitiveType.Cube);
             var bc = back.GetComponent<Collider>(); if (bc != null) Object.Destroy(bc);
@@ -385,6 +387,7 @@ namespace L7it
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
             tm.color = highlight ? new Color(0.98f, 0.80f, 0.32f) : new Color(0.94f, 0.94f, 0.92f);
+            Cast3D.YCheck("castsheet-label", go, worldPos, null);
         }
     }
 

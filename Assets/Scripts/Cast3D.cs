@@ -511,7 +511,57 @@ namespace L7it
                 meshes.Append(mn).Append(';');
             }
             Debug.Log("[L7it] casttree " + look.id + " chain=" + chain + " renderers=" + nr + " meshes=" + meshes);
+            YCheck("cast3d", go, pos, plant);
             return go;
+        }
+
+        // One line per object: where it actually is, what its own renderers span, the ground it was
+        // asked to stand on, and the ground a ray finds under it at its own XZ. Build 43's cast sheet
+        // showed heads with no bodies and shadows away from the feet, and not one number in the log
+        // said how high anything was: the footplant line only fires once a character settles, and
+        // nothing at y=400 ever settled. This prints the height at the moment of creation, so the
+        // question "is it floating, or is it half-built" has an answer instead of a theory.
+        // It reads only. It moves nothing, fixes nothing and returns nothing.
+        public static void YCheck(string tag, GameObject go, Vector3 want, FootPlant plant)
+        {
+            if (go == null) { Debug.Log("[L7it] ycheck " + tag + " null"); return; }
+            var p = go.transform.position;
+
+            float ray = float.NaN;
+            var hits = Physics.RaycastAll(new Vector3(p.x, p.y + 30f, p.z), Vector3.down, 200f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                if (h.transform == null) continue;
+                if (h.transform == go.transform || h.transform.IsChildOf(go.transform)) continue;
+                if (float.IsNaN(ray) || h.point.y > ray) ray = h.point.y;
+            }
+
+            float minY = float.NaN, maxY = float.NaN;
+            int rends = 0, skins = 0;
+            var parts = new System.Text.StringBuilder();
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null) continue;
+                rends++;
+                if (r is SkinnedMeshRenderer) skins++;
+                if (rends <= 6) parts.Append(r.gameObject.name).Append(r is SkinnedMeshRenderer ? ":skin;" : ":mesh;");
+                var b = r.bounds;
+                if (float.IsNaN(minY) || b.min.y < minY) minY = b.min.y;
+                if (float.IsNaN(maxY) || b.max.y > maxY) maxY = b.max.y;
+            }
+
+            Debug.Log("[L7it] ycheck " + tag + " " + go.name
+                      + " want=(" + want.x.ToString("F2") + "," + want.y.ToString("F3") + "," + want.z.ToString("F2") + ")"
+                      + " root=" + p.y.ToString("F3")
+                      + " bounds=" + (float.IsNaN(minY) ? "none" : minY.ToString("F3") + ".." + maxY.ToString("F3"))
+                      + " groundAsked=" + (plant != null ? plant.GroundY.ToString("F3") : "none")
+                      + " groundRay=" + (float.IsNaN(ray) ? "none" : ray.ToString("F3"))
+                      + " feet=" + (float.IsNaN(ray) || float.IsNaN(minY) ? "none" : (minY - ray).ToString("F3"))
+                      + " renderers=" + rends
+                      + " skinned=" + skins
+                      + " hasRenderer=" + (rends > 0)
+                      + " parts=" + (rends == 0 ? "none" : parts.ToString()));
         }
 
         static Transform Find(Dictionary<string, Transform> bones, string name)

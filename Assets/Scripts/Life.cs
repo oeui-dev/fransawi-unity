@@ -87,6 +87,7 @@ namespace L7it
             anim.applyRootMotion = false;
             anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
+            Cast3D.YCheck("people", go, pos, go.GetComponent<FootPlant>());
             return go;
         }
     }
