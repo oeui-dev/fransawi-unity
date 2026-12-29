@@ -195,8 +195,10 @@ async function main() {
   // build spent tonight proved that by dying on the clock. --plates=ci8 is the set that proves what
   // the frames cannot show by themselves; --plates=full renders everything, off CI, with time.
   const PLATE_SETS = {
-    ci8: '16-day-hud,00-cast-sheet,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,'
-       + '08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5,10-beat-matin,12-beat-omar',
+    // Three frames, because three is what fits: build 40 took 1797 s to shoot three plates, so a
+    // fifteen-frame set was a set that could never finish. The cast sheet goes first because it is
+    // the frame that says whether the heads are right, and it had been last for three builds.
+    ci8: '00-cast-sheet,16-day-hud,05-ground-centre',
     full: '16-day-hud,00-cast-sheet,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
         + '07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5',
   };
@@ -243,11 +245,19 @@ async function main() {
       lines.push('column 1: frame  column 2: outcome  column 3: detail');
       let onDisk = new Set();
       try { onDisk = new Set(fs.readdirSync(out).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4))); } catch (e) { }
+      // In the order the frames were actually taken, then everything that was not taken. Build 40
+      // listed the walk pair as "not reached" while naming 13-walk-1 as the last plate, which is a
+      // record that lies exactly where it is needed.
+      const seen = [];
+      for (const n of Object.keys(plateHash)) {
+        lines.push(n + '  shot  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'));
+        seen.push(n);
+      }
       for (const n of Array.from(WANT)) {
+        if (seen.indexOf(n) >= 0) continue;
         let outcome = 'not reached';
         let detail = '';
-        if (plateHash[n]) { outcome = 'shot'; detail = plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'); }
-        else if (onDisk.has(n)) { outcome = 'shot'; detail = 'frame on disk, hash not recorded (killed mid-plate)'; }
+        if (onDisk.has(n)) { outcome = 'shot'; detail = 'frame on disk, hash not recorded (killed mid-plate)'; }
         else if (WITHHELD.has(n)) { outcome = 'withheld'; detail = 'not taken by design'; }
         else {
           const f = failed.find(x => x.indexOf(n + ' ') === 0 || x.indexOf(n + ' (') === 0);

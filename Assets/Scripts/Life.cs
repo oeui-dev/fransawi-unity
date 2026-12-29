@@ -128,13 +128,27 @@ namespace L7it
             {
                 string n = r.gameObject.name.ToLower();
                 Material m = body;
-                if (n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire")) m = tyre;
+                // The near wheel came out as a flat white disc: the mesh's name matched none of
+                // these, so it fell through to the body paint. Rim names belong here too.
+                if (n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire") || n.Contains("rim")) m = tyre;
                 else if (n.Contains("glass") || n.Contains("window")) m = glass;
                 else if (n.Contains("head")) m = lamp;
                 else if (n.Contains("tail") || n.Contains("backlight")) m = red;
                 r.sharedMaterial = m;
                 r.shadowCastingMode = ShadowCastingMode.On;
                 r.receiveShadows = true;
+            }
+            // The model's pivot is not its wheels. Placed at the ground point it floats - wheels off
+            // the kerb, nothing under the tyres - and that is what the red car in the plates shows.
+            // Measure the car and put its lowest point on the ground instead of trusting the pivot.
+            // Same fault as the orange plank in 05: a prop placed by its origin rather than its base.
+            float lowest = float.MaxValue;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+                if (r.bounds.min.y < lowest) lowest = r.bounds.min.y;
+            if (lowest < float.MaxValue && !float.IsNaN(lowest))
+            {
+                go.transform.position += new Vector3(0f, pos.y - lowest, 0f);
+                Debug.Log("[L7it] car " + name + " grounded by " + (pos.y - lowest).ToString("F3") + " m");
             }
             return go;
         }
