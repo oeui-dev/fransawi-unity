@@ -284,14 +284,30 @@ jobs:
           fi
           n=$(ls shots/*.jpg 2>/dev/null | wc -l)
           echo "frames: $n"
-          if [ "$n" -lt 4 ]; then echo "::error::only $n frames were captured"; exit 1; fi
+          # The gate follows the set the capture was asked for. plates-record.txt opens with
+          # "plate set: ci8  wanted: N". Build 44 was red on a floor of four remembered from an
+          # older, larger set while it held three good plates, so the number now comes from the
+          # record. A record that cannot be read fails the run: a gate that cannot read the set
+          # must not pass it.
+          if [ ! -s shots/plates-record.txt ]; then
+            echo "::error::shots/plates-record.txt is missing or empty - the capture did not record the set it was asked for"; exit 1
+          fi
+          want=$(sed -n '1s/.*wanted: *\([0-9]\{1,\}\).*/\1/p' shots/plates-record.txt)
+          if [ -z "$want" ]; then
+            echo "::error::the first line of shots/plates-record.txt carries no wanted count: $(head -1 shots/plates-record.txt)"; exit 1
+          fi
+          echo "wanted: $want, captured: $n"
+          { echo "### Capture"; echo ""; echo "- plates asked for: $want"; echo "- plates captured: $n"; echo "- console.txt: $(stat -c%s shots/console.txt) bytes"; } >> "$GITHUB_STEP_SUMMARY" || true
+          if [ "$n" -ne "$want" ]; then
+            echo "::error::$n frames were captured, the set asked for $want: $(ls shots/*.jpg 2>/dev/null | tr '\n' ' ')"; exit 1
+          fi
           bad=0
           for f in shots/*.jpg; do
             sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
             if [ "$sz" -lt 20000 ]; then echo "::error::$f is $sz bytes - that is not a frame"; bad=1; fi
           done
           if [ "$bad" -ne 0 ]; then exit 1; fi
-          echo "capture proof ok: $n frames, console $(stat -c%s shots/console.txt) bytes"
+          echo "capture proof ok: $n frames of $want asked, console $(stat -c%s shots/console.txt) bytes"
 
       # The console is the only place Unity's own C# exceptions are written: shoot.js forwards
       # Runtime.exceptionThrown, but a console line that does not carry [L7it] never reaches the job
