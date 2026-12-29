@@ -250,6 +250,7 @@ jobs:
           retention-days: 7
 
       - name: Headless capture
+        if: ${{ !contains(github.event.head_commit.message, '[noshots]') }}
         run: |
           mkdir -p shots
           (python3 -m http.server 8080 --directory build/WebGL >/dev/null 2>&1 &)
@@ -330,7 +331,7 @@ jobs:
       # log. Printing the tail here makes the one file that explains a dead pose key readable without
       # downloading anything.
       - name: Print the tail of the console
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[noshots]') }}
         run: |
           if [ -f shots/console.txt ]; then
             echo "--- last 60 lines of shots/console.txt ---"
@@ -343,7 +344,7 @@ jobs:
       # A red capture has to leave evidence behind. Before this step the only record of a failed run
       # was a job log that a cap could cut in half, and three builds in a row produced no diagnosis.
       - name: Keep the capture evidence
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[noshots]') }}
         uses: actions/upload-artifact@v4
         with:
           name: capture-evidence
@@ -355,7 +356,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Encode the recording
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[noshots]') }}
         run: |
           if [ -f shots/video/capture.webm ]; then
             ffmpeg -y -i shots/video/capture.webm -vf scale=1280:720 -c:v libx264 -crf 30 \
@@ -364,7 +365,7 @@ jobs:
           ls -l shots || true
 
       - name: Base64 chunks of the recording
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[noshots]') }}
         run: |
           if [ -f shots/play.mp4 ]; then
             base64 -w0 shots/play.mp4 > shots/play.mp4.b64
@@ -378,7 +379,7 @@ jobs:
         # spent guessing because a red run left nothing readable. Where it publishes depends on the
         # outcome - a partial set must never be force-pushed over the last good frames, so a failed
         # run goes to its own branch and says so in the commit message.
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[noshots]') }}
         run: |
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
