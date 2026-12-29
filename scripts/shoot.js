@@ -44,13 +44,23 @@ async function main() {
   proc.stderr.on('data', d => { chromeErr += d.toString(); });
   proc.stdout.on('data', d => { chromeErr += d.toString(); });
 
+  // Which target the harness drives decides everything: a page it can evaluate into but that is
+  // not the one running the game looks exactly like a game that ignores its input. So the list is
+  // printed with every target's type and URL, and the page serving the build is preferred over
+  // whatever page happens to be first.
   let target = null;
+  let listed = false;
   for (let i = 0; i < 60; i++) {
     await sleep(500);
     try {
       const r = await fetch('http://127.0.0.1:' + PORT + '/json/list');
       const list = await r.json();
-      target = list.find(t => t.type === 'page');
+      if (!listed && list.some(t => t.type === 'page')) {
+        listed = true;
+        console.log('targets: ' + JSON.stringify(list.map(t => ({ type: t.type, url: t.url }))));
+      }
+      target = list.find(t => t.type === 'page' && String(t.url || '').indexOf('127.0.0.1:' + PORT) >= 0)
+            || list.find(t => t.type === 'page');
       if (target) break;
     } catch (e) { /* not up yet */ }
   }
@@ -512,7 +522,7 @@ async function main() {
     // anything else means the harness never set the flag it believed it set.
     await send('Runtime.evaluate', { expression: 'window.l7itPlay = 1;', returnByValue: true });
     try {
-      const rb = await send('Runtime.evaluate', { expression: 'String(window.l7itPlay)', returnByValue: true });
+      const rb = await send('Runtime.evaluate', { expression: 'String(window.l7itPlay) + " @ " + document.title + " | " + location.href', returnByValue: true });
       const val = rb && rb.result ? rb.result.value : JSON.stringify(rb);
       console.log('play: flag set, page reads back ' + val);
     } catch (e) {
@@ -716,6 +726,18 @@ async function main() {
   await sleep(2000);
   const doc = await send('Runtime.evaluate', { expression: 'document.title + " | " + (document.querySelector("canvas") ? "canvas" : "no canvas")', returnByValue: true });
   console.log('page: ' + JSON.stringify(doc.result && doc.result.value));
+  // One frame every 2.5 s is either software rendering in the headless browser or a scene that is
+  // far too heavy. The renderer string says which, in one line, before anyone blames the game.
+  try {
+    const rend = await send('Runtime.evaluate', {
+      expression: '(function(){try{var c=document.createElement("canvas");var gl=c.getContext("webgl2")||c.getContext("webgl");'
+        + 'if(!gl)return "no webgl";var d=gl.getExtension("WEBGL_debug_renderer_info");'
+        + 'return d?(gl.getParameter(d.UNMASKED_VENDOR_WEBGL)+" | "+gl.getParameter(d.UNMASKED_RENDERER_WEBGL)):"no debug ext";}'
+        + 'catch(e){return "err "+e.message;}})()',
+      returnByValue: true,
+    });
+    console.log('renderer: ' + (rend && rend.result ? rend.result.value : JSON.stringify(rend)));
+  } catch (e) { console.log('renderer: probe failed ' + (e && e.message)); }
   await sleep(25000);
   await clickCentre();
   await sleep(1500);

@@ -10,6 +10,10 @@
 // focus, no CDP dispatch, no dependence on how long a frame takes. PlayerRig calls L7itPoseGet
 // each Tick and treats a new value exactly like a pose key: it sets GroundShot, prints its camera
 // line, and the plate is taken from the camera that line names.
+// Proves in the log that this file reached the build at all: if this line never appears, the
+// framework was compiled without the jslib and every bridge call is a stub returning zero.
+console.log('[L7it] jslib loaded');
+
 mergeInto(LibraryManager.library, {
   L7itPoseGet: function () {
     return (typeof window.l7itPose === 'number') ? window.l7itPose : -1;
@@ -20,6 +24,10 @@ mergeInto(LibraryManager.library, {
   // the movement still has to come from the keyboard. A play proof that drove the body through a
   // bridge would prove the bridge, not the game.
   L7itPlayGet: function () {
-    return (typeof window.l7itPlay === 'number') ? window.l7itPlay : 0;
+    var v = (typeof window.l7itPlay === 'number') ? window.l7itPlay : 0;
+    // Said once, the moment the flag is first seen from inside the library. Silence here while the
+    // page reads back 1 means the game and the harness are not looking at the same window.
+    if (v !== 0 && !L7itPlayGet._said) { L7itPlayGet._said = 1; console.log('[L7it] jslib sees play=' + v); }
+    return v;
   }
 });
