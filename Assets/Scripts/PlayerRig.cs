@@ -199,6 +199,23 @@ namespace L7it
                 // nearest renderer whose bounds it crosses, settle it in one build.
                 ProbePixel(0.50f, 0.50f);
                 ProbePixel(0.75f, 0.50f);
+                // The two pale panels in 05-ground-centre. The lighting agent measured them at mean
+                // 0.74, std 0.02, and the same pixels read 0.73 to 0.75 under Night at ambient 0.05:
+                // a 6.25x change in ambient light moved them by less than 0.02 while every lit
+                // surface in the frame moved 0.3 to 0.6. A surface whose brightness does not follow
+                // the light is not being lit by it - an unlit shader, an emissive material, or a
+                // material that never got its texture. These rays go through that region of that
+                // camera, viewport x 0.05..0.20 and y 0.30..0.56, and name whatever they hit and
+                // what it carries. Naming only: nothing here changes a material.
+                for (int pi = 0; pi < PanelProbe.Length; pi += 2) ProbePixel(PanelProbe[pi], PanelProbe[pi + 1]);
+                // The red board that floats free of anything, upper right of centre in the same
+                // frame. Same question, same answer line.
+                ProbePixel(0.77f, 0.53f);
+                // Naming two objects is not the same as finding a class. A surface that does not
+                // respond to ambient is a kind of object, not a pair of objects in one frame, so
+                // this counts the whole scene the same way and prints the count and the first
+                // examples. Read-only: it reports what each material is, and changes none of them.
+                SweepNotLit();
                 // Headwear against skulls, for the whole row at once. The cast sheet is the one
                 // controlled frame - clean background, six bodies in a line - so it is where a
                 // placement fault should be readable in a single screen rather than one character
@@ -287,6 +304,75 @@ namespace L7it
         // Name the nearest renderer under a viewport point. Bounds rather than colliders: the
         // world's primitives have their colliders destroyed at build, so a physics raycast hits
         // almost nothing and would answer "no hit" for a wall that is plainly in the frame.
+        // Viewport points through the panel region of the ground camera, in pairs.
+        static readonly float[] PanelProbe =
+        {
+            0.06f, 0.32f, 0.06f, 0.44f, 0.06f, 0.54f,
+            0.10f, 0.32f, 0.10f, 0.44f, 0.10f, 0.54f,
+            0.14f, 0.32f, 0.14f, 0.44f, 0.14f, 0.54f,
+            0.18f, 0.32f, 0.18f, 0.44f, 0.18f, 0.54f,
+        };
+
+        // Which materials in this scene are outside the lighting model, counted rather than
+        // guessed: every MeshRenderer whose shader is not a lit one, every material with emission
+        // on, and every one with no texture in its main slot. The last is reported separately
+        // because a flat-coloured Standard material legitimately has no texture and still answers
+        // to the light, while an unlit or emissive one cannot.
+        void SweepNotLit()
+        {
+            var all = Object.FindObjectsOfType<MeshRenderer>();
+            int total = 0, notLit = 0, emissive = 0, noTex = 0;
+            var examples = new System.Text.StringBuilder();
+            int shown = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                total++;
+                var m = r.sharedMaterial;
+                string sh = (m != null && m.shader != null) ? m.shader.name : "none";
+                bool lit = sh.IndexOf("Standard", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || sh.IndexOf("Lit", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || sh.IndexOf("Diffuse", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || sh.IndexOf("Nature", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || sh.IndexOf("VertexLit", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                bool em = m != null && (m.IsKeywordEnabled("_EMISSION")
+                        || (m.HasProperty("_EmissionColor") && m.GetColor("_EmissionColor").maxColorComponent > 0.001f));
+                bool nt = m == null || !m.HasProperty("_MainTex") || m.GetTexture("_MainTex") == null;
+                if (!lit) notLit++;
+                if (em) emissive++;
+                if (nt) noTex++;
+                if ((!lit || em) && shown < 12)
+                {
+                    shown++;
+                    examples.Append(" | ").Append(r.gameObject.name)
+                            .Append(" mat=").Append(m != null ? m.name : "none")
+                            .Append(" sh=").Append(sh)
+                            .Append(!lit ? " NOTLIT" : "").Append(em ? " EMISSIVE" : "")
+                            .Append(" tex=").Append(nt ? "NULL" : "set")
+                            .Append(" pos=").Append(r.transform.position.x.ToString("F1"))
+                            .Append(",").Append(r.transform.position.y.ToString("F1"))
+                            .Append(",").Append(r.transform.position.z.ToString("F1"));
+                }
+            }
+            Debug.Log("[L7it] sweep meshRenderers=" + total + " notLit=" + notLit
+                      + " emissive=" + emissive + " noTexture=" + noTex + examples);
+        }
+
+        // The cast sheet's upper band, asked for by CastSheet on the frame it shows the lineup.
+        // Three objects and a curved shape have floated above that lineup in every sheet, and no
+        // spawn-time record explains them: every cast3d line carries a body, and the six stand on
+        // the floor within a centimetre. So they are named here rather than argued about.
+        bool _probeSheetBand;
+        public void ProbeSheetBandNextFrame() { _probeSheetBand = true; }
+        void ProbeSheetBandNow()
+        {
+            ProbePixel(0.25f, 0.83f);
+            ProbePixel(0.35f, 0.83f);
+            ProbePixel(0.45f, 0.83f);
+            ProbePixel(0.55f, 0.83f);
+        }
+
         void ProbePixel(float ux, float uy)
         {
             if (Cam == null) return;
@@ -345,7 +431,9 @@ namespace L7it
                       // texture by; the texture name says whether the slot arrived at all; the instance id
                       // says whether this wall shares one material instance with every other wall on the slot.
                       + " col=" + (m != null && m.HasProperty("_Color") ? m.GetColor("_Color").ToString("F3") : "n/a")
-                      + " tex=" + (m != null && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") != null ? m.GetTexture("_MainTex").name : "none")
+                      + " tex=" + (m != null && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") != null ? m.GetTexture("_MainTex").name : "NULL")
+                      + " texSlot=" + (m != null && m.HasProperty("_MainTex"))
+                      + " emission=" + (m != null && (m.IsKeywordEnabled("_EMISSION") || (m.HasProperty("_EmissionColor") && m.GetColor("_EmissionColor").maxColorComponent > 0.001f)))
                       // GetInstanceID() became a hard error in Unity 6.7 (CS0619, "use GetEntityId
                       // instead"), and it is the reason builds 30, 31, 34, 35 and 36 never compiled.
                       // The field only has to say whether two walls share one material instance, and
@@ -447,6 +535,9 @@ namespace L7it
         {
             FrameTimeTick();
             LateUpdateCamera();
+            // The sheet's camera is set by CastSheet, not by a pose, so these rays wait one frame
+            // for it and then run once.
+            if (_probeSheetBand) { _probeSheetBand = false; ProbeSheetBandNow(); }
             if (!_camPrint) return;
             _camPrint = false;
             if (Cam == null) return;

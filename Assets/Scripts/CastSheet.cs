@@ -60,6 +60,9 @@ namespace L7it
                       + " fov=" + cam.fieldOfView.ToString("F1")
                       + " lineup=" + Lineup.Length + " staged=400");
             Debug.Log("[L7it] lineup shown, six=" + Lineup.Length);
+            // Name whatever floats above this lineup. One frame later, so the rays are cast through
+            // the camera the sheet just set rather than the street one.
+            if (Game.Player != null) Game.Player.ProbeSheetBandNextFrame();
         }
 
         static void BuildLineup(Vector3 o)
