@@ -445,28 +445,39 @@ jobs:
             git rm -rf --cached . -q || true
             find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
           fi
-          if [ -f /tmp/payload/oued-apk/oued.apk ]; then cp /tmp/payload/oued-apk/oued.apk ./l7it.apk; fi
+          # The APK does not go into this branch, and it never can. It is 350 MB, and GitHub refuses
+          # any file over 100 MB in a repository: build 48's push was rejected by the pre-receive
+          # hook with "File l7it.apk is 350.68 MB; this exceeds GitHub's file size limit of 100.00
+          # MB". The APK job already publishes it as a release asset - tag v0.1-<utc>, asset
+          # oued.apk - which has a 2 GB limit and a public download URL, so this branch carries the
+          # web build only and the release is named in the summary below.
           if [ -d /tmp/payload/oued-webgl ] && [ -n "$(ls -A /tmp/payload/oued-webgl 2>/dev/null)" ]; then
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name l7it.apk -exec rm -rf {} + || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
             cp -r /tmp/payload/oued-webgl/. . || true
-            if [ -f /tmp/payload/oued-apk/oued.apk ]; then cp /tmp/payload/oued-apk/oued.apk ./l7it.apk; fi
           fi
+          rm -f l7it.apk
           touch .nojekyll
           ls -la | head -30
           git add -A
           git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
           git push -f origin l7it-pages
-          # What was actually published, in numbers. A step that says it published is not evidence:
-          # the hash below is of the file that went to the branch, so it can be compared with the
-          # file read back from the branch and with the artifact this run produced.
-          if [ -f l7it.apk ]; then
-            APK_BYTES=$(stat -c%s l7it.apk)
-            APK_SHA=$(sha256sum l7it.apk | cut -d" " -f1)
-            echo "published l7it.apk bytes=$APK_BYTES sha256=$APK_SHA"
-            { echo "### Playable build"; echo ""; echo "- l7it.apk: $APK_BYTES bytes"; echo "- sha256: $APK_SHA"; echo "- l7it-pages commit: $(git rev-parse --short HEAD)"; } >> "$GITHUB_STEP_SUMMARY" || true
+          # What was actually published, named rather than implied. The APK is the release the APK
+          # job made for this run; the web build is the commit just pushed. A step that says it
+          # published is not evidence, so both are printed with their numbers and the release is
+          # looked up by the run number in its own notes.
+          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=30" \
+                  --jq '.[] | select((.body // "") | test("run ${{ github.run_number }}[^0-9]")) | .tag_name' 2>/dev/null | head -1 || true)
+          if [ -n "$TAG" ]; then
+            URL="https://github.com/${{ github.repository }}/releases/download/$TAG/oued.apk"
+            BYTES=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '.assets[] | select(.name=="oued.apk") | .size' 2>/dev/null | head -1 || true)
+            echo "playable build apk=$URL bytes=$BYTES"
+            echo "web preview commit=$(git rev-parse HEAD)"
+            { echo "### Playable build"; echo ""; echo "- APK: $URL"; echo "- APK size: $BYTES bytes"; echo "- web preview commit: $(git rev-parse --short HEAD)"; } >> "$GITHUB_STEP_SUMMARY" || true
           else
-            echo "::warning::no l7it.apk in this run's artifacts - the branch was updated without an APK"
+            echo "::warning::no release names run ${{ github.run_number }} - the APK was not published (check the APK job)"
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   publish-web:
     name: Publish the web preview
