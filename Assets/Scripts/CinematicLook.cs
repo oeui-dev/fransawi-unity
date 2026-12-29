@@ -808,6 +808,12 @@ namespace L7it
             ShadowTint = p.ShadowTint;
             HighTint = p.HighTint;
             HighDesat = p.HighDesat;
+            // Which preset the frame is actually rendered under, printed where the ambient decision has
+            // just been made. Build 37 and 38 both read sh=0.0032 ambMode=Flat, and Flat here means the
+            // Night or Interior branch (AmbientIntensity 0) or NoAmbient(), which nothing calls. Without
+            // this line the probe cannot be told apart from a wrong preset.
+            Debug.Log("[L7it] look applied state=" + name + " ambient=" + p.Ambient + " ai=" + p.AmbientIntensity
+                      + " mode=" + RenderSettings.ambientMode);
         }
 
         // ---- the show: five states on one camera, and a set of close-ups --------------------

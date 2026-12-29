@@ -226,10 +226,51 @@ async function main() {
   const WITHHELD = new Set(['01-spawn',
     '08-cross-0', '08-cross-1', '08-cross-2', '08-cross-3', '08-cross-4', '08-cross-5']);
 
+  // The record has to exist even when the run is killed. Build 37 published five plates, no
+  // plates.txt and no summary, because the step's watchdog killed node before the summary at the
+  // end of main ever ran: seven of the fifteen wanted frames vanished without a line, and the
+  // review had to reconstruct the set from a console. So the record is rewritten after every
+  // plate and again on SIGTERM/SIGINT, and it names every wanted frame with what happened to it.
+  const writeRecord = () => {
+    try {
+      const done = Object.keys(plateHash);
+      fs.writeFileSync(path.join(out, 'plates.txt'),
+        done.map(n => n + '  ' + plateHash[n] + '  ' + (plateCam[n] || 'cam unknown')).join('\n') + '\n');
+    } catch (e) { }
+    try {
+      const lines = [];
+      lines.push('plate set: ' + (platesArg || 'default') + '  wanted: ' + WANT.size + '  at ' + new Date().toISOString());
+      lines.push('column 1: frame  column 2: outcome  column 3: detail');
+      for (const n of Array.from(WANT)) {
+        let outcome = 'not reached';
+        let detail = '';
+        if (plateHash[n]) { outcome = 'shot'; detail = plateHash[n] + '  ' + (plateCam[n] || 'cam unknown'); }
+        else if (WITHHELD.has(n)) { outcome = 'withheld'; detail = 'not taken by design'; }
+        else {
+          const f = failed.find(x => x.indexOf(n + ' ') === 0 || x.indexOf(n + ' (') === 0);
+          if (f) { outcome = 'failed'; detail = f; }
+        }
+        lines.push(n + '  ' + outcome + '  ' + detail);
+      }
+      lines.push('summary: ' + Object.keys(plateHash).length + ' shot, ' + failed.length + ' failed, '
+        + unmeasured.length + ' unmeasured, ' + notes.length + ' notes, last plate ' + (lastName || 'none')
+        + ', ' + Math.round((Date.now() - T0) / 1000) + ' s');
+      fs.writeFileSync(path.join(out, 'plates-record.txt'), lines.join('\n') + '\n');
+    } catch (e) { }
+  };
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.on(sig, () => { writeRecord(); console.log('capture stopped by ' + sig + ', record written'); process.exit(143); });
+  }
+  writeRecord();
+
   const shotInner = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
     if (WITHHELD.has(name)) { console.log('withheld ' + name + ' (unclothed figure, no plate until the wardrobe lands)'); return false; }
-    if (left() < 45000) {
+    // 45 s was not enough headroom: a single pose plate can wait 90 s for a camera line and then
+    // take an 18 s frame, so a plate that started with 44 s left ran minutes past the script's own
+    // deadline, the step's 1800 s watchdog killed node, and every record at the end of main was
+    // lost. Four minutes is the margin a plate can actually finish in.
+    if (left() < 240000) {
       // Not lastName: a plate that is skipped was never written, and build 27's summary claimed
       // 12-beat-omar as the last plate while its jpg did not exist. The summary has to name the
       // last plate that was actually photographed.
@@ -304,6 +345,7 @@ async function main() {
     plateHash[name] = crypto.createHash('md5').update(buf).digest('hex');
     plateCam[name] = lastCam;
     console.log('plate ' + name + ' md5=' + plateHash[name] + ' cam=' + (lastCam || 'unknown'));
+    writeRecord();
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);
