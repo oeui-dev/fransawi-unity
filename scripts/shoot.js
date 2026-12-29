@@ -220,11 +220,14 @@ async function main() {
   const CAST_SHEET = '00-cast-sheet';
   const shotInner = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
-    lastName = name;
     if (left() < 45000) {
+      // Not lastName: a plate that is skipped was never written, and build 27's summary claimed
+      // 12-beat-omar as the last plate while its jpg did not exist. The summary has to name the
+      // last plate that was actually photographed.
       console.log('skip ' + name + ' (deadline: ' + Math.round(left() / 1000) + ' s left)');
       return false;
     }
+    lastName = name;
     const tShot = Date.now();
     // every frame gets the clean page, so a reload cannot bring the furniture back
     await cleanPage();
@@ -403,7 +406,10 @@ async function main() {
     const t0 = Date.now();
     await keyDown(k);
     let ack = null;
-    while (Date.now() - t0 < 30000) {
+    // 120 s, not 30. The median frame on this box is 4.2 s and the p90 is 11 s, so a pose that
+    // needs two frames can take 25 s and a healthy pose was being declared dead at 30. The wall
+    // clock is a backstop here, not the test: the posekey line is the test.
+    while (Date.now() - t0 < 120000) {
       if (poseSeq > s0) { ack = lastPose; break; }
       await sleep(250);
     }
@@ -415,7 +421,7 @@ async function main() {
     console.log('keyhold ' + k + ' (' + label + ') -> ' + route
       + ' held=' + heldMs + 'ms frames=' + frames
       + ' focus=' + before + '->' + (await activeTag())
-      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no posekey line in 30 s'));
+      + ' ack=' + (ack ? ack.replace(/^.*\[L7it\] /, '') : 'no posekey line in 120 s'));
     return route;
   };
   // Wait for a camera line printed AFTER this call started. A software-rendered frame here is
@@ -469,19 +475,7 @@ async function main() {
   await clickCentre();
   await sleep(1500);
 
-  // 1. the day street with the HUD, first. A capture that dies early must lose the worst
-  // frames, not the best one: this is the frame that has been seen and liked, so it goes out
-  // before anything that can hang. A short walk keeps it a different picture from 01-spawn.
-  await keyDown('w'); await sleep(1600); await keyUp('w'); await sleep(900);
-  await shot('16-day-hud');
 
-  // 2. the cast sheet. Key 9 is the lineup's, and nothing else may claim it: build 21 bound the
-  // shaded-lane camera to 9, so this press set that camera instead, the lineup plate came out as
-  // a street view with one dark figure in it, and the only frame that can judge the skin path was
-  // unusable. The shaded-lane plate is on F6 now.
-  await press('9');
-  await sleep(4500);
-  await shot('00-cast-sheet');
 
   // 2. reload for the street and day 1
   await send('Page.reload');
@@ -548,6 +542,21 @@ async function main() {
   if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
   if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('Escape'); await sleep(400); }
 
+  // The late-7 probe. Key 7 acked in two frames at the top of the run and keys 5, 6, 1, 2 and
+  // Escape never acked at all after about five minutes, in two different builds. Pressing the
+  // key that is known to work, again, late in the run, separates a key that is wrong from input
+  // that has stopped arriving. If the first late press fails, click the canvas and press once
+  // more: a click that revives it means focus was lost silently, and the focus readout in every
+  // keyhold line is then known to be lying and should not be trusted again.
+  {
+    const late = await pressUntilAck('7', 'late-7');
+    if (late !== 'ack') {
+      await clickCentre();
+      await sleep(500);
+      await pressUntilAck('7', 'late-7-after-click');
+    }
+  }
+
   // The crossing sequence: one fixed side-on camera at the derb mouth, six frames 150 ms apart.
   // Taken last because it is the cheapest thing here to lose - if the clock runs out, a still
   // plate is worth more than the first frame of a sequence.
@@ -590,6 +599,18 @@ async function main() {
   await press('e'); await sleep(1600); await shot('13-beat-omar-dialogue'); await press('Escape'); await sleep(800);
 
   if (WANT.has('14-beat-salma')) { await poseTo('3', 'beat-salma', 0, true); await sleep(1200); await shot('14-beat-salma'); }
+
+  // The two plates that need no pose key, now that every keyed plate has had its chance.
+  // Escape first: a beat pose left on would make the day HUD a copy of the last beat.
+  await press('Escape');
+  await sleep(600);
+  await keyDown('w'); await sleep(1600); await keyUp('w'); await sleep(900);
+  await shot('16-day-hud');
+  // The cast sheet sets its own camera and stops PlayerRig ticking, so it is the last plate of
+  // the run by construction, not by luck.
+  await press('9');
+  await sleep(4500);
+  await shot('00-cast-sheet');
   await press('e'); await sleep(1600); await shot('15-beat-salma-dialogue'); await press('Escape'); await sleep(600);
 
   // the prompt's own frame when it needs its own scene state: env=facades puts the camera on
