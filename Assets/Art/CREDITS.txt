@@ -1,0 +1,7 @@
+CC0 art used by this project
+============================
+
+Materials (ambientCG, CC0 1.0): Plaster001, Plaster007, Tiles007, Tiles143, Asphalt033, PavingStones152, Bricks097, Wood099, CorrugatedSteel009, Fabric087, Concrete046, Metal063
+Photo slots (ambientCG, CC0 1.0): wall_plaster=Plaster007, wall_painted=Plaster001, door_wood=Wood099, shutter_metal=Metal032, kerb_paint=Concrete046, paving=PavingStones152, cobble=PavingStones131, zellige_tiles=Tiles074, road=PavingStones138, awning_cloth=Fabric066
+  https://ambientcg.com  - CC0 1.0 Universal
+

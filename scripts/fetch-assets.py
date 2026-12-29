@@ -21,6 +21,14 @@ import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The asset set is vendored in the repo (see ASSETS-MANIFEST.md), so a build must never wait on
+# ambientCG, Poly Haven or itch.io again. With the manifest present this script touches no network
+# at all: anything missing is a warning the build survives, not a multi-minute retry per file.
+# To refresh the set on purpose, run with L7IT_FETCH_ASSETS=1.
+VENDORED = os.path.exists(os.path.join(ROOT, "ASSETS-MANIFEST.md"))
+ALLOW_NET = os.environ.get("L7IT_FETCH_ASSETS") == "1"
+NETWORK_OFF = VENDORED and not ALLOW_NET
 MATERIALS = os.path.join(ROOT, "Assets/Art/Materials")
 SKY = os.path.join(ROOT, "Assets/Art/Sky")
 CREDITS = os.path.join(ROOT, "Assets/Art/CREDITS.txt")
@@ -52,6 +60,8 @@ def log(msg):
 
 def fetch_soft(url, headers=None, data=None, tries=2):
     """Network hiccups must not kill a build: retry once, longer, then give up quietly."""
+    if NETWORK_OFF:
+        raise RuntimeError("vendored asset tree: no network fetch (set L7IT_FETCH_ASSETS=1 to refresh)")
     last = None
     for i in range(tries):
         try:
@@ -85,7 +95,7 @@ def materials():
             log("  material cached " + mid)
             continue
         try:
-            url = "https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid
+            url = "https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid
             blob = fetch_soft(url)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             os.makedirs(dest, exist_ok=True)
@@ -130,7 +140,7 @@ def slots():
             log("  slot cached " + slot)
             continue
         try:
-            blob = fetch_soft("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
+            blob = fetch_soft("https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             color = None
             normal = None
@@ -180,7 +190,7 @@ def env_slots():
             log("  env slot cached " + slot)
             continue
         try:
-            blob = fetch_soft("https://ambientCG.com/get?file=%s_4K-JPG.zip" % mid)
+            blob = fetch_soft("https://ambientCG.com/get?file=%s_1K-JPG.zip" % mid)
             z = zipfile.ZipFile(__import__("io").BytesIO(blob))
             color = normal = rough = None
             for n in z.namelist():
@@ -375,6 +385,7 @@ def font():
 
 
 def main():
+    log("[assets] vendored=%s network=%s" % (VENDORED, "off" if NETWORK_OFF else "on"))
     log("[assets] materials")
     try:
         materials()
