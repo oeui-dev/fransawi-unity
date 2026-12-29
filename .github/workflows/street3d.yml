@@ -425,27 +425,48 @@ jobs:
       - name: Publish to the l7it-pages branch
         run: |
           ls -R collect | head -40
+          # The artifacts are inputs, not output. Leaving them in the working tree is what broke
+          # this step: build 46 committed the whole of collect/ into l7it-pages, and every run
+          # after it died on "untracked working tree files would be overwritten by checkout" the
+          # moment it switched to that branch. They move aside before the switch, they are read
+          # from there, and nothing under collect/ is ever committed again - an older build put
+          # those paths in the branch, so they are removed from its index here as well.
+          rm -rf /tmp/payload
+          mv collect /tmp/payload
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
           git fetch origin l7it-pages || true
           if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
             git checkout -B l7it-pages origin/l7it-pages
+            git rm -r --cached --ignore-unmatch collect -q || true
+            rm -rf collect
           else
             git checkout --orphan l7it-pages || true
             git rm -rf --cached . -q || true
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect -exec rm -rf {} + || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
           fi
-          if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
-          if [ -d collect/oued-webgl ] && [ -n "$(ls -A collect/oued-webgl 2>/dev/null)" ]; then
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect ! -name l7it.apk -exec rm -rf {} + || true
-            cp -r collect/oued-webgl/. . || true
-            if [ -f collect/oued-apk/oued.apk ]; then cp collect/oued-apk/oued.apk ./l7it.apk; fi
+          if [ -f /tmp/payload/oued-apk/oued.apk ]; then cp /tmp/payload/oued-apk/oued.apk ./l7it.apk; fi
+          if [ -d /tmp/payload/oued-webgl ] && [ -n "$(ls -A /tmp/payload/oued-webgl 2>/dev/null)" ]; then
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name l7it.apk -exec rm -rf {} + || true
+            cp -r /tmp/payload/oued-webgl/. . || true
+            if [ -f /tmp/payload/oued-apk/oued.apk ]; then cp /tmp/payload/oued-apk/oued.apk ./l7it.apk; fi
           fi
           touch .nojekyll
           ls -la | head -30
           git add -A
           git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
           git push -f origin l7it-pages
+          # What was actually published, in numbers. A step that says it published is not evidence:
+          # the hash below is of the file that went to the branch, so it can be compared with the
+          # file read back from the branch and with the artifact this run produced.
+          if [ -f l7it.apk ]; then
+            APK_BYTES=$(stat -c%s l7it.apk)
+            APK_SHA=$(sha256sum l7it.apk | cut -d" " -f1)
+            echo "published l7it.apk bytes=$APK_BYTES sha256=$APK_SHA"
+            { echo "### Playable build"; echo ""; echo "- l7it.apk: $APK_BYTES bytes"; echo "- sha256: $APK_SHA"; echo "- l7it-pages commit: $(git rev-parse --short HEAD)"; } >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "::warning::no l7it.apk in this run's artifacts - the branch was updated without an APK"
+          fi
 
   publish-web:
     name: Publish the web preview
