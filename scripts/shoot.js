@@ -506,7 +506,18 @@ async function main() {
       return false;
     }
     console.log('PLAY ready after ' + readySecs + ' s');
+    // Two silent play passes left one question unanswerable: did the assignment below land in the
+    // page the game is running in, or somewhere the game never reads? The read-back settles it in
+    // one line. "page reads back 1" with no telemetry means the game's own read is at fault;
+    // anything else means the harness never set the flag it believed it set.
     await send('Runtime.evaluate', { expression: 'window.l7itPlay = 1;', returnByValue: true });
+    try {
+      const rb = await send('Runtime.evaluate', { expression: 'String(window.l7itPlay)', returnByValue: true });
+      const val = rb && rb.result ? rb.result.value : JSON.stringify(rb);
+      console.log('play: flag set, page reads back ' + val);
+    } catch (e) {
+      console.log('play: flag set, read-back failed: ' + (e && e.message));
+    }
     await sleep(4000);
 
     const first = playLine();

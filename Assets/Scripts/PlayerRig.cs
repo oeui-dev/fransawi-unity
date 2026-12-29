@@ -16,6 +16,7 @@ namespace L7it
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern int L7itPlayGet();
         float _playT0 = -1f;
+        int _playDbg;
         float _playLast;
         int _lastJsPose = -1;
         #endif
@@ -194,7 +195,12 @@ namespace L7it
                 Debug.Log("[L7it] posejs " + jsPose + " -> ground=" + GroundShot
                           + (GroundShot != jsBefore ? " (changed)" : " (no change)"));
             }
-            if (L7itPlayGet() > 0)
+            // Five reads, zeros included. A silent play pass could not say whether the page never
+            // set the flag or the game never saw it, and those are different bugs with different
+            // fixes. This prints the value the game actually reads, not the one the harness set.
+            int jsPlay = L7itPlayGet();
+            if (_playDbg < 5) { _playDbg++; Debug.Log("[L7it] playjs " + jsPlay); }
+            if (jsPlay > 0)
             {
                 if (_playT0 < 0f) { _playT0 = Time.time; Debug.Log("[L7it] play on"); }
                 if (Time.time - _playLast >= 1f)
