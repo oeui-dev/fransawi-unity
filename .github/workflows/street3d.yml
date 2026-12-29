@@ -1,5 +1,5 @@
 # Diagnostic trigger: this run exists so a red build hands us the editor log as an artifact.
-# Build 34 adds the runner's own diagnostics path, which is where the job output actually lives.
+# Build 35 writes the editor log into build/, which game-ci copies back, and searches the whole disk for the runner's own log.
 name: Street3D
 
 on:
@@ -157,6 +157,11 @@ jobs:
           restore-keys: |
             Lib-WebGL-v2-
 
+      # The editor log is written into build/, the one directory game-ci copies back out of
+      # its container. The directory has to exist before Unity opens the log, so it is made here.
+      - name: Prepare the log directory
+        run: mkdir -p build
+
       - name: Build WebGL
         id: build
         uses: game-ci/unity-builder@v6
@@ -171,7 +176,9 @@ jobs:
           # -logFile - writes the editor log to stdout. A path inside the build container was
           # tried for two builds and never came back: build 31 reported "unity-build.log was
           # not written", so the log is taken from the job output and collected below.
-          customParameters: -logFile -
+          # Written into build/, the directory game-ci copies back out of the container. Stdout
+          # alone reaches the job output, and the job output cannot be read back without a token.
+          customParameters: -logFile /github/workspace/build/unity-build.log
 
       # A failing build has to hand us the log as a file. Builds 30 and 31 both ended in
       # "Scripts have compiler errors" with the CS line unreachable: the Actions viewer renders a
@@ -204,7 +211,7 @@ jobs:
             wlog=$(ls -t "$(dirname "$RUNNER_TEMP")"/_diag/Worker_*.log 2>/dev/null | head -1)
           fi
           if [ -z "$wlog" ]; then
-            wlog=$(find /home/runner/work -maxdepth 3 -name 'Worker_*.log' 2>/dev/null | head -1)
+            wlog=$(find / -xdev -name 'Worker_*.log' -mmin -180 2>/dev/null | head -1)
           fi
           if [ -n "$wlog" ]; then
             cp "$wlog" ci-logs/worker.log
