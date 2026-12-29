@@ -80,6 +80,17 @@ jobs:
           # one", which was false on every red build. game-ci echoes that log into the job output,
           # and that is the only place it can be read - so point there instead of guessing.
           echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
+          # The build writes its editor log to the workspace through customParameters, so the
+          # first compiler error can be lifted into the annotation itself. Build 30 failed with
+          # nothing but "Build failed with exit code 1", and finding the CS line cost a 40-minute
+          # round trip through the job log. This makes the annotation name the file, the line and
+          # the error the moment the build goes red.
+          if [ -f unity-build.log ]; then
+            first_cs=$(grep -m1 -E 'error CS[0-9]+' unity-build.log | cut -c1-400 || true)
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::unity-build.log has no 'error CS' line - the failure is not a compile error"; fi
+          else
+            echo "::error::unity-build.log was not written; the editor log is only in the job output"
+          fi
 
       - name: Stage APK
         run: |
@@ -168,6 +179,17 @@ jobs:
           # one", which was false on every red build. game-ci echoes that log into the job output,
           # and that is the only place it can be read - so point there instead of guessing.
           echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
+          # The build writes its editor log to the workspace through customParameters, so the
+          # first compiler error can be lifted into the annotation itself. Build 30 failed with
+          # nothing but "Build failed with exit code 1", and finding the CS line cost a 40-minute
+          # round trip through the job log. This makes the annotation name the file, the line and
+          # the error the moment the build goes red.
+          if [ -f unity-build.log ]; then
+            first_cs=$(grep -m1 -E 'error CS[0-9]+' unity-build.log | cut -c1-400 || true)
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::unity-build.log has no 'error CS' line - the failure is not a compile error"; fi
+          else
+            echo "::error::unity-build.log was not written; the editor log is only in the job output"
+          fi
 
       - name: Headless capture
         run: |
