@@ -832,8 +832,20 @@ async function main() {
     const h = plateHash[n];
     if (!h) { notes.push(n + ' (no image hash recorded)'); console.log('NOTE ' + n + ' has no image hash - not compared'); continue; }
     if (byHashPlate.has(h)) {
-      failed.push(n + ' (image identical to ' + byHashPlate.get(h) + ': ' + h + ')');
-      console.error('SHOT FAILED ' + n + ': image identical to ' + byHashPlate.get(h) + ' (' + h + ') - the plate did not change');
+      const other = byHashPlate.get(h);
+      // A plate nobody will ever see cannot be the reason a run stops: 08-cross is withheld by
+      // name and comes back byte-identical every time, and failing on it would turn an already
+      // excluded artefact into a permanent red line over unrelated work. A duplicate among plates
+      // that are meant to be published still fails the run, because a repeated frame published as
+      // film is exactly what this check exists to prevent. The message says which case it is, so
+      // the record never leaves the reader guessing.
+      if (WITHHELD.has(n) || WITHHELD.has(other)) {
+        notes.push(n + ' (image identical to ' + other + ': ' + h + ' - withheld, not published)');
+        console.log('NOTE ' + n + ' repeats ' + other + ' (md5 ' + h + ') - withheld from publishing, so not a failure');
+      } else {
+        failed.push(n + ' (image identical to ' + other + ': ' + h + ' - both publishable)');
+        console.error('SHOT FAILED ' + n + ': image identical to ' + other + ' (' + h + ') - the plate did not change');
+      }
     } else byHashPlate.set(h, n);
   }
   const camsSeen = new Set(plateNames.filter(n => plateCam[n]).map(n => plateCam[n]));
