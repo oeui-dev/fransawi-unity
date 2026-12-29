@@ -587,6 +587,13 @@ jobs:
           else
             FILES=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz-assets-*.zip 2>/dev/null | sort -V)
           fi
+          # The vendored CC0 asset zips are unpacked on every run, whichever commit brought them.
+          # They are the same bytes every time, so unpacking them again is idempotent, and the build
+          # must never depend on remembering which push happened to carry the art.
+          ASSET_ZIPS=$(ls -1 project-zzzzzzzzzzzzzzzzzzzzzzz-assets-*.zip 2>/dev/null | sort -V || true)
+          if [ -n "$ASSET_ZIPS" ]; then
+            FILES=$(printf '%s\n%s\n' "$FILES" "$ASSET_ZIPS" | sed '/^$/d' | sort -u)
+          fi
           if [ -z "$FILES" ]; then echo "no new project zip in this push; the tree is already the record"; exit 0; fi
           rm -rf /tmp/proj && mkdir -p /tmp/proj
           # Filenames can contain spaces (GitHub renames a duplicate upload to "name (2).zip"), and
