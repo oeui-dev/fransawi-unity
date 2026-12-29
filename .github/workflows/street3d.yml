@@ -156,6 +156,7 @@ jobs:
             Lib-WebGL-v2-
 
       - name: Build WebGL
+        id: build
         uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -165,31 +166,54 @@ jobs:
           buildMethod: L7it.EditorTools.BuildScript.BuildWebGL
           buildName: oued
           versioning: None
-          customParameters: -logFile /github/workspace/unity-build.log
+          # -logFile - writes the editor log to stdout. A path inside the build container was
+          # tried for two builds and never came back: build 31 reported "unity-build.log was
+          # not written", so the log is taken from the job output and collected below.
+          customParameters: -logFile -
 
-      # A failing build has to say something true. The editor log cannot be parsed from here: it is
-      # written inside game-ci's build container, not on the runner, so this points at where it can
-      # be read instead of claiming Unity never wrote one.
+      # A failing build has to hand us the log as a file. Builds 30 and 31 both ended in
+      # "Scripts have compiler errors" with the CS line unreachable: the Actions viewer renders a
+      # fragment of the job output, the log endpoints 404 for a signed-in session, and the API
+      # wants a token. So this step collects every copy of the log it can reach, names the first
+      # compiler error in the annotation, and uploads the lot as an artifact we can read later.
       - name: Report compiler errors as annotations
         if: failure()
         run: |
           set +e
-          # The editor log is written inside game-ci's build container, not on the runner, so no
-          # path here can read it. Searching for one printed "the build failed before Unity wrote
-          # one", which was false on every red build. game-ci echoes that log into the job output,
-          # and that is the only place it can be read - so point there instead of guessing.
-          echo "::error::Unity ran and failed. The editor log is in this job's output - read it at https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA/checks"
-          # The build writes its editor log to the workspace through customParameters, so the
-          # first compiler error can be lifted into the annotation itself. Build 30 failed with
-          # nothing but "Build failed with exit code 1", and finding the CS line cost a 40-minute
-          # round trip through the job log. This makes the annotation name the file, the line and
-          # the error the moment the build goes red.
-          if [ -f unity-build.log ]; then
-            first_cs=$(grep -m1 -E 'error CS[0-9]+' unity-build.log | cut -c1-400 || true)
-            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::unity-build.log has no 'error CS' line - the failure is not a compile error"; fi
-          else
-            echo "::error::unity-build.log was not written; the editor log is only in the job output"
+          mkdir -p ci-logs
+          echo "build step outcome: ${{ steps.build.outcome }}" > ci-logs/summary.txt
+          log=""
+          for p in "$GITHUB_WORKSPACE/unity-build.log" /github/workspace/unity-build.log "$GITHUB_WORKSPACE/build/unity-build.log" "$GITHUB_WORKSPACE/Logs/unity-build.log"; do
+            if [ -f "$p" ]; then log="$p"; break; fi
+          done
+          if [ -n "$log" ]; then
+            cp "$log" ci-logs/editor.log
+            first_cs=$(grep -m1 -E 'error CS[0-9]+' "$log" | cut -c1-400 || true)
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::the editor log has no 'error CS' line - the failure is not a compile error"; fi
           fi
+          # The runner's own record of this job's output carries everything game-ci printed,
+          # including the Unity log when the editor was told to write it to stdout. This is the
+          # copy that survives when no file inside the build container comes back.
+          wlog=$(ls -t "$RUNNER_TEMP"/_diag/Worker_*.log 2>/dev/null | head -1)
+          if [ -n "$wlog" ]; then
+            cp "$wlog" ci-logs/worker.log
+            if [ -z "$log" ]; then
+              first_cs=$(grep -m1 -E 'error CS[0-9]+' "$wlog" | cut -c1-400 || true)
+              if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::no 'error CS' line in the job output - the failure is not a compile error"; fi
+            fi
+          else
+            echo "::error::no editor log and no runner worker log; nothing to upload"
+          fi
+          ls -la ci-logs || true
+
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: ci-logs/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Headless capture
         run: |
