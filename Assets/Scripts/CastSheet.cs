@@ -222,12 +222,6 @@ namespace L7it
         // Floor, backdrop and one key light: the same stage both plates stand on.
         static void Stage(Transform parent, Vector3 o)
         {
-        // Whatever ambient this scene was lit by belongs to the scene, not to the cast sheet.
-        // Build 27 flipped ambientMode to Flat and left it there, so the mode changed between
-        // plates inside one capture and every later probe read ambMode=Flat with no way to know
-        // whether that was the cast sheet's doing or the lighting's.
-        var ambModeBefore = RenderSettings.ambientMode;
-        var ambLightBefore = RenderSettings.ambientLight;
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             var fc = floor.GetComponent<Collider>(); if (fc != null) Object.Destroy(fc);
             floor.name = "castsheet_floor";
@@ -256,21 +250,10 @@ namespace L7it
             light.color = new Color(1f, 0.97f, 0.92f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.45f, 0.46f, 0.50f);
-        
-        // Put it back at the end of the same method: the sheet is built and the scene gets its
-        // own ambient back before anything else is rendered or probed.
-        RenderSettings.ambientMode = ambModeBefore;
-        RenderSettings.ambientLight = ambLightBefore;
-    }
+        }
 
         static void Build(Vector3 o)
         {
-        // Whatever ambient this scene was lit by belongs to the scene, not to the cast sheet.
-        // Build 27 flipped ambientMode to Flat and left it there, so the mode changed between
-        // plates inside one capture and every later probe read ambMode=Flat with no way to know
-        // whether that was the cast sheet's doing or the lighting's.
-        var ambModeBefore = RenderSettings.ambientMode;
-        var ambLightBefore = RenderSettings.ambientLight;
             var root = new GameObject("CastSheetRoot");
             root.transform.position = o;
 
@@ -337,12 +320,7 @@ namespace L7it
                 Cast3D.Spawn(women[i], p, 22f);
                 Label(root.transform, women[i].id, p + new Vector3(0f, 2.75f, 0f), i == 0);
             }
-        
-        // Put it back at the end of the same method: the sheet is built and the scene gets its
-        // own ambient back before anything else is rendered or probed.
-        RenderSettings.ambientMode = ambModeBefore;
-        RenderSettings.ambientLight = ambLightBefore;
-    }
+        }
 
         // The frame has to carry the numbers: if a character is in the wrong place, the reason
         // should be readable in the screenshot instead of guessed at from pixels. Drawn as a
