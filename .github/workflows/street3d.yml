@@ -1,3 +1,4 @@
+# Diagnostic trigger: this run exists so a red build hands us the editor log as an artifact.
 name: Street3D
 
 on:
