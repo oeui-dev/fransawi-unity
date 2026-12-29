@@ -195,6 +195,9 @@ jobs:
           for p in "$GITHUB_WORKSPACE/unity-build.log" /github/workspace/unity-build.log "$GITHUB_WORKSPACE/build/unity-build.log" "$GITHUB_WORKSPACE/Logs/unity-build.log"; do
             if [ -f "$p" ]; then log="$p"; break; fi
           done
+          if [ -z "$log" ]; then
+            log=$(find / -xdev -name 'unity-build.log' -mmin -180 2>/dev/null | head -1)
+          fi
           if [ -n "$log" ]; then
             cp "$log" ci-logs/editor.log
             first_cs=$(grep -m1 -E 'error CS[0-9]+' "$log" | cut -c1-400 || true)
@@ -221,6 +224,19 @@ jobs:
             fi
           else
             echo "::error::no editor log and no runner worker log; nothing to upload"
+          fi
+          # Annotations are readable without a token; the job output and the artifact are not.
+          # So the lines that explain the failure are lifted into the annotations themselves.
+          src=""
+          [ -n "$log" ] && [ -f "$log" ] && src="$log"
+          [ -z "$src" ] && [ -n "$wlog" ] && [ -f "$wlog" ] && src="$wlog"
+          if [ -n "$src" ]; then
+            grep -n -i -E "error CS|exception|aborting|compil|failed|error:" "$src" | cut -c1-280 | head -8 | while IFS= read -r line; do
+              echo "::error::LOG $line"
+            done
+            tail -c 4000 "$src" | fold -w 1900 | head -2 | while IFS= read -r chunk; do
+              echo "::error::TAIL $chunk"
+            done
           fi
           ls -la ci-logs || true
 
