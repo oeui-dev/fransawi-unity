@@ -111,19 +111,23 @@ namespace L7it
                 _keysSeen++;
             }
             int gsBefore = GroundShot;
-            if (Input.GetKeyDown(KeyCode.Alpha7)) GroundShot = 1;
-            if (Input.GetKeyDown(KeyCode.Alpha8)) GroundShot = 2;
+            // The pose keys used to be 4,5,6,7 - the same digits CinematicLook binds to EarlyMorning,
+            // Midday, Golden and Night. Holding 7 to set ground-centre also put the scene into Night,
+            // which is why the plates were rendered Flat with a 0.0032 probe while the look log said
+            // Trilight. Poses live on F5..F9 now and the look keeps the digits.
+            if (Input.GetKeyDown(KeyCode.F5)) GroundShot = 1;
+            if (Input.GetKeyDown(KeyCode.F6)) GroundShot = 2;
             // 5 is the shaded-lane plate: eye height on the centreline, three-quarter onto the
             // shaded side of the lane. Every other ground pose looks at the sunlit half or down
             // the road, so the surface the plates are judged on had no view of its own.
             // Alpha5, not 9 and not F6: 9 raises the cast sheet's lineup, and F6 is the browser's
             // address bar - build 23 pressed F6 and no camera line ever arrived.
-            if (Input.GetKeyDown(KeyCode.Alpha5)) GroundShot = 5;
+            if (Input.GetKeyDown(KeyCode.F7)) GroundShot = 5;
             // 6 is the walk camera: it stands 3.2 m behind and 0.9 m to the side of a pedestrian
             // in trousers and looks at their hips. Every character in the cast wears a djellaba to
             // the ankles, so no plate in thirteen builds showed a foot, a knee or a stride, and
             // the crowd's 1.25 m/s clip speed has never been measured against the ground.
-            if (Input.GetKeyDown(KeyCode.Alpha6)) GroundShot = 6;
+            if (Input.GetKeyDown(KeyCode.F8)) GroundShot = 6;
             if (Input.GetKeyDown(KeyCode.F3)) GroundShot = 3;
             // A ground pose that stays on is not a cosmetic problem: LateUpdate returns before the
             // normal camera runs, so the next plate is a copy of this one and the HUD never gets
@@ -147,7 +151,7 @@ namespace L7it
             // crossing camera never arrived and the six cross frames were copies of whatever the
             // lens was pointing at. The digit keys are the ones that demonstrably work - 7 and 8
             // have moved the camera in every build they were used in.
-            if (Input.GetKeyDown(KeyCode.Alpha4)) GroundShot = 4;
+            if (Input.GetKeyDown(KeyCode.F9)) GroundShot = 4;
             // A pose change prints its camera on the frame it takes effect, with no key press from
             // the harness: that is the reading that says whether the pose key did anything at all.
             if (GroundShot != gsBefore) _camPrint = true;

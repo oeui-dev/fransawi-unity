@@ -71,7 +71,11 @@ async function main() {
       // is capped at the last 20000 lines, never by dropping a prefix.
       gameLog.push(text);
       if (text.indexOf('[L7it] cam pos=') >= 0) { lastCam = text.replace(/^.*\[L7it\] cam /, 'cam '); camSeq++; }
-      if (text.indexOf('[L7it] posekey') >= 0) { poseSeq++; lastPose = text; }
+      // posejs is the bridge's own line. Counting only posekey meant a pose that arrived over the
+      // bridge was never acknowledged: the harness waited its full 120 s and then fell back to a
+      // digit key, which is also a lighting key. One line, two symptoms - the stall and the dark
+      // plates - and this is the line.
+      if (text.indexOf('[L7it] posekey') >= 0 || text.indexOf('[L7it] posejs') >= 0) { poseSeq++; lastPose = text; }
       if (text.indexOf('frame ms=') >= 0) { frameSeq++; }
       if (gameLog.length > 24000) gameLog.splice(0, gameLog.length - 20000);
       if (text.indexOf('[L7it]') >= 0) console.log('game: ' + text);
@@ -597,6 +601,9 @@ async function main() {
   // nothing prints nothing, which is the answer. F4 is pressed only for the beat poses, which
   // need the ground pose cleared first, and its own line is waited for before the pose key goes
   // out - F4 runs last in Tick, so a reset and a pose in one frame end as reset-only.
+  // Poses go over the bridge only, so no key mapping is needed here. PlayerRig still binds F5..F9
+  // for a human at the keyboard; the harness never presses them.
+  const POSE_KEY = { 1: 'F5', 2: 'F6', 3: 'F3', 4: 'F9', 5: 'F7', 6: 'F8' };
   const poseTo = async (key, label, expectGround, clear, bridgePose) => {
     let ref = lastCam;
     if (clear) {
@@ -605,11 +612,19 @@ async function main() {
       if (cleared) { lastCam = cleared; ref = cleared; }
       else console.log('pose ' + label + ': the reset printed no camera line in 90 s');
     }
-    // The bridge first when the pose has a GroundShot value; the key is the fallback, and on a
-    // page whose keyboard is dead the fallback is what used to fail silently.
+    // The bridge is the only route. A key press is a second way for a pose to become a lighting
+    // change - the digits are CinematicLook's presets, and even an F-key can be swallowed by the
+    // browser (F5 reloads, F3 and F12 open things) and kill the capture mid-plate. The bridge
+    // already works: posejs moves the camera. What failed was the acknowledgement, and that is
+    // fixed at the console reader. If the bridge does not answer, the plate is not shot and the
+    // record says so: a missing plate is visible, a plate under the wrong preset is not.
     let route = 'none';
     if (bridgePose !== undefined && bridgePose !== null) route = await poseViaBridge(bridgePose, label);
-    if (route !== 'bridge') route = await pressUntilAck(key, label);
+    if (route !== 'bridge') {
+      console.error('pose ' + label + ': the bridge did not acknowledge, not pressing any key and not shooting this plate');
+      failed.push('pose-' + label + ' (bridge did not acknowledge; no key pressed, plate not shot)');
+      return lastCam;
+    }
     // One wait, not two. Build 21 pressed every pose key twice and still declared all four
     // unmeasured, while the plates underneath came out on exactly the right camera - the line
     // arrives late, not never, and the second press bought nothing but another minute. A camera
@@ -631,14 +646,14 @@ async function main() {
   // build 20's thirteen frames were on disk and the run reported nothing, which is worse than
   // a red build because the plates could not be counted.
   try {
-  if (WANT.has('05-ground-centre')) { await poseTo('7', 'ground-centre', 1, false, 1); await shot('05-ground-centre'); }
-  if (WANT.has('06-ground-derb')) { await poseTo('8', 'ground-derb', 2, false, 2); await shot('06-ground-derb'); }
+  if (WANT.has('05-ground-centre')) { await poseTo(POSE_KEY[1], 'ground-centre', 1, false, 1); await shot('05-ground-centre'); }
+  if (WANT.has('06-ground-derb')) { await poseTo(POSE_KEY[2], 'ground-derb', 2, false, 2); await shot('06-ground-derb'); }
   // Eye height on the centreline, three-quarter onto the shaded side of the lane. Every other
   // ground pose looks at the sunlit half or down the road, so the surface the plates are
   // judged on had no view of its own. Key 9, ground=5.
-  if (WANT.has('09-ground-shade')) { await poseTo('5', 'ground-shade', 5, false, 5); await shot('09-ground-shade'); }
+  if (WANT.has('09-ground-shade')) { await poseTo(POSE_KEY[5], 'ground-shade', 5, false, 5); await shot('09-ground-shade'); }
   // the road under the camera, pitched down: the one frame that answers the texture question
-  if (WANT.has('07-ground-spawn')) { await poseTo('F3', 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
+  if (WANT.has('07-ground-spawn')) { await poseTo(POSE_KEY[3], 'ground-spawn', 3, false); await shot('07-ground-spawn'); }
   if (WANT.has('05-ground-centre') || WANT.has('06-ground-derb') || WANT.has('07-ground-spawn') || WANT.has('09-ground-shade')) { await press('Escape'); await sleep(400); }
 
   // The late-7 probe. Key 7 acked in two frames at the top of the run and keys 5, 6, 1, 2 and
@@ -648,11 +663,11 @@ async function main() {
   // more: a click that revives it means focus was lost silently, and the focus readout in every
   // keyhold line is then known to be lying and should not be trusted again.
   {
-    const late = await pressUntilAck('7', 'late-7');
+    const late = await pressUntilAck('F5', 'late-7');
     if (late !== 'ack') {
       await clickCentre();
       await sleep(500);
-      await pressUntilAck('7', 'late-7-after-click');
+      await pressUntilAck('F5', 'late-7-after-click');
     }
   }
 
@@ -676,7 +691,7 @@ async function main() {
   // checked against the ground. This follows a pedestrian in trousers from 3.2 m behind and 0.9 m
   // to the side and takes two frames 150 ms apart: a planted foot either holds or skates.
   if (WANT.has('13-walk-0')) {
-    await poseTo('6', 'walk', 6, false, 6);
+    await poseTo(POSE_KEY[6], 'walk', 6, false, 6);
     await burst('13-walk', 2, 150);
     await press('Escape'); await sleep(400);
   }
