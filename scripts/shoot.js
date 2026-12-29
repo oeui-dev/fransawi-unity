@@ -809,12 +809,6 @@ async function main() {
     failed.push('capture threw: ' + msg);
   } finally {
   const plateNames = Object.keys(plateHash);
-  const byHash = new Map();
-  for (const n of plateNames) {
-    const h = plateHash[n];
-    if (byHash.has(h)) { notes.push(n + ' (identical pixels to ' + byHash.get(h) + ', md5 ' + h + ')'); console.log('NOTE ' + n + ' repeats ' + byHash.get(h) + ' - counted once'); }
-    else byHash.set(h, n);
-  }
   // A plate whose camera could not be read is named, not compared against a stale reading.
   // 00-cast-sheet is exempt by name and for a stated reason: CastSheet sets that camera itself
   // (CastSheet.cs:50, FreezeCamera to y = 401.58, fov 34) and PlayerRig does not tick while the
@@ -827,35 +821,24 @@ async function main() {
     notes.push(unreadable.join(', ') + ' (camera unreadable: no [L7it] cam line arrived)');
     console.log('NOTE camera unreadable for ' + unreadable.join(', ') + ' - published anyway');
   }
-  const camNames = plateNames.filter(n => plateCam[n] && !camUnknown.includes(n));
-  if (camNames.length >= 2) {
-    const byCam = new Map();
-    for (const n of camNames) {
-      const c = plateCam[n];
-      if (byCam.has(c)) { notes.push(n + ' (same camera as ' + byCam.get(c) + ')'); console.log('NOTE ' + n + ' shares a camera with ' + byCam.get(c) + ' - published anyway'); }
-      else byCam.set(c, n);
-    }
-  } else {
-    console.log('WARNING: fewer than two plates had a readable camera - the camera identity of the plates was not checked');
-  }
-  // A stuck pose must be a red plate with a reason, not a count at the bottom of a summary.
-  // Build 23 published sixteen frames from one camera because F4, the clear, never reached the
-  // page, and the only trace was "1 distinct cameras" - a number nobody read. Consecutive plates
-  // at the same position are a fault unless they are a burst, which is a sequence from one camera
-  // by design: 08-cross and 13-walk.
-  const posOf = (c) => { const m = /cam pos=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/.exec(c || ''); return m ? m[1] + ',' + m[2] + ',' + m[3] : null; };
-  const burstGroup = (n) => n.indexOf('08-cross') === 0 || n.indexOf('13-walk') === 0;
-  let prevName = null, prevPos = null;
+  // Every plate in a run must have its own image. A repeated hash is one fault with three faces:
+  // a pose that did not move, a plate that failed to render, or a frame that came back
+  // byte-identical. It is also the check that needs to know nothing about which camera a plate
+  // uses - the camera-position comparison this replaces was a proxy, and in build 43 it failed a
+  // good cast sheet for sharing the main camera's position while the image was plainly a
+  // different shot, because the sheet renders through CastSheet's own camera.
+  const byHashPlate = new Map();
   for (const n of plateNames) {
-    const p = posOf(plateCam[n]);
-    if (p && prevPos && p === prevPos && !(burstGroup(n) && burstGroup(prevName))) {
-      failed.push(n + ' (same camera position as ' + prevName + ': ' + p + ' - the pose did not change)');
-      console.error('SHOT FAILED ' + n + ': same camera position as ' + prevName + ' (' + p + '), the pose key did not move the camera');
-    }
-    if (p) { prevName = n; prevPos = p; }
+    const h = plateHash[n];
+    if (!h) { notes.push(n + ' (no image hash recorded)'); console.log('NOTE ' + n + ' has no image hash - not compared'); continue; }
+    if (byHashPlate.has(h)) {
+      failed.push(n + ' (image identical to ' + byHashPlate.get(h) + ': ' + h + ')');
+      console.error('SHOT FAILED ' + n + ': image identical to ' + byHashPlate.get(h) + ' (' + h + ') - the plate did not change');
+    } else byHashPlate.set(h, n);
   }
-  console.log('plate summary: ' + plateNames.length + ' plates, ' + byHash.size + ' distinct images, '
-              + new Set(camNames.map(n => plateCam[n])).size + ' distinct cameras'
+  const camsSeen = new Set(plateNames.filter(n => plateCam[n]).map(n => plateCam[n]));
+  console.log('plate summary: ' + plateNames.length + ' plates, ' + byHashPlate.size + ' distinct images, '
+              + camsSeen.size + ' distinct cameras'
               + (camUnknown.length ? ', ' + camUnknown.length + ' unreadable (' + camUnknown.join(',') + ')' : ''));
   for (const n of plateNames) {
     // The camera identity per plate, not just a distinct-camera count: a count of one says
