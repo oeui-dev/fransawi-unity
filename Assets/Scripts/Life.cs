@@ -52,6 +52,26 @@ namespace L7it
                           + " collar=" + (lo + 0.79f * h).ToString("F2")
                           + " cap=" + (lo + 0.925f * h).ToString("F2"));
             }
+            else
+            {
+                // No readable body. The painted clothing bands still have to exist, because the
+                // three heights are only set inside the branch above: a null MainBody leaves them
+                // at their shader defaults, the shirt and trouser bands collapse to nothing, and
+                // the figure renders as bare skin. 08-cross-0 was a nude pedestrian in a public
+                // crossing plate for exactly this reason, and nothing in the log said so.
+                // The fallback is a 1.75 m adult, which is right for the crowd prefab, and the
+                // error line names the instance so the next console points at the figure instead
+                // of leaving it to be found in a plate.
+                const float hf = 1.75f;
+                mat.SetFloat("_PantsY", 0.50f * hf);
+                mat.SetFloat("_CollarY", 0.79f * hf);
+                mat.SetFloat("_CapY", 0.925f * hf);
+                mat.SetFloat("_Radius", 0.16f * hf);
+                Debug.LogError("[L7it] char bounds MISSING for " + go.name + " at "
+                               + pos.x.ToString("F1") + "," + pos.y.ToString("F1") + "," + pos.z.ToString("F1")
+                               + " - MainBody returned null, so the clothing bands are the 1.75 m fallback."
+                               + " A figure with no char bounds line in this build is the one that renders nude.");
+            }
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 r.sharedMaterial = mat;
