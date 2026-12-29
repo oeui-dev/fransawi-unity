@@ -218,8 +218,17 @@ async function main() {
   // 00-cast-sheet sets its own camera (CastSheet.cs FreezeCamera) and PlayerRig does not tick
   // while the lineup is up, so it is the one plate that can never have a [L7it] cam line.
   const CAST_SHEET = '00-cast-sheet';
+  // Withheld by name, whatever the plate set says. 01-spawn showed an unclothed cast member, and
+  // 08-cross-0 showed a pedestrian bare from the shoulders down in a public crossing plate. The
+  // publish step rebuilds the shots branch from whatever the capture writes, so the reliable place
+  // to stop a frame is here: it is never taken, so it can never be pushed. Both come back only when
+  // the wardrobe lands and someone has looked at the frame.
+  const WITHHELD = new Set(['01-spawn',
+    '08-cross-0', '08-cross-1', '08-cross-2', '08-cross-3', '08-cross-4', '08-cross-5']);
+
   const shotInner = async (name, minBytes) => {
     if (!WANT.has(name)) { console.log('not in this build set: ' + name); return false; }
+    if (WITHHELD.has(name)) { console.log('withheld ' + name + ' (unclothed figure, no plate until the wardrobe lands)'); return false; }
     if (left() < 45000) {
       // Not lastName: a plate that is skipped was never written, and build 27's summary claimed
       // 12-beat-omar as the last plate while its jpg did not exist. The summary has to name the
@@ -476,7 +485,7 @@ async function main() {
   const burst = async (prefix, n, gapMs) => {
     for (let i = 0; i < n; i++) {
       const name = prefix + '-' + i;
-      if (!WANT.has(name)) continue;
+      if (!WANT.has(name) || WITHHELD.has(name)) continue;
       lastName = name;
       try { await send('Runtime.evaluate', { expression: 'console.log("[L7it] plate ' + name + '")' }); } catch (e) { }
       const r = await grab(name);
