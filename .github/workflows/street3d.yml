@@ -89,7 +89,7 @@ jobs:
           # the error the moment the build goes red.
           if [ -f unity-build.log ]; then
             first_cs=$(grep -m1 -E 'error CS[0-9]+' unity-build.log | cut -c1-400 || true)
-            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::unity-build.log has no 'error CS' line - the failure is not a compile error"; fi
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; fi
           else
             echo "::error::unity-build.log was not written; the editor log is only in the job output"
           fi
@@ -180,11 +180,12 @@ jobs:
           # alone reaches the job output, and the job output cannot be read back without a token.
           customParameters: -logFile /github/workspace/build/unity-build.log
 
-      # A failing build has to hand us the log as a file. Builds 30 and 31 both ended in
-      # "Scripts have compiler errors" with the CS line unreachable: the Actions viewer renders a
-      # fragment of the job output, the log endpoints 404 for a signed-in session, and the API
-      # wants a token. So this step collects every copy of the log it can reach, names the first
-      # compiler error in the annotation, and uploads the lot as an artifact we can read later.
+      # A failing build has to say something true. The previous version of this step grepped a file
+      # it called the runner's worker log, which turned out to be the runner's dump of the workflow
+      # YAML, and it reported "not a compile error" while the job output held three CS0619 errors.
+      # The job output is readable in the browser under "View raw logs" on the job page; the API
+      # needs a token. So this step names the compiler error only when a real editor log exists,
+      # and otherwise points at the raw log instead of guessing.
       - name: Report compiler errors as annotations
         if: failure()
         run: |
@@ -198,46 +199,12 @@ jobs:
           if [ -z "$log" ]; then
             log=$(find / -xdev -name 'unity-build.log' -mmin -180 2>/dev/null | head -1)
           fi
-          if [ -n "$log" ]; then
+          if [ -n "$log" ] && [ -f "$log" ]; then
             cp "$log" ci-logs/editor.log
             first_cs=$(grep -m1 -E 'error CS[0-9]+' "$log" | cut -c1-400 || true)
-            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::the editor log has no 'error CS' line - the failure is not a compile error"; fi
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; fi
           fi
-          # The runner's own record of this job's output carries everything game-ci printed,
-          # including the Unity log when the editor was told to write it to stdout. This is the
-          # copy that survives when no file inside the build container comes back.
-          # The runner keeps its diagnostics next to _temp, not inside it: RUNNER_TEMP is
-          # /home/runner/work/_temp and the worker logs are in /home/runner/work/_diag, which is
-          # why run 159 uploaded a ci-logs artifact with nothing in it but the summary line.
-          wlog=$(ls -t "$RUNNER_TEMP"/_diag/Worker_*.log 2>/dev/null | head -1)
-          if [ -z "$wlog" ]; then
-            wlog=$(ls -t "$(dirname "$RUNNER_TEMP")"/_diag/Worker_*.log 2>/dev/null | head -1)
-          fi
-          if [ -z "$wlog" ]; then
-            wlog=$(find / -xdev -name 'Worker_*.log' -mmin -180 2>/dev/null | head -1)
-          fi
-          if [ -n "$wlog" ]; then
-            cp "$wlog" ci-logs/worker.log
-            if [ -z "$log" ]; then
-              first_cs=$(grep -m1 -E 'error CS[0-9]+' "$wlog" | cut -c1-400 || true)
-              if [ -n "$first_cs" ]; then echo "::error::$first_cs"; else echo "::error::no 'error CS' line in the job output - the failure is not a compile error"; fi
-            fi
-          else
-            echo "::error::no editor log and no runner worker log; nothing to upload"
-          fi
-          # Annotations are readable without a token; the job output and the artifact are not.
-          # So the lines that explain the failure are lifted into the annotations themselves.
-          src=""
-          [ -n "$log" ] && [ -f "$log" ] && src="$log"
-          [ -z "$src" ] && [ -n "$wlog" ] && [ -f "$wlog" ] && src="$wlog"
-          if [ -n "$src" ]; then
-            grep -n -i -E "error CS|exception|aborting|compil|failed|error:" "$src" | cut -c1-280 | head -8 | while IFS= read -r line; do
-              echo "::error::LOG $line"
-            done
-            tail -c 4000 "$src" | fold -w 1900 | head -2 | while IFS= read -r chunk; do
-              echo "::error::TAIL $chunk"
-            done
-          fi
+          echo "::error::Unity ran and failed. The editor log is in this job's output: open this job and use View raw logs. It cannot be read from here without a token."
           ls -la ci-logs || true
 
       - name: Upload the build log
