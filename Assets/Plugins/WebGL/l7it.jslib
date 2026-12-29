@@ -13,5 +13,13 @@
 mergeInto(LibraryManager.library, {
   L7itPoseGet: function () {
     return (typeof window.l7itPose === 'number') ? window.l7itPose : -1;
+  },
+
+  // The play flag. The harness sets window.l7itPlay = 1 when it wants the player to say where it
+  // is once a second. It is a flag, not an input: nothing about the game's behaviour changes, and
+  // the movement still has to come from the keyboard. A play proof that drove the body through a
+  // bridge would prove the bridge, not the game.
+  L7itPlayGet: function () {
+    return (typeof window.l7itPlay === 'number') ? window.l7itPlay : 0;
   }
 });

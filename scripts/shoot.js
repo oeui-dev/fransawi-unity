@@ -20,6 +20,7 @@ function findChrome() {
 
 async function main() {
   fs.mkdirSync(out, { recursive: true });
+  let playOk = true;
   // Belt and braces behind process.exit: if anything at all stalls, this fires before the job's cap
   // and leaves the log saying where the run stopped, instead of a kill with no evidence.
   const WATCHDOG_MS = 2100000;
@@ -206,6 +207,17 @@ async function main() {
     full: '16-day-hud,00-cast-sheet,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,'
         + '07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5',
   };
+  // The play pass runs with every capture: the same page, driven with real input, with the player
+  // reporting its own position and state once a second. The plates prove frames render; only this
+  // proves the scene plays. It runs by default so the proof lands with every build rather than only
+  // when someone remembers to ask, and --no-play turns it off for a run that needs the time back.
+  const PLAY = process.argv.indexOf('--no-play') < 0;
+  // Whether a player that does not move is a red run. It is FALSE while the Prologue not playing is
+  // a known defect: the pass reports PLAY FINDING and the build stays green, so a known state cannot
+  // block every other line of work. Flip it to true on the build AFTER the Prologue plays end to
+  // end - from then on no movement is a regression, and a proof that stays green while the game
+  // stops playing is how a working build silently dies.
+  const PLAY_MOVEMENT_IS_A_FAILURE = false;
   const platesArg = (process.argv.find(a => a.indexOf('--plates=') === 0) || '').slice(9);
   if (platesArg && !PLATE_SETS[platesArg]) {
     console.error('unknown plate set: ' + platesArg + ' (have ' + Object.keys(PLATE_SETS).join(', ') + ')');
@@ -437,6 +449,129 @@ async function main() {
     return k;
   }
   const press = async (k) => { await keyDown(k); await sleep(80); await keyUp(k); await sleep(400); };
+
+  // ---- the play pass ----
+  // Every number below comes from a line the game printed, not from this script's opinion: the
+  // player's own position, the camera's, and the state it is carrying. If the scene never reports
+  // itself ready, that is the finding and it is printed as such rather than waiting for the job cap.
+  const playLine = () => {
+    for (let i = gameLog.length - 1; i >= 0; i--) if (gameLog[i].indexOf('[L7it] play ') >= 0) return gameLog[i];
+    return null;
+  };
+  const playField = (line, name) => {
+    if (!line) return null;
+    const m = new RegExp(name + '=\\(([-0-9.]+),([-0-9.]+),([-0-9.]+)\\)').exec(line);
+    return m ? m[1] + ',' + m[2] + ',' + m[3] : null;
+  };
+  const playScalar = (line, name) => {
+    if (!line) return null;
+    const m = new RegExp(name + '=([-0-9.A-Za-z]+)').exec(line);
+    return m ? m[1] : null;
+  };
+  const dist3 = (a, b) => {
+    if (!a || !b) return null;
+    const pa = a.split(',').map(Number), pb = b.split(',').map(Number);
+    if (pa.length !== 3 || pb.length !== 3 || pa.some(isNaN) || pb.some(isNaN)) return null;
+    return Math.sqrt(Math.pow(pb[0] - pa[0], 2) + Math.pow(pb[1] - pa[1], 2) + Math.pow(pb[2] - pa[2], 2));
+  };
+  const playRun = async () => {
+    const t0 = Date.now();
+    const READY_MS = 180000;
+    let ready = false;
+    while (Date.now() - t0 < READY_MS) {
+      if (gameLog.some(l => l.indexOf('[L7it] ambient set:') >= 0 || l.indexOf('[L7it] look applied') >= 0)) { ready = true; break; }
+      await sleep(1000);
+    }
+    const readySecs = Math.round((Date.now() - t0) / 1000);
+    const frames = [];
+    const snap = async (name) => {
+      const r = await grab(name);
+      const buf = Buffer.from(r.data, 'base64');
+      fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+      const md5 = crypto.createHash('md5').update(buf).digest('hex');
+      frames.push({ name: name, bytes: buf.length, md5: md5 });
+      console.log('play frame ' + name + ' ' + buf.length + ' bytes md5=' + md5);
+    };
+    const report = (ok, lines, why) => {
+      const text = ['play pass: ' + (ok ? 'complete' : 'INCOMPLETE')].concat(lines, ['why: ' + (why || 'none')]).join('\n') + '\n';
+      try { fs.writeFileSync(path.join(out, 'play-record.txt'), text); } catch (e) { }
+      try { fs.writeFileSync(path.join(out, 'console.txt'), gameLog.join('\n')); } catch (e) { }
+      console.log(text.trim());
+    };
+
+    if (!ready) {
+      const last = gameLog.length ? gameLog[gameLog.length - 1] : 'none';
+      console.error('PLAY FAILED: the scene never reported ready within ' + Math.round(READY_MS / 1000) + ' s. Last console line: ' + last);
+      report(false, ['ready: no', 'waited: ' + readySecs + ' s', 'last console line: ' + last], 'the scene never reported ready');
+      return false;
+    }
+    console.log('PLAY ready after ' + readySecs + ' s');
+    await send('Runtime.evaluate', { expression: 'window.l7itPlay = 1;', returnByValue: true });
+    await sleep(4000);
+
+    const first = playLine();
+    await snap('play-0-start');
+
+    // Real keys, not a bridge. The page has a four-event budget per load, so the walk spends two
+    // and the interact spends two more. If the keyboard does not reach the page, the position
+    // delta will be zero and the report will say so - that is the finding, not a harness problem.
+    console.log('play: holding w for 20 s');
+    await keyDown('w');
+    await sleep(20000);
+    await keyUp('w');
+    await sleep(4000);
+    const afterWalk = playLine();
+    await snap('play-1-walk');
+
+    console.log('play: holding d for 4 s');
+    await keyDown('d');
+    await sleep(4000);
+    await keyUp('d');
+    await sleep(3000);
+    const afterTurn = playLine();
+    await snap('play-2-turn');
+
+    console.log('play: pressing e once');
+    await press('e');
+    await sleep(8000);
+    const afterAct = playLine();
+    await snap('play-3-interact');
+
+    const walk = dist3(playField(first, 'pos'), playField(afterWalk, 'pos'));
+    const camFollow = dist3(playField(first, 'cam'), playField(afterWalk, 'cam'));
+    const turnCam = dist3(playField(afterWalk, 'cam'), playField(afterTurn, 'cam'));
+    const seconds = playScalar(afterAct, 't');
+    const exceptions = gameLog.filter(l => l.indexOf('EXCEPTION ') === 0);
+
+    const lines = [
+      'seconds of play: ' + (seconds === null ? 'unknown' : seconds),
+      'player walked: ' + (walk === null ? 'unknown' : walk.toFixed(2) + ' m'),
+      'camera followed: ' + (camFollow === null ? 'unknown' : camFollow.toFixed(2) + ' m'),
+      'camera after turn: ' + (turnCam === null ? 'unknown' : turnCam.toFixed(2) + ' m'),
+      'state at start: ' + (first || 'no telemetry line'),
+      'state after walk: ' + (afterWalk || 'no telemetry line'),
+      'state after turn: ' + (afterTurn || 'no telemetry line'),
+      'state after interact: ' + (afterAct || 'no telemetry line'),
+      'exceptions: ' + exceptions.length,
+      'first exception: ' + (exceptions.length ? exceptions[0] : 'none'),
+      'frames: ' + frames.map(f => f.name + ' ' + f.bytes + ' b md5=' + f.md5).join(' | ')
+    ];
+    console.log('PLAY SUMMARY ' + lines.join(' ; '));
+    if (exceptions.length) console.error('PLAY FIRST EXCEPTION: ' + exceptions[0]);
+
+    // What fails the run is the instrument, not the game. If the player never printed a line, the
+    // flag never reached it and every number below is meaningless - that is a red build. If the
+    // player printed lines and simply did not move, the measurement is good and the finding is
+    // about the game: it is reported in full, in play-record.txt and in the log, and the run is
+    // allowed to be green so a known play defect cannot block every other line of work.
+    let ok = true, why = null;
+    if (first === null) { ok = false; why = 'the player never printed a telemetry line - the play flag never reached it'; }
+    else if (walk === null) { ok = false; why = 'the telemetry carried no readable position'; }
+    else if (walk < 1.0) { if (PLAY_MOVEMENT_IS_A_FAILURE) ok = false; why = 'the player did not move under real input (' + walk.toFixed(2) + ' m) - the keyboard did not reach the page'; }
+    if (why && ok) console.error('PLAY FINDING: ' + why);
+    report(ok, lines, why);
+    return ok;
+  };
   // The page prints one posekey line for every key that reaches it, so that line is the delivery
   // receipt. Waiting on it is what makes "the key arrived and did nothing" different from "the
   // key never arrived" - and only one of those is a harness bug.
@@ -867,11 +1002,19 @@ async function main() {
               + Math.round((Date.now() - T0) / 1000) + ' s');
   if (notes.length) console.log('NOTES: ' + notes.join('; '));
   if (unmeasured.length) console.log('UNMEASURED PLATES: ' + unmeasured.join('; '));
+  if (PLAY) {
+    try { playOk = await playRun(); }
+    catch (e) { playOk = false; console.error('PLAY FAILED: ' + (e && e.stack ? e.stack : e)); }
+  }
   }
   try { ws.close(); } catch (e) {}
   proc.kill('SIGKILL');
   if (failed.length) {
     console.error('CAPTURE INCOMPLETE: ' + failed.length + ' shot(s) failed: ' + failed.join('; '));
+    process.exit(1);
+  }
+  if (!playOk) {
+    console.error('PLAY INCOMPLETE: the play pass did not prove the Prologue - see shots/play-record.txt');
     process.exit(1);
   }
   console.log('done');

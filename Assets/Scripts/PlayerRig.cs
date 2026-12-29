@@ -10,6 +10,13 @@ namespace L7it
         // so a keystroke is not a channel the capture can rely on.
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern int L7itPoseGet();
+        // The play flag, from the same file. When the harness sets it, the player prints one line a
+        // second saying where it is, where the camera is, and what the game state is: a play proof
+        // needs a position delta and a state delta, and neither can be inferred from a picture.
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int L7itPlayGet();
+        float _playT0 = -1f;
+        float _playLast;
         int _lastJsPose = -1;
         #endif
         public Transform Body;
@@ -186,6 +193,26 @@ namespace L7it
                 if (GroundShot != jsBefore) _camPrint = true;
                 Debug.Log("[L7it] posejs " + jsPose + " -> ground=" + GroundShot
                           + (GroundShot != jsBefore ? " (changed)" : " (no change)"));
+            }
+            if (L7itPlayGet() > 0)
+            {
+                if (_playT0 < 0f) { _playT0 = Time.time; Debug.Log("[L7it] play on"); }
+                if (Time.time - _playLast >= 1f)
+                {
+                    _playLast = Time.time;
+                    var st = Game.State;
+                    Debug.Log("[L7it] play t=" + (Time.time - _playT0).ToString("F1")
+                              + " pos=(" + transform.position.x.ToString("F2") + "," + transform.position.y.ToString("F2") + "," + transform.position.z.ToString("F2") + ")"
+                              + " cam=" + (Cam != null
+                                  ? "(" + Cam.transform.position.x.ToString("F2") + "," + Cam.transform.position.y.ToString("F2") + "," + Cam.transform.position.z.ToString("F2") + ")"
+                                  : "none")
+                              + " day=" + (st != null ? st.day : -1)
+                              + " phase=" + (st != null ? st.phase : -1)
+                              + " chapter=" + (st != null && st.chapter != null ? st.chapter : "none")
+                              + " place=" + (st != null && st.place != null ? st.place : "none")
+                              + " words=" + (st != null && st.words != null ? st.words.Count : -1)
+                              + " traces=" + (st != null && st.traces != null ? st.traces.Count : -1));
+                }
             }
             #endif
             if (Input.GetKeyDown(KeyCode.F2))
