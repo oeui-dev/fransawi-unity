@@ -1,0 +1,9 @@
+plate set: ci8  wanted: 3  at 2026-12-29T20:57:46.234Z
+column 1: frame  column 2: outcome  column 3: detail
+05-ground-centre  shot  997dfbda3dd531ad0f6cdb07b11a1364  cam pos=(0.000, 1.100, -18.000) rot=(3.00, 0.00, 0.00) fov=55.0 ground=1 frozen=False
+
+16-day-hud  shot  09143d7e591f01fd4684da143d7bd216  cam pos=(0.000, 2.506, -45.671) rot=(18.00, 0.01, 0.00) fov=55.0 ground=0 frozen=False
+
+00-cast-sheet  shot  2c6d3e20d204522ffbe59032f3551f1f  cam pos=(0.000, 2.506, -45.671) rot=(18.00, 0.01, 0.00) fov=55.0 ground=0 frozen=False
+
+summary: 3 shot, 0 failed, 0 unmeasured, 0 notes, last plate 00-cast-sheet, 547 s
