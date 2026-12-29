@@ -247,11 +247,13 @@ jobs:
           # to find out which was to open a 1.4 MB log. The output is teed so the annotation can
           # quote the first fault while the log still streams.
           set +e
-          # --plates=ci8 renders the verification set, not the film: eight plates that prove what the
-          # frames cannot say alone. At ~180 s a plate under software rendering the full 33 is 100
-          # minutes and no job cap holds it, which is what every red build tonight was really about.
-          # The watchdog is 1800 s because 8 plates x 180 s is 1440 s: at 900 s this build would be
-          # killed at plate five exactly as build 18 was, and prove nothing again.
+          # --plates=ci8 renders the verification set, not the film: three plates that prove what the
+          # frames cannot say alone. The set is three because the capture runs on SwiftShader at
+          # roughly 3 s a frame with a pose held for 18 s; a larger set is a longer run, not a
+          # better one, and the number of plates the run is asked for is written into
+          # plates-record.txt and read back by the gate below rather than repeated here.
+          # The watchdog is 1800 s: it is there to kill a render that hangs, not a render that is
+          # slow, and it must stay well above the set's own cost or it becomes the thing that fails.
           timeout 1800 node scripts/capture.js http://127.0.0.1:8080/index.html shots --plates=ci8 2>&1 | tee /tmp/capture.log
           capture_rc=${PIPESTATUS[0]}
           set -e
@@ -296,6 +298,11 @@ jobs:
           if [ -z "$want" ]; then
             echo "::error::the first line of shots/plates-record.txt carries no wanted count: $(head -1 shots/plates-record.txt)"; exit 1
           fi
+          # One parse, two readers. This is the only place the set's size is read out of the record;
+          # the step that decides which branch the plates go to reads this file instead of parsing
+          # again, because two parses of the same line are two chances to disagree - and they did,
+          # sending a green three-plate run to the failed branch as "not a delivery".
+          echo "$want" > /tmp/plates-wanted
           echo "wanted: $want, captured: $n"
           { echo "### Capture"; echo ""; echo "- plates asked for: $want"; echo "- plates captured: $n"; echo "- console.txt: $(stat -c%s shots/console.txt) bytes"; } >> "$GITHUB_STEP_SUMMARY" || true
           if [ "$n" -ne "$want" ]; then
@@ -367,7 +374,13 @@ jobs:
           git config user.email "ci@l7it.local"
           git config user.name "l7it-ci"
           N=$(ls shots/*.jpg 2>/dev/null | wc -l)
-          if [ "${{ job.status }}" = "success" ] && [ "$N" -ge 4 ]; then
+          # Where the plates go follows the same number the proof gate uses: the count the capture
+          # was asked for, read from plates-record.txt. A floor of four remembered from an older,
+          # larger set sent a green three-plate run to the failed branch with the message "not a
+          # delivery" - the frames were fine and the label was wrong, which is the one thing this
+          # step exists to prevent.
+          want=$(cat /tmp/plates-wanted 2>/dev/null || true)
+          if [ "${{ job.status }}" = "success" ] && [ -n "$want" ] && [ "$N" -eq "$want" ]; then
             SHOTS="shots-$(echo "$GITHUB_REF_NAME" | tr '/' '_')"
             MSG="shots ${GITHUB_SHA::7}"
           else
