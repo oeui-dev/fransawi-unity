@@ -167,9 +167,12 @@ namespace L7it
             // build here, once, before the first frame is drawn.
             Census.Run();
             // The primitives the user named, replaced with real CC0 objects one family at a time.
-            // This one call is the roller shutters; the jars, the counter and the crates follow on
-            // their own runs, one family each, so a plate can attribute what changed.
-            PropSwap.Run();
+            // This is the roller shutters; the jars, the counter and the crates follow on their own
+            // runs, one family each, so a plate can attribute what changed. It cannot be a direct
+            // call here: EnvArt builds the facades from its own hook, after this, and ends by
+            // statically batching them, so the swap waits for the shutters to exist and then
+            // reads them from their transforms rather than their bounds.
+            gameObject.AddComponent<PropSwapWait>();
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
             Stage("done");
             StartCoroutine(FrameProbe());
