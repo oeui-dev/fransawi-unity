@@ -166,6 +166,10 @@ namespace L7it
             // the paving with no caster, and a figure who reads unclothed. Both are answered from the
             // build here, once, before the first frame is drawn.
             Census.Run();
+            // The primitives the user named, replaced with real CC0 objects one family at a time.
+            // This one call is the roller shutters; the jars, the counter and the crates follow on
+            // their own runs, one family each, so a plate can attribute what changed.
+            PropSwap.Run();
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
             Stage("done");
             StartCoroutine(FrameProbe());
