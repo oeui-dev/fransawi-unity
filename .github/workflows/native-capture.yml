@@ -88,8 +88,22 @@ jobs:
             first_cs=$(grep -m1 -E 'error CS[0-9]+' "$log" | cut -c1-400 || true)
             if [ -n "$first_cs" ]; then echo "::error::$first_cs"; fi
           fi
-          echo "::error::the Linux build failed. The editor log is in this job's output: View raw logs."
+          echo "::error::the Linux build failed. The editor log is attached as ci-logs."
           ls -la build || true
+
+      # The first red Linux build printed nothing about why: the editor writes to
+      # build/unity-build.log through customParameters, and that file was not in the step output and
+      # not uploaded. A build that fails without saying why costs a whole run to learn nothing.
+      - name: Upload the editor log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: |
+            build/unity-build.log
+            build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Install Xvfb and Mesa
         run: |
