@@ -1013,6 +1013,13 @@ namespace L7it
             get { return _mat != null && _mat.HasProperty("_Lift") ? _mat.GetFloat("_Lift") : -1f; }
         }
 
+        // A forced film black, for one plate only. If a plate shot with _Lift at 0.5 moves its centre
+        // pixel to about 0.5, the uniform reaches the shader and the shader's own corner behaviour is
+        // what is in question. If the pixel does not move at all, the material being sampled is not
+        // the material being rendered, which is a different and much worse finding.
+        float _liftOverride = -1f;
+        public void ForceLift(float v) { _liftOverride = v; }
+
         Material Need(ref Material slot, string path)
         {
             if (slot != null) return slot;
@@ -1189,7 +1196,7 @@ namespace L7it
             _mat.SetFloat("_FocusRange", range);
 
             _mat.SetFloat("_Exposure", look.Exposure);
-            _mat.SetFloat("_Lift", look.Lift);
+            _mat.SetFloat("_Lift", _liftOverride >= 0f ? _liftOverride : look.Lift);
             _mat.SetColor("_MidWarm", look.MidWarm);
             _mat.SetFloat("_MidWarmAmount", look.MidWarmAmount);
             _mat.SetFloat("_Shoulder", look.Shoulder);
