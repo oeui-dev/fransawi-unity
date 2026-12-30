@@ -74,11 +74,20 @@ namespace L7it
             // directional ambient a flat colour could not give - the thing this rig was missing.
             p.Ambient = 0.3125f;
             p.SkyboxAmbient = 0f;
-            p.AmbientIntensity = 1.0f;
+            // Shadow visibility, run 6. The shadows were real and invisible: 12,066 casters, a sun at
+            // 2.50, and not one edge in the frame, because the hemisphere ambient sat at full strength
+            // over a fill light that casts nothing. A shadow filled to the brightness of its own
+            // surroundings is not a shadow, it is a slightly cooler patch. 0.45 is the first step of
+            // the only experiment that settles it: if the shadow under the player reads at 0.45 and
+            // not at 1.0, the ambient was the whole cause.
+            p.AmbientIntensity = 0.45f;
             p.AmbientTint = new Color(0.478f, 0.545f, 0.659f);   // #7A8BA8, sky half
             p.AmbientGround = new Color(0.451f, 0.341f, 0.251f); // #735740, warm ground half
             p.FillColor = new Color(1f, 0.80f, 0.58f);
-            p.FillIntensity = 0.28f;
+            // Same run: the bounce is a directional light with shadows off, so everything it reaches
+            // is lit from a second direction that nothing can occlude. At 0.28 it was doing as much
+            // flattening as the ambient.
+            p.FillIntensity = 0.10f;
             p.Exposure = 0f;        // his 1.15 is an absolute multiplier, applied in Apply()
             p.FogColor = new Color(0.784f, 0.831f, 0.878f);      // #C8D4E0
             p.FogDensity = 0.008f;
@@ -829,6 +838,8 @@ namespace L7it
             // Night or Interior branch (AmbientIntensity 0) or NoAmbient(), which nothing calls. Without
             // this line the probe cannot be told apart from a wrong preset.
             Debug.Log("[L7it] look applied state=" + name + " ambient=" + p.Ambient + " ai=" + p.AmbientIntensity
+                      + " fill=" + p.FillIntensity.ToString("0.00") + " sun=" + p.SunIntensity.ToString("0.00")
+                      + " sunShadow=" + (_sun != null ? _sun.shadowStrength.ToString("0.00") : "na")
                       + " mode=" + RenderSettings.ambientMode);
         }
 
