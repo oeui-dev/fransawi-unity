@@ -63,7 +63,10 @@ namespace L7it
             new Look { id = "karim", skin = new Color(0.62f, 0.44f, 0.24f), hair = HairStyle.Buzz,
                 hairColor = new Color(0.07f, 0.06f, 0.05f), beard = Beard.Both, headWidth = 1.06f, headLength = 1.02f, jaw = 1.08f,
                 height = 1.05f, shoulders = 1.12f, torso = 1.07f, stance = -7f, top = Top.Overcoat,
-                topColor = new Color(0.70f, 0.66f, 0.58f), bottomColor = new Color(0.14f, 0.14f, 0.15f),
+                // Off beige on purpose: 0.70,0.66,0.58 is a warm mid tone that, lit by this grade, is
+                // the same family as skin, so an overcoat read as a bare torso from four metres. A
+                // cool blue-grey cannot be mistaken for a body at any distance.
+                topColor = new Color(0.24f, 0.29f, 0.38f), bottomColor = new Color(0.14f, 0.14f, 0.15f),
                 collarColor = new Color(0.84f, 0.80f, 0.68f), collar = true, age = 0.28f },
 
             // Photo 1 again, different cut and clothes: a student, not a clone.
@@ -158,7 +161,9 @@ namespace L7it
             new Look { id = "fatima", skin = new Color(0.68f, 0.50f, 0.45f), hair = HairStyle.Bun,
                 hairColor = new Color(0.72f, 0.71f, 0.68f), beard = Beard.None, headWidth = 1.06f, headLength = 0.97f, jaw = 1.07f,
                 height = 0.94f, shoulders = 0.97f, torso = 1.03f, top = Top.Djellaba,
-                topColor = new Color(0.74f, 0.63f, 0.56f), bottomColor = new Color(0.70f, 0.60f, 0.54f),
+                // Same reason as Karim's coat: 0.74,0.63,0.56 is skin with a different name. A deep
+                // green djellaba is cloth at a glance and is a colour a flower seller would wear.
+                topColor = new Color(0.19f, 0.28f, 0.23f), bottomColor = new Color(0.16f, 0.20f, 0.17f),
                 collar = true, collarColor = new Color(0.76f, 0.77f, 0.79f),
                 age = 0.92f, headwear = Headwear.Hijab, headwearColor = new Color(0.13f, 0.30f, 0.24f) },
 
