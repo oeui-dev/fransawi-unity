@@ -213,10 +213,10 @@ namespace L7it
         // black whatever its albedo is. Capped at twenty surfaces, largest first.
         static void VoidProbe(string tag, float zMin, float zMax)
         {
-            var all = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             var pick = new List<MeshRenderer>();
             int found = 0, dark = 0, off = 0, away = 0;
-            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
             Light dir = null;
             for (int i = 0; i < sun.Length; i++)
                 if (sun[i] != null && sun[i].type == LightType.Directional && sun[i].enabled)
