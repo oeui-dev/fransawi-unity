@@ -200,6 +200,38 @@ namespace L7it
                           + Time.realtimeSinceStartup.ToString("F2") + " s");
             }
 
+            // Three fill strengths on one camera, so the plate that gets judged is chosen from frames
+            // that differ in exactly one number. Main asked for 0.40 first, then 0.28, then 0.20 if
+            // 0.40 flattens the wall; shooting all three in one run turns that into a comparison
+            // instead of three separate nights. The value is read back off the light immediately
+            // before each shot, because a preset applied on a later frame would silently undo it and
+            // the log would be describing a number the picture never had.
+            if (rig != null && Time.realtimeSinceStartup < 2900f)
+            {
+                var bounceGo = GameObject.Find("BounceLight");
+                var bl = bounceGo != null ? bounceGo.GetComponent<Light>() : null;
+                if (bl == null)
+                {
+                    Debug.LogWarning("[L7it] fill test: no BounceLight in the scene, the fill plates are impossible");
+                }
+                else
+                {
+                    float[] fills = new float[] { 0.28f, 0.20f };
+                    for (int i = 0; i < fills.Length; i++)
+                    {
+                        bl.intensity = fills[i];
+                        for (int k = 0; k < 2; k++) yield return new WaitForEndOfFrame();
+                        Debug.Log("[L7it] fill test: BounceLight set " + fills[i].ToString("0.00")
+                                  + " reads " + bl.intensity.ToString("0.00") + " at the shutter");
+                        yield return Shot("09-shutter-fill" + Mathf.RoundToInt(fills[i] * 100f), 15 + i * 3);
+                    }
+                }
+            }
+            else
+            {
+                Debug.Log("[L7it] fill test skipped at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+            }
+
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             yield return null;
             Application.Quit(0);
