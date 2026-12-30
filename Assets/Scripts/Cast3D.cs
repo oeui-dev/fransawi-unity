@@ -418,6 +418,22 @@ namespace L7it
             }
 
             go.transform.position = pos + Vector3.up * (FootOffset * Mathf.Clamp(look.height, 0.85f, 1.12f));
+            // Placement first, then the acceptance line. The world bounds are meaningless before the
+            // foot offset is applied, and a reading taken two lines early already cost one wrong
+            // report tonight: it said every character floated 5.8 cm when it was only showing the
+            // underhang through a transform that had not been placed yet. So this prints after the
+            // move, per character, with the ground that character stands on beside it.
+            //   worldLo must equal ground to the millimetre
+            //   aboveGround must be about 1.81 for the male body and 1.77 for the female
+            // If aboveGround reads 1.92 the underhang is being counted as height.
+            var wb = smr != null ? smr.bounds : new Bounds(go.transform.position, Vector3.zero);
+            Debug.Log("[L7it] place " + look.id
+                      + " ground=" + pos.y.ToString("F3")
+                      + " y=" + go.transform.position.y.ToString("F3")
+                      + " worldLo=" + wb.min.y.ToString("F3")
+                      + " worldHi=" + wb.max.y.ToString("F3")
+                      + " soleOff=" + (wb.min.y - pos.y).ToString("F4")
+                      + " aboveGround=" + (wb.max.y - pos.y).ToString("F3"));
             var plant = go.AddComponent<FootPlant>();
             plant.GroundY = pos.y;
 
