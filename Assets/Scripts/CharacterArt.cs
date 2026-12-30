@@ -289,12 +289,14 @@ namespace L7it
         // the bottom (scripts/make-cloth.py). Plain cloth (shoes, collars) gets no texture.
         static Material Cloth(string id, Color colour, float smooth, bool woven)
         {
-            // The fabric albedo sits around 0.58 grey, so a colour written as an albedo would come
-            // out at half its value and every garment would read black. Dividing by that average
-            // puts the colour back where the roster says it is.
-            var c = new Color(Mathf.Clamp(colour.r / 0.58f, 0f, 1f),
-                              Mathf.Clamp(colour.g / 0.58f, 0f, 1f),
-                              Mathf.Clamp(colour.b / 0.58f, 0f, 1f), 1f);
+            // The colour IS the albedo. This used to divide by 0.58 to compensate for a fabric albedo
+            // that is not there - both paths below run with a white texture - and then clamp at 1.0,
+            // so every garment colour above 0.58 collapsed to pure white: the player's cream tee
+            // rendered 1.000,1.000,1.000, his off-white trainers the same, and the whole cast's
+            // bright clothing merged into one pale mass that read as skin under a warm grade. A
+            // clamp that destroys every value above the midpoint is not a compensation, it is a bug
+            // that hides in the brightest part of the frame.
+            var c = new Color(Mathf.Clamp01(colour.r), Mathf.Clamp01(colour.g), Mathf.Clamp01(colour.b), 1f);
             string dir = "Models/Cloth/";
             // The fabric atlas is not used for colour: the shells' UVs run over its seam and
             // sample a bright blue texel, which is the blue stripe at the waist and down the leg.
