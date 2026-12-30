@@ -1,10 +1,10 @@
 name: restore-branch
 
-# The street3d branch was deleted by mistake at 06:07Z while a probe branch was being removed:
-# the delete button was picked by position in a list that had reordered. The commits were never
-# lost - the head was a101454f15 and it is still in the repository - only the ref was. This job
-# puts the ref back at that commit and nothing else. It exists for one dispatch and is deleted
-# after it runs.
+# The street3d branch was deleted by mistake at 06:07Z while a probe branch was being removed: the
+# delete button was picked by position in a branch list that had reordered. No commit was lost -
+# the head was a101454f15 - only the ref was, so this job recreates the ref through the API at that
+# exact commit. A git fetch cannot reach an unreachable commit, which is why the first attempt at
+# this failed with exit 128; the API can, because the object is still in the repository.
 
 on:
   workflow_dispatch:
@@ -16,15 +16,19 @@ jobs:
   restore:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - name: Put the street3d ref back at a101454f15
+      - name: Create refs/heads/street3d at the lost head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git cat-file -t a101454f15
-          git push origin a101454f15:refs/heads/street3d
-          git ls-remote origin refs/heads/street3d
+          SHA=a101454f1504a6069700fe49bcd2c04ba653a36a
+          echo "target commit: $SHA"
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/git/refs" \
+            -d "{\"ref\":\"refs/heads/street3d\",\"sha\":\"$SHA\"}"
+          echo
+          curl -sS -f \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/git/ref/heads/street3d"
