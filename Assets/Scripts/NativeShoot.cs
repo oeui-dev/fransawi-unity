@@ -115,6 +115,13 @@ namespace L7it
                           + " hud=" + (Game.Hud != null ? Game.Hud.gameObject.activeSelf.ToString() : "none"));
             }
             for (int i = 0; i < 5; i++) yield return new WaitForEndOfFrame();
+            // Said out loud, because the first native run booted, started this coroutine and then
+            // ended without a PNG and without a word about why. The next reading says whether the
+            // frames arrived, whether there is a camera to render with, and whether the shot got as
+            // far as its own first line.
+            Debug.Log("[L7it] native frames settled, camera=" + (Camera.main != null)
+                      + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32)
+                      + " active=" + RenderTexture.active);
             yield return Shot("05-ground-centre", 35);
 
             // The same frame again sixty frames later. One PNG proves the pipeline; two prove the
@@ -149,6 +156,8 @@ namespace L7it
             string preset = PresetName();
             string renderer = Safe(SystemInfo.graphicsDeviceName);
             float t0 = Time.realtimeSinceStartup;
+            Debug.Log("[L7it] shot start " + plate + " frame=" + frame + " cam=" + cam.name
+                      + " enabled=" + cam.enabled + " targetTex=" + (cam.targetTexture != null));
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 1;
             rt.Create();
