@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -124,6 +125,7 @@ namespace L7it
             }
             Debug.Log("[L7it] native frames settled, camera=" + (Camera.main != null)
                       + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
+            VoidProbe("05", -60f, -40f);
             yield return Shot("05-follow-walk", 3);
 
             // One more plate, and only if another frame actually arrives, at a deliberately DIFFERENT
@@ -160,9 +162,115 @@ namespace L7it
                           + Time.realtimeSinceStartup.ToString("F2") + " s");
             }
 
+            // A plate that actually contains a replaced shutter. The sixteen real shutters are on the
+            // left facade at z 28 to 62; every plate before this one looked at z -45, which is why the
+            // rollershutter run's frame was identical to the one before it and proved nothing. This
+            // walks the player to z 24 facing down the street, waits for the follow camera to settle
+            // on him there, and shoots the same camera contract as 05.
+            if (rig != null && Time.realtimeSinceStartup < 2600f)
+            {
+                rig.GroundShot = 0;
+                rig.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+                rig.transform.position = new Vector3(0.70f, World.SidewalkY, 24.0f);
+                for (int i = 0; i < 4; i++) yield return new WaitForEndOfFrame();
+                var camNow = Camera.main;
+                if (camNow != null && PropSwap.Placed.Count > 0)
+                {
+                    float best = float.MaxValue;
+                    Vector3 at = Vector3.zero;
+                    for (int i = 0; i < PropSwap.Placed.Count; i++)
+                    {
+                        float d = Vector3.Distance(camNow.transform.position, PropSwap.Placed[i]);
+                        if (d < best) { best = d; at = PropSwap.Placed[i]; }
+                    }
+                    Debug.Log("[L7it] native shutter plate: cam=" + camNow.transform.position.ToString("F2")
+                              + " nearest shutter " + best.ToString("F2") + " m at " + at.ToString("F2")
+                              + " of " + PropSwap.Placed.Count);
+                }
+                else
+                {
+                    Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
+                }
+                VoidProbe("08", 18f, 40f);
+                yield return Shot("08-shutter-walk", 12);
+            }
+            else
+            {
+                Debug.Log("[L7it] native shutter plate skipped at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+            }
+
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             yield return null;
             Application.Quit(0);
+        }
+
+        // What is actually on the right-hand side of the street, in the window a plate looks at.
+        // The frame shows a black hole where a wall should be, and a hole can be missing geometry or
+        // geometry that receives no light: those have different fixes, so this names what is there
+        // instead of guessing. For each surface: material, albedo, whether it is on, and the angle
+        // between the street-facing normal and the sun - a surface turned away from a 2.5 sun reads
+        // black whatever its albedo is. Capped at twenty surfaces, largest first.
+        static void VoidProbe(string tag, float zMin, float zMax)
+        {
+            var all = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var pick = new List<MeshRenderer>();
+            int found = 0, dark = 0, off = 0, away = 0;
+            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            Light dir = null;
+            for (int i = 0; i < sun.Length; i++)
+                if (sun[i] != null && sun[i].type == LightType.Directional && sun[i].enabled)
+                    if (dir == null || sun[i].intensity > dir.intensity) dir = sun[i];
+
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null) continue;
+                var b = r.bounds;
+                if (b.center.x < 0.4f) continue;                       // the right-hand side only
+                if (b.max.z < zMin || b.min.z > zMax) continue;
+                if (b.max.y < 0.2f || b.min.y > 7f) continue;
+                found++;
+                var m = r.sharedMaterial;
+                float lum = 1f;
+                if (m != null && m.HasProperty("_Color"))
+                {
+                    var c = m.GetColor("_Color");
+                    lum = 0.30f * c.r + 0.59f * c.g + 0.11f * c.b;
+                }
+                if (lum < 0.12f) dark++;
+                if (!r.enabled) off++;
+                float lit = 1f;
+                if (dir != null) lit = Vector3.Dot(Vector3.left, -dir.transform.forward);
+                if (lit <= 0f) away++;
+                pick.Add(r);
+            }
+
+            pick.Sort((a, b2) => b2.bounds.size.sqrMagnitude.CompareTo(a.bounds.size.sqrMagnitude));
+            int cap = pick.Count < 20 ? pick.Count : 20;
+            Debug.Log("[L7it] voidprobe " + tag + " window z " + zMin.ToString("F0") + ".." + zMax.ToString("F0")
+                      + ": " + found + " surfaces on the right, " + dark + " with albedo under 0.12, "
+                      + off + " switched off, " + away + " turned away from the sun"
+                      + " | sun=" + (dir != null ? dir.intensity.ToString("F2") + " at " + dir.transform.eulerAngles.ToString("F0") : "none")
+                      + " ambientMode=" + RenderSettings.ambientMode
+                      + " ambientIntensity=" + RenderSettings.ambientIntensity.ToString("F2")
+                      + " ambientLight=" + RenderSettings.ambientLight.ToString("F2"));
+            for (int i = 0; i < cap; i++)
+            {
+                var r = pick[i];
+                var m = r.sharedMaterial;
+                var c = (m != null && m.HasProperty("_Color")) ? m.GetColor("_Color") : Color.magenta;
+                float lum = 0.30f * c.r + 0.59f * c.g + 0.11f * c.b;
+                float lit = dir != null ? Vector3.Dot(Vector3.left, -dir.transform.forward) : 0f;
+                Debug.Log("[L7it] voidprobe " + tag + " " + (i + 1) + " " + r.name
+                          + " mat=" + (m != null ? m.name : "null")
+                          + " albedo=" + c.ToString("F2") + " lum=" + lum.ToString("F2")
+                          + " on=" + r.enabled
+                          + " shadow=" + r.shadowCastingMode
+                          + " centre=" + r.bounds.center.ToString("F1")
+                          + " size=" + r.bounds.size.ToString("F1")
+                          + " sunDot=" + lit.ToString("F2"));
+            }
         }
 
         // What the player's feet are actually resting on, and whether that is the pavement. The
