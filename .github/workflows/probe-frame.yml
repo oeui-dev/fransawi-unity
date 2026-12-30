@@ -42,9 +42,12 @@ jobs:
         run: |
           set -euo pipefail
           echo "--- artifact contents ---"
-          ls -l probe
-          log=""
-          for f in probe/player-stdout.log probe/native-run.log; do [ -f "$f" ] && { log="$f"; break; }; done
+          find probe -type f | head -20
+          # The artifact keeps its upload paths, so the frames arrive under probe/native-shots/. The
+          # first dispatch of this job copied probe/*.png, found nothing, committed an empty branch and
+          # reported success - which is the failure mode a probe must never have.
+          log=$(find probe -name 'player-stdout.log' | head -1)
+          [ -z "$log" ] && log=$(find probe -name 'native-run.log' | head -1)
           if [ -n "$log" ]; then
             grep -E '\[L7it\] (plate|place|native|shot)|player exited|png count|frames on disk' "$log" > probe/probe.txt || true
             echo "--- digest ---"
@@ -54,8 +57,11 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git checkout -B native-probe
           mkdir -p native-probe
-          cp probe/*.png native-probe/ 2>/dev/null || echo "no png in the artifact"
+          find probe -name '*.png' -exec cp {} native-probe/ \; 2>/dev/null || true
           cp probe/probe.txt native-probe/ 2>/dev/null || true
+          n=$(ls -1 native-probe/*.png 2>/dev/null | wc -l)
+          echo "pngs published: $n"
+          if [ "$n" -eq 0 ]; then echo "::error::no PNG in the artifact - nothing to look at"; exit 1; fi
           for f in native-probe/*.png; do [ -f "$f" ] && echo "$f $(stat -c%s "$f") b $(md5sum "$f" | cut -d' ' -f1)"; done
           git add native-probe
           git commit -m "native probe: frame from run ${{ github.event.inputs.run_id }} [skip ci]" || echo "nothing to commit"
