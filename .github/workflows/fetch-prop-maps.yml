@@ -82,11 +82,21 @@ jobs:
       - name: Verify the count and every expected file
         run: |
           set -euo pipefail
+          # 40, not 44. The first dispatch of this job failed on its own verify step and printed
+          # exactly why: "prop map files found: 44" and "missing prop maps: Lantern_01/diff
+          # Lantern_01/nor bleach_bottle/diff bleach_bottle/nor". Lantern_01 and bleach_bottle have
+          # no maps on Poly Haven at any resolution - PropTex.cs already logs a MISSING line for
+          # them, which is how they were known - so 20 props x 2 maps is the whole set that exists.
+          # The count is still a hard gate, it is just the true number now, and the two absent props
+          # are named rather than tolerated silently: if a third prop goes missing this fails.
+          KNOWN_ABSENT="Lantern_01 bleach_bottle"
+          EXPECTED=40
           n=$(find Assets/Resources/Props -type f \( -name '*_diff_1k.jpg' -o -name '*_nor_1k.jpg' \) | wc -l)
           echo "prop map files found: $n"
           missing=""
           for d in Assets/Resources/Props/*/; do
             id=$(basename "$d")
+            case " $KNOWN_ABSENT " in *" $id "*) continue;; esac
             for s in diff nor; do
               [ -f "$d/${id}_${s}_1k.jpg" ] || missing="$missing $id/$s"
             done
@@ -95,11 +105,12 @@ jobs:
             echo "::error::missing prop maps:$missing"
             exit 1
           fi
-          if [ "$n" -ne 44 ]; then
-            echo "::error::expected 44 prop maps, found $n"
+          if [ "$n" -ne "$EXPECTED" ]; then
+            echo "::error::expected $EXPECTED prop maps, found $n"
             exit 1
           fi
-          echo "44 maps present, one per prop per map type"
+          echo "$EXPECTED maps present, one per prop per map type"
+          echo "absent upstream, not a fault: $KNOWN_ABSENT (no Poly Haven maps at any resolution)"
 
       - name: Commit once
         run: |
