@@ -159,6 +159,7 @@ jobs:
           name: native-shots
           path: |
             native-shots/
+            player-stdout.log
             native-run.log
           if-no-files-found: error
           retention-days: 7
