@@ -23,6 +23,10 @@ namespace L7it
             var p = new Vector3(Point.x, World.SidewalkY, Point.z);
             var all = Object.FindObjectsOfType<Renderer>();
 
+            // The window reaches below the pavement on purpose. The first census started at 0.11 m
+            // above the kerb and returned total=0 for a disc that is plainly in the frame, because a
+            // patch lying on the road at y 0.00 was under the window's floor. A measurement that can
+            // only see what it already expected is not a measurement.
             int n = 0;
             for (int i = 0; i < all.Length; i++)
             {
@@ -30,7 +34,7 @@ namespace L7it
                 if (r == null) continue;
                 var b = r.bounds;
                 if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z) continue;
-                if (b.max.y < p.y - 0.05f || b.min.y > p.y + 1.2f) continue;
+                if (b.max.y < p.y - 0.40f || b.min.y > p.y + 1.2f) continue;
                 Debug.Log("[L7it] census underfoot " + r.gameObject.name
                           + " mat=" + (r.sharedMaterial != null ? r.sharedMaterial.name : "null")
                           + " size=" + b.size.ToString("0.00") + " centre=" + b.center.ToString("0.00")
@@ -39,13 +43,19 @@ namespace L7it
             }
             Debug.Log("[L7it] census underfoot total=" + n + " at " + p.ToString("0.00"));
 
+            // One dump per character, not one per skinned renderer: the first census printed the
+            // whole root once for every mesh inside the radius and turned a 3 MB log into 25 MB of
+            // the same figure repeated. And a capped part list, because a figure parented under the
+            // street root would otherwise dump five thousand parts.
+            var seen = new System.Collections.Generic.HashSet<string>();
             for (int i = 0; i < all.Length; i++)
             {
                 var r = all[i];
                 if (!(r is SkinnedMeshRenderer)) continue;
                 float dx = r.bounds.center.x - p.x, dz = r.bounds.center.z - p.z;
-                if (dx * dx + dz * dz > 9f) continue;
+                if (dx * dx + dz * dz > 25f) continue;
                 var root = r.transform.root;
+                if (!seen.Add(root.name)) continue;
                 var rs = root.GetComponentsInChildren<Renderer>(true);
                 string id = root.name.StartsWith("Cast_") ? root.name.Substring(5) : root.name;
                 Color st = Color.magenta;
@@ -53,7 +63,7 @@ namespace L7it
                 Debug.Log("[L7it] census figure " + root.name + " at " + root.position.ToString("0.00")
                           + " renderers=" + rs.Length
                           + " skinTint=" + (haveSt ? Fmt(st) : "none"));
-                for (int k = 0; k < rs.Length; k++)
+                for (int k = 0; k < rs.Length && k < 16; k++)
                 {
                     var rr = rs[k];
                     Color c = rr.sharedMaterial != null ? rr.sharedMaterial.color : Color.magenta;
