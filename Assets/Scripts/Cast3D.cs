@@ -290,6 +290,9 @@ namespace L7it
         // in sequence and they do not share a body. Everything inside this file uses the local
         // value or the per-instance CharacterFoot, never this field, so a stale read can only come
         // from a caller that spawns one character and measures another.
+        // One body's renderer list per run is enough to attribute a bad sole; sixty copies of it
+        // is noise in a log that already carries a line per character.
+        static bool boundsDumped;
         public static float FootOffset = 0f;
 
         static string HasParam(Animator a, string name)
@@ -366,6 +369,47 @@ namespace L7it
                                      + " clothing band is being placed off it");
                 h = Mathf.Clamp(rawH, 0.5f, 2.5f);
                 FootOffset = -b.min[upAxis];
+                // The sole is the number every clothing band hangs off, and 92 mm of it is
+                // unexplained: the top of this body measures 1.818 against an expected 1.82 while
+                // the sole comes out at -0.102 against an expected -0.010. A height that is right
+                // and a floor that is 9 cm low is not an up axis and not a clamp - something inside
+                // the bounds reaches below the feet. So the bounds are printed whole, with the
+                // renderer that owns them, and the next reading says which.
+                Debug.Log("[L7it] bounds " + look.id
+                          + " mesh=" + (smr.sharedMesh != null ? smr.sharedMesh.name : "null")
+                          + " lo=" + b.min[upAxis].ToString("F3") + " hi=" + b.max[upAxis].ToString("F3")
+                          + " h=" + rawH.ToString("F3") + " up=" + upAxis
+                          + " centre=" + b.center[upAxis].ToString("F3") + " ext=" + b.extents[upAxis].ToString("F3")
+                          + " renderers=" + go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length);
+                // Once per run, for the first body only: every renderer on it with its own bounds on
+                // the up axis. If a garment mesh, a shadow plane or anything else parented under the
+                // feet is what drags min to -0.102, this line names it. If the body mesh's own min is
+                // -0.102, then the asset is authored 92 mm below its own origin and the fix is in the
+                // file, not in this code.
+                if (!boundsDumped)
+                {
+                    boundsDumped = true;
+                    var all = go.GetComponentsInChildren<Renderer>(true);
+                    for (int ri = 0; ri < all.Length; ri++)
+                    {
+                        var r = all[ri];
+                        var lb = r.localBounds;
+                        var sm2 = r as SkinnedMeshRenderer;
+                        var mr = r as MeshRenderer;
+                        string meshName = sm2 != null && sm2.sharedMesh != null ? sm2.sharedMesh.name
+                                        : (mr != null && mr.GetComponent<MeshFilter>() != null && mr.GetComponent<MeshFilter>().sharedMesh != null
+                                           ? mr.GetComponent<MeshFilter>().sharedMesh.name : "null");
+                        int verts = sm2 != null && sm2.sharedMesh != null ? sm2.sharedMesh.vertexCount
+                                  : (mr != null && mr.GetComponent<MeshFilter>() != null && mr.GetComponent<MeshFilter>().sharedMesh != null
+                                     ? mr.GetComponent<MeshFilter>().sharedMesh.vertexCount : 0);
+                        Debug.Log("[L7it] rbounds " + look.id + " " + ri + "/" + all.Length
+                                  + " name=" + r.name + " mesh=" + meshName
+                                  + " skinned=" + (sm2 != null) + " enabled=" + r.enabled
+                                  + " lo=" + lb.min[upAxis].ToString("F3") + " hi=" + lb.max[upAxis].ToString("F3")
+                                  + " worldLo=" + r.bounds.min.y.ToString("F3") + " worldHi=" + r.bounds.max.y.ToString("F3")
+                                  + " verts=" + verts);
+                    }
+                }
                 var foot = go.GetComponent<CharacterFoot>();
                 if (foot == null) foot = go.AddComponent<CharacterFoot>();
                 foot.Offset = FootOffset;   // per instance: this body's own sole, not the last one's
