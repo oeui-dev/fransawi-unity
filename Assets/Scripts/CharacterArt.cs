@@ -438,15 +438,21 @@ namespace L7it
             // Offsets are cloth thickness, not skin: 2 cm reads as a bodysuit. A knit sits about
             // 3 cm off the body and widens toward the hem; a coat sits 6 cm off and widens to 14.
             bool tee = look.top == Top.Tee;
+            // The hem was at 0.36 of the height, which is mid-thigh: the tee hung over the hips and
+            // past them, so the only thing a viewer saw between the belt and the knee was cloth in a
+            // skin-family cream, and the trousers that do cover the hips were hidden underneath it.
+            // That is what made a fully dressed figure read as bare from behind, twice, in two
+            // separate runs. A tee ends at the hip, not at the knee: 0.50 of the height, which also
+            // puts the trouser waistband back in the picture where it belongs.
             var shirt = BuildShell(body, "shirt", (p, bone) =>
                                    {
                                        float u = UpOf(p, up);
-                                       if (u <= footY + 0.36f * hUp || u >= footY + 0.90f * hUp) return false;
+                                       if (u <= footY + 0.50f * hUp || u >= footY + 0.90f * hUp) return false;
                                        if (IsHand(bone)) return false;
                                        if (tee && IsLowerArm(bone)) return false;   // short sleeve
                                        return true;
                                    },
-                                   0.024f, 0.032f, footY + 0.80f * hUp, footY + 0.44f * hUp, footY + 0.005f);
+                                   0.024f, 0.032f, footY + 0.80f * hUp, footY + 0.50f * hUp, footY + 0.005f);
             // Different fabrics answer the light differently, and that difference is what makes a
             // street read as a street: wool djellaba is dull, denim has a slight sheen, cotton
             // knit sits between them.
