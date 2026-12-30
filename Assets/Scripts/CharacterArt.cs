@@ -15,6 +15,10 @@ namespace L7it
     // Everything loads from Assets/Resources, because Assets/Art is fetched at build time and is
     // not in the repo.
     // What the dresser ended up doing, so a camera can refuse to photograph a fallback.
+    // Two bodies per run is enough to see whether a garment shell exists, is enabled and has a
+    // material; sixty copies is noise in a log that already carries a line per character.
+    internal static int dressDumps;
+
     public class CharacterDress : MonoBehaviour
     {
         public bool Clothed;
@@ -535,6 +539,27 @@ namespace L7it
             if (flag == null) flag = go.AddComponent<CharacterDress>();
             flag.Clothed = clothed;
             Debug.Log("[L7it] clothed " + look.id + " = " + clothed);
+            // The frame that came back showed a figure with no clothes on it while this line said
+            // top=Tee, so the flag is not the evidence - the renderers are. Twice per run, list every
+            // renderer on the dressed body with its material, its shader and whether it is on: a
+            // shell whose renderer is disabled, whose material is null or whose shader fell back to
+            // something that draws nothing is invisible in a way a boolean cannot express.
+            if (dressDumps < 2)
+            {
+                dressDumps++;
+                var rs = go.GetComponentsInChildren<Renderer>(true);
+                for (int ri = 0; ri < rs.Length; ri++)
+                {
+                    var r = rs[ri];
+                    var mat = r.sharedMaterial;
+                    Debug.Log("[L7it] wear " + look.id + " " + ri + "/" + rs.Length
+                              + " name=" + r.name + " on=" + r.enabled
+                              + " mat=" + (mat != null ? mat.name : "null")
+                              + " shader=" + (mat != null && mat.shader != null ? mat.shader.name : "null")
+                              + " colour=" + (mat != null && mat.HasProperty("_Color") ? mat.GetColor("_Color").ToString("F2") : "na")
+                              + " boundsY=" + r.bounds.min.y.ToString("F2") + ".." + r.bounds.max.y.ToString("F2"));
+                }
+            }
 
             // A bare body in a public build is worse than a missing person: round 7 found two nude
             // figures walking the pavement, because a shell that failed to build still left the
