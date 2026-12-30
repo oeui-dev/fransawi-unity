@@ -36,7 +36,7 @@ namespace L7it
         // - the animation the canon names twice, as sliding and floating feet - could not be seen at
         // all. At 4.5 m and a 2.05 m eye height the distance to the sole is 4.89 m and the sole lands
         // about 40 percent down the frame, which is where a third-person camera belongs.
-        public float Dist = 4.5f;
+        public float Dist = 4.15f;
         // A derb is narrow, so the collision below engages constantly in exactly the street this game
         // is set in. It may shorten the distance; it may not put the camera on the player's back.
         // 2.5 m is safe by geometry, not by taste: at 2.5 m horizontal and a 2.05 m eye height the sole
@@ -49,6 +49,12 @@ namespace L7it
         // algorithm, so it needs its own run and its own frame before anyone trusts it. Until then the
         // floor is what keeps the walk visible.
         public float MinDist = 2.5f;
+        // When the collision shortens the boom, the camera must look down or the feet leave the frame.
+        // The margin is in degrees of view and is subtracted from the half field, so 2.5 means the
+        // sole lands inside the bottom edge with a little room rather than exactly on it.
+        public float LookMargin = 2.5f;
+        public float MaxLookPitch = 45f;
+        float _aimPitch = 18f;
         int _logFrames;
         public float Height = 2.05f;
 
@@ -792,21 +798,44 @@ namespace L7it
                 if (!cleared) placed = head + dir * MinDist;
             }
 
+            // A blocked boom must not just shorten, it must look down. At 2.6 m with the camera 2.74 m
+            // above the sole the sole sits 48 degrees below the horizon, and the bottom edge of a 55
+            // degree field at pitch 18 is 45.5 degrees down, which is exactly why the feet leave the
+            // frame the moment the derb refuses four metres. The pitch that keeps the sole inside the
+            // frame is atan(up / flat) minus half the field plus a margin, and it only bites when the
+            // boom is short: at 4 m of flat distance the same arithmetic asks for 7 degrees and the
+            // field's own 18 already covers it. The position is not moved by this, only the aim.
+            float upSole = placed.y - transform.position.y;
+            float flatSole = new Vector2(placed.x - transform.position.x, placed.z - transform.position.z).magnitude;
+            _aimPitch = Pitch;
+            if (flatSole > 0.2f && Cam != null)
+            {
+                float halfFov = Cam.fieldOfView * 0.5f;
+                float need = Mathf.Atan2(upSole, flatSole) * Mathf.Rad2Deg - halfFov + LookMargin;
+                _aimPitch = Mathf.Clamp(Mathf.Max(Pitch, need), Pitch, MaxLookPitch);
+            }
+
             // One line, so the console says what the camera did instead of leaving the frame to
             // argue for itself. It fires whenever the camera could not be cleared, and otherwise
             // every 30 frames.
             _camLogFrame++;
-            if (!cleared || _camLogFrame % 30 == 0)
+            if (!cleared || _camLogFrame % 30 == 0 || _camLogFrame <= 12)
             {
                 CountVisible();
                 Debug.Log("[L7it] cam " + _camLogFrame + ": desired=" + Fmt(desired) + " placed=" + Fmt(placed)
                           + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false")
+                          + " pitchField=" + Pitch.ToString("0.0") + " pitchUsed=" + _aimPitch.ToString("0.0")
+                          + " distField=" + Dist.ToString("0.00") + " distMin=" + MinDist.ToString("0.00")
                           + " visible=" + _rendVis + " of " + _rendTotal);
             }
 
             var target = placed;
             if (!_camInit) { _camPos = target; _camInit = true; }
-            _camPos = Vector3.Lerp(_camPos, target, 9f * Time.deltaTime);
+            // A target that moved more than half a metre in one frame is a pose change or a world that
+            // is still being placed, not a walk. Snapping there is what makes a plate honest: the
+            // first native run measured a camera 77 percent of the way to where it was going, and a
+            // frame that catches the camera in transit reports numbers the player never sees.
+            _camPos = (target - _camPos).magnitude > 0.5f ? target : Vector3.Lerp(_camPos, target, 9f * Time.deltaTime);
 
             // Head bob and camera sway: small, switchable in the options screen.
             var bob = Vector3.zero;
@@ -826,11 +855,13 @@ namespace L7it
             // it is aimed at is level, whatever Pitch says, which is why the frame measured 9.7
             // degrees with the field at 18 and the ground was never in shot. Pitch and Yaw are the
             // aim; the collision moves the camera, it does not re-aim it.
-            Cam.transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f) * Quaternion.Euler(sway.y, sway.x, sway.z);
-            if (!cleared || _camLogFrame % 30 == 0)
-                Debug.Log("[L7it] cam aim pitch=" + Pitch.ToString("0.0") + " yaw=" + Yaw.ToString("0.0")
-                          + " dist=" + (Cam.transform.position - (transform.position + Vector3.up * Height)).magnitude.ToString("0.00")
-                          + " hit=" + hitNames + " cleared=" + (cleared ? "true" : "false"));
+            Cam.transform.rotation = Quaternion.Euler(_aimPitch, Yaw, 0f) * Quaternion.Euler(sway.y, sway.x, sway.z);
+            if (!cleared || _camLogFrame % 30 == 0 || _camLogFrame <= 12)
+                Debug.Log("[L7it] cam aim pitchField=" + Pitch.ToString("0.0")
+                          + " pitchUsed=" + _aimPitch.ToString("0.0")
+                          + " yaw=" + Yaw.ToString("0.0")
+                          + " boom=" + (Cam.transform.position - (transform.position + Vector3.up * Height)).magnitude.ToString("0.00")
+                          + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false"));
         }
 
         // Start a conversation on this person. Shoulder, eye height, 50mm, a very light
