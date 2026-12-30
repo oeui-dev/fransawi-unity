@@ -142,6 +142,32 @@ namespace L7it
                 yield return Shot("06-ground-derb", 6);
             }
 
+            // One plate with the film black forced to 0.5, on the same follow camera as 05. If its
+            // centre pixel moves to about 0.5 the uniform reaches the shader and the shader's corner
+            // behaviour is the question; if it does not move, the material being sampled is not the
+            // material being rendered. This is a reading, not a fix: the value is put back after.
+            {
+                // Camera.main, not cam: cam is declared inside Shot(), and using it here is what broke
+                // the build of run 52696598967 with CS0103 and cost two runs to find.
+                var postCam = Camera.main;
+                var postEff = postCam != null ? postCam.GetComponent<CinePostEffect>() : null;
+                if (postEff != null)
+                {
+                    if (rig != null) rig.GroundShot = 0;
+                    for (int i = 0; i < 2; i++) yield return new WaitForEndOfFrame();
+                    postEff.ForceLift(0.5f);
+                    yield return new WaitForEndOfFrame();
+                    Debug.Log("[L7it] lift forced to 0.5 for the next plate, in force=" + postEff.Lift.ToString("0.000"));
+                    yield return Shot("08-lift-half", 8);
+                    postEff.ForceLift(-1f);
+                    Debug.Log("[L7it] lift restored, in force=" + postEff.Lift.ToString("0.000"));
+                }
+                else
+                {
+                    Debug.LogWarning("[L7it] no CinePostEffect on the camera, the lift plate is impossible");
+                }
+            }
+
             // The ground pose, as a third plate and only if the clock allows: it is the one view of the
             // derb with no figure in it, which is what the street itself should be judged on. It also
             // needs the three-frame wait that plate 05 never had, because its pose is applied in
@@ -163,6 +189,18 @@ namespace L7it
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             yield return null;
             Application.Quit(0);
+        }
+
+        // What the player's feet are actually resting on, and whether that is the pavement. The
+        // framing line prints the root height, which is not the same number: on run 52732432922 the
+        // root read 0.000 against a ground of 0.160 and there was no way to tell from the log
+        // whether he was standing on the pavement, sunk into it, or mid-bob.
+        static float GroundUnder(PlayerRig rig)
+        {
+            if (rig == null) return float.NaN;
+            var c = rig.GetComponent<Collider>();
+            if (c == null) c = rig.GetComponentInChildren<Collider>();
+            return c != null ? c.bounds.min.y : rig.transform.position.y;
         }
 
         IEnumerator Shot(string plate, int frame)
@@ -196,13 +234,18 @@ namespace L7it
                               + " playerY=" + pp.y.ToString("0.000")
                               + " groundY=" + World.SidewalkY.ToString("0.000")
                               + " distToSole=" + dist.ToString("0.000")
+                              + " distField=" + rigNow.Dist.ToString("0.00")
+                              + " distMin=" + rigNow.MinDist.ToString("0.00")
+                              + " pitchField=" + rigNow.Pitch.ToString("0.0")
                               + " pitch=" + cam.transform.eulerAngles.x.ToString("0.0")
                               + " fov=" + cam.fieldOfView.ToString("0.0")
                               + " halfFov=" + (cam.fieldOfView * 0.5f).ToString("0.0")
                               + " soleAngle=" + angSole.ToString("0.0")
                               + " soleViewportY=" + vp.y.ToString("0.000")
                               + " soleViewportX=" + vp.x.ToString("0.000")
-                              + " soleDepth=" + vp.z.ToString("0.000"));
+                              + " soleDepth=" + vp.z.ToString("0.000")
+                              + " playerGround=" + GroundUnder(rigNow).ToString("0.000")
+                              + " snapped=" + (Mathf.Abs(GroundUnder(rigNow) - World.SidewalkY) <= 0.01f));
                 }
             }
 
@@ -256,12 +299,20 @@ namespace L7it
             Color fromRt = tex.GetPixel(W / 2, H / 2);
             Color fromPng = Color.black;
             bool pngRead = false;
+            // The centre was identical and that is what hid the corner. The darkest pixel the
+            // lighting agent found sits at (14, 693) in image coordinates, which is (14, H-1-693) in
+            // Unity's bottom-left texture space, so both ends of the frame are sampled now.
+            int cx = Mathf.Clamp(14, 0, W - 1);
+            int cyTop = Mathf.Clamp(H - 1 - 693, 0, H - 1);
+            Color cornerRt = tex.GetPixel(cx, cyTop);
+            Color cornerPng = Color.black;
             {
                 var back = new Texture2D(2, 2, TextureFormat.RGB24, false);
                 if (back.LoadImage(png))
                 {
                     pngRead = true;
                     fromPng = back.GetPixel(W / 2, H / 2);
+                    cornerPng = back.GetPixel(cx, cyTop);
                 }
                 UnityEngine.Object.Destroy(back);
             }
@@ -272,7 +323,9 @@ namespace L7it
                       + " texSrgb=" + tex.isDataSRGB + " texFormat=" + tex.format
                       + " camHdr=" + cam.allowHDR + " postOn=" + (post != null)
                       + " centreRt=" + fromRt.r.ToString("0.000") + "/" + fromRt.g.ToString("0.000") + "/" + fromRt.b.ToString("0.000")
-                      + " centrePng=" + (pngRead ? fromPng.r.ToString("0.000") + "/" + fromPng.g.ToString("0.000") + "/" + fromPng.b.ToString("0.000") : "unread"));
+                      + " centrePng=" + (pngRead ? fromPng.r.ToString("0.000") + "/" + fromPng.g.ToString("0.000") + "/" + fromPng.b.ToString("0.000") : "unread")
+                      + " corner" + cx + "x" + (H - 1 - cyTop) + "Rt=" + cornerRt.r.ToString("0.000")
+                      + " cornerPng=" + (pngRead ? cornerPng.r.ToString("0.000") : "unread"));
 
             var px = tex.GetPixels();
             double sum = 0;
