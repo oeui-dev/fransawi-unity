@@ -192,6 +192,9 @@ namespace L7it
                     Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
                 }
                 VoidProbe("08", 18f, 40f);
+                // The black corner above the sign: upper storeys only, so the answer is about that
+                // band and not about the shopfronts underneath it.
+                VoidProbe("08upper", 18f, 40f, 4.0f);
                 yield return Shot("08-shutter-walk", 12);
             }
             else
@@ -243,7 +246,7 @@ namespace L7it
         // instead of guessing. For each surface: material, albedo, whether it is on, and the angle
         // between the street-facing normal and the sun - a surface turned away from a 2.5 sun reads
         // black whatever its albedo is. Capped at twenty surfaces, largest first.
-        static void VoidProbe(string tag, float zMin, float zMax)
+        static void VoidProbe(string tag, float zMin, float zMax, float minY = 0.2f)
         {
             var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             var pick = new List<MeshRenderer>();
@@ -261,7 +264,7 @@ namespace L7it
                 var b = r.bounds;
                 if (b.center.x < 0.4f) continue;                       // the right-hand side only
                 if (b.max.z < zMin || b.min.z > zMax) continue;
-                if (b.max.y < 0.2f || b.min.y > 7f) continue;
+                if (b.max.y < minY || b.min.y > 12f) continue;
                 found++;
                 var m = r.sharedMaterial;
                 float lum = 1f;
