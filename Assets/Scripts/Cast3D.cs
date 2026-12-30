@@ -427,6 +427,10 @@ namespace L7it
             //   aboveGround must be about 1.81 for the male body and 1.77 for the female
             // If aboveGround reads 1.92 the underhang is being counted as height.
             var wb = smr != null ? smr.bounds : new Bounds(go.transform.position, Vector3.zero);
+            // upAxis is scoped to the block above, and reaching for it here is a compile error - which
+            // is exactly what the first attempt at this line did and what turned a build red. Asked
+            // again from the same helper, which is cheap and has no state.
+            int meshUp = smr != null ? CharacterArt.UpAxisFromTransform(smr) : 2;
             Debug.Log("[L7it] place " + look.id
                       + " ground=" + pos.y.ToString("F3")
                       + " y=" + go.transform.position.y.ToString("F3")
@@ -442,9 +446,9 @@ namespace L7it
                       // are 92 mm too tall. Both numbers are printed so the next reading settles it
                       // instead of arguing about it.
                       + " bandH=" + h.ToString("F3")
-                      + " meshLo=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.min[upAxis].ToString("F3") : "na")
-                      + " meshHi=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.max[upAxis].ToString("F3") : "na")
-                      + " meshH=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.size[upAxis].ToString("F3") : "na"));
+                      + " meshLo=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.min[meshUp].ToString("F3") : "na")
+                      + " meshHi=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.max[meshUp].ToString("F3") : "na")
+                      + " meshH=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.size[meshUp].ToString("F3") : "na"));
             var plant = go.AddComponent<FootPlant>();
             plant.GroundY = pos.y;
 
