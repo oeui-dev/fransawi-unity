@@ -274,6 +274,7 @@ namespace L7it
             Built = built;
             Debug.Log("[L7it] awningcull: " + culled + " slab pieces removed, " + built
                       + " cloth awnings built (sag, hem, valance)");
+            DumpNear(20.5f);
         }
 
         static Material Cloth()
@@ -287,8 +288,12 @@ namespace L7it
         }
 
         // A canvas hung from the wall: inner edge high on the facade, outer edge lower, sagging in the
-        // middle of both spans, with a valance along the street edge. Both faces are drawn, because
-        // the face a person in the street actually sees is the underside.
+        // middle of both spans, with a valance along the street edge.
+        //
+        // The two faces are separate vertices, not one set of triangles drawn both ways. RecalculateNormals
+        // averages the normals of every triangle that shares a vertex, so a surface with both windings on
+        // the same vertices gets a normal of zero and renders black - which is exactly what run 52826968292
+        // produced: correct shape, no light. Each face now owns its own copy of the grid.
         static bool Build(Bounds b, Material mat)
         {
             float len = Mathf.Max(1.2f, b.size.z);
@@ -300,11 +305,9 @@ namespace L7it
 
             int N = 10;
             int M = Mathf.Clamp(Mathf.RoundToInt(len / 0.35f), 6, 24);
+            int gv = (N + 1) * (M + 1);
 
-            var verts = new List<Vector3>();
-            var tris = new List<int>();
-            var uvs = new List<Vector2>();
-
+            var pts = new Vector3[gv];
             for (int i = 0; i <= N; i++)
             {
                 float t = (float)i / N;
@@ -315,10 +318,22 @@ namespace L7it
                     float s = (float)j / M;
                     float z = zc - len * 0.5f + s * len;
                     float sag = 0.055f * Mathf.Sin(Mathf.PI * t) + 0.035f * Mathf.Sin(Mathf.PI * s);
-                    verts.Add(new Vector3(x, yBase - sag, z));
-                    uvs.Add(new Vector2(t, s * len));
+                    pts[i * (M + 1) + j] = new Vector3(x, yBase - sag, z);
                 }
             }
+
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+
+            for (int k = 0; k < gv * 2; k++)
+            {
+                int g = k % gv;
+                verts.Add(pts[g]);
+                uvs.Add(new Vector2((g / (M + 1)) / (float)N, (g % (M + 1)) / (float)M * len));
+            }
+            int off = gv;
+
             for (int i = 0; i < N; i++)
             {
                 for (int j = 0; j < M; j++)
@@ -326,31 +341,37 @@ namespace L7it
                     int a = i * (M + 1) + j, bb = a + 1, c = a + (M + 1), d = c + 1;
                     tris.Add(a); tris.Add(c); tris.Add(bb);
                     tris.Add(bb); tris.Add(c); tris.Add(d);
-                    tris.Add(bb); tris.Add(c); tris.Add(a);      // underside
-                    tris.Add(d); tris.Add(c); tris.Add(bb);
+                    tris.Add(off + bb); tris.Add(off + c); tris.Add(off + a);
+                    tris.Add(off + d); tris.Add(off + c); tris.Add(off + bb);
                 }
             }
 
-            // The valance: a strip hanging off the street edge, scalloped at the bottom so the hem
-            // reads as cloth with weight instead of a cut edge.
-            int vb = verts.Count;
-            for (int j = 0; j <= M; j++)
+            // The valance: a strip hanging off the street edge, scalloped at the bottom so the hem reads
+            // as cloth with weight instead of a cut edge. Own vertices on each face, same reason.
+            float edgeX = xOut + (xOut > 0f ? -0.035f : 0.035f);
+            int vstart = verts.Count;
+            for (int side = 0; side < 2; side++)
             {
-                float s = (float)j / M;
-                float z = zc - len * 0.5f + s * len;
-                float wave = 0.025f * Mathf.Sin(s * Mathf.PI * 3f);
-                verts.Add(new Vector3(xOut, yOut - 0.02f, z));
-                uvs.Add(new Vector2(0f, s * len));
-                verts.Add(new Vector3(xOut + (xOut > 0f ? -0.035f : 0.035f), yOut - 0.30f - wave, z));
-                uvs.Add(new Vector2(1f, s * len));
+                for (int j = 0; j <= M; j++)
+                {
+                    float s = (float)j / M;
+                    float z = zc - len * 0.5f + s * len;
+                    float wave = 0.025f * Mathf.Sin(s * Mathf.PI * 3f);
+                    verts.Add(new Vector3(xOut, yOut - 0.02f, z));
+                    uvs.Add(new Vector2(0f, s * len));
+                    verts.Add(new Vector3(edgeX, yOut - 0.30f - wave, z));
+                    uvs.Add(new Vector2(1f, s * len));
+                }
             }
+            int voff = vstart + (M + 1) * 2;
             for (int j = 0; j < M; j++)
             {
-                int t0 = vb + j * 2, t1 = t0 + 2;
+                int t0 = vstart + j * 2, t1 = t0 + 2;
                 tris.Add(t0); tris.Add(t0 + 1); tris.Add(t1);
                 tris.Add(t1); tris.Add(t0 + 1); tris.Add(t1 + 1);
-                tris.Add(t1); tris.Add(t0 + 1); tris.Add(t0);       // back face
-                tris.Add(t1 + 1); tris.Add(t0 + 1); tris.Add(t1);
+                int b0 = voff + j * 2, b1 = b0 + 2;
+                tris.Add(b1); tris.Add(b0 + 1); tris.Add(b0);
+                tris.Add(b1 + 1); tris.Add(b0 + 1); tris.Add(b1);
             }
 
             var mesh = new Mesh();
@@ -368,6 +389,29 @@ namespace L7it
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             mr.receiveShadows = true;
             return true;
+        }
+
+        // What is still standing in the stall's own volume, with its material name and size, so the next
+        // change is made from the log rather than from a guess about which green box is which.
+        public static void DumpNear(float z)
+        {
+            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            int n = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                var b = r.bounds;
+                if (Mathf.Abs(b.center.z - z) > 2.5f) continue;
+                if (b.center.x < 1.5f || b.center.x > 12f) continue;
+                if (b.center.y < 0.5f || b.center.y > 4.5f) continue;
+                Debug.Log("[L7it] stallnear " + r.name + " mat=" + (r.sharedMaterial == null ? "none" : r.sharedMaterial.name)
+                          + " centre=(" + b.center.x.ToString("F1") + ", " + b.center.y.ToString("F1") + ", " + b.center.z.ToString("F1")
+                          + ") size=(" + b.size.x.ToString("F2") + ", " + b.size.y.ToString("F2") + ", " + b.size.z.ToString("F2") + ")");
+                n++;
+                if (n >= 40) break;
+            }
+            Debug.Log("[L7it] stallnear total=" + n);
         }
     }
 
