@@ -750,52 +750,78 @@ namespace L7it
             desired.x = Mathf.Clamp(desired.x, -World.FacadeX + 0.7f, World.FacadeX - 0.7f);
             desired.y = Mathf.Max(0.55f, desired.y);
 
-            // Place it, then prove it. The old code pushed the camera at most 30 cm off whatever
-            // it overlapped, and ClosestPoint on a point inside a convex shape returns a
-            // degenerate direction, so the camera stayed inside the player's body and every
-            // frame was the inside of the mesh: a black dome with lit strips around it. This is
-            // a placement, not a push. A sphere cast from the head to the desired point finds the
-            // first thing in the way that is not the player, and then a short loop shortens the
-            // distance until nothing that is not the player overlaps the camera at all.
+            // Place it, then prove it. Two older versions failed here and are worth not repeating:
+            // one pushed the camera 30 cm off whatever it overlapped, and ClosestPoint inside a
+            // convex shape returns a degenerate direction, so the camera stayed inside the player's
+            // body and every frame was the inside of the mesh; the other shortened the boom in
+            // 0.15 m steps until nothing overlapped, which in a derb put the lens on his back. The
+            // placement below is a search, not a push, and it prefers a sideways swing to a
+            // shorter boom.
+            // Slide before closing. A derb does not always give four metres straight back, and the old
+            // answer was to walk the camera onto the player's back in 0.15 m steps. A third person
+            // camera slides instead: it keeps the boom and swings sideways until the lane lets it
+            // through, and only gives up length when the lane will not. If every sideways direction is
+            // blocked too, it goes up and over rather than closing in, and the pitch curve below turns
+            // that into a high angle shot, which is a legitimate way to film a narrow street.
             Vector3 placed = desired;
             string hitNames = "none";
             int steps = 0;
             bool cleared = false;
-            Vector3 dir = desired - head;
-            float len = dir.magnitude;
-            if (len > 0.05f)
+            if ((desired - head).magnitude > 0.05f)
             {
-                dir /= len;
-                var cast = Physics.SphereCastAll(head, 0.25f, dir, len, ~0, QueryTriggerInteraction.Ignore);
-                float nearest = len;
-                for (int i = 0; i < cast.Length; i++)
+                float[] swings = new float[] { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f, 90f, -90f };
+                float bestLen = 0f, bestYaw = 0f;
+                for (int i = 0; i < swings.Length; i++)
                 {
-                    var c = cast[i].collider;
-                    if (c == null) continue;
-                    if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
-                    if (cast[i].distance < nearest) { nearest = cast[i].distance; hitNames = c.name; }
-                }
-                if (nearest < len) placed = head + dir * Mathf.Max(MinDist, nearest - 0.05f);
-
-                for (steps = 0; steps < 6; steps++)
-                {
-                    var cols = Physics.OverlapSphere(placed, 0.25f, ~0, QueryTriggerInteraction.Ignore);
-                    bool blocked = false;
-                    for (int i = 0; i < cols.Length; i++)
+                    var swingRot = Quaternion.Euler(Pitch, Yaw + swings[i], 0f);
+                    Vector3 swingBack = -(swingRot * Vector3.forward);
+                    string h;
+                    float clear = ClearAlong(head, swingBack, Dist, out h);
+                    if (clear > bestLen + 0.01f) { bestLen = clear; bestYaw = swings[i]; hitNames = h; }
+                    if (clear >= Dist - 0.05f)
                     {
-                        var c = cols[i];
-                        if (c == null) continue;
-                        // the player's own colliders are identified by hierarchy, never by name
-                        if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
-                        blocked = true;
-                        if (hitNames == "none") hitNames = c.name;
+                        bestLen = Dist; bestYaw = swings[i]; hitNames = "none"; cleared = true; steps = i;
                         break;
                     }
-                    if (!blocked) { cleared = true; break; }
-                    float now = (placed - head).magnitude;
-                    placed = head + dir * Mathf.Max(MinDist, now - 0.15f);
                 }
-                if (!cleared) placed = head + dir * MinDist;
+                if (cleared)
+                {
+                    placed = head - (Quaternion.Euler(Pitch, Yaw + bestYaw, 0f) * Vector3.forward) * Dist;
+                }
+                else if (bestLen >= MinDist)
+                {
+                    // A partial slide: the boom is kept at the length the lane actually allows.
+                    placed = head - (Quaternion.Euler(Pitch, Yaw + bestYaw, 0f) * Vector3.forward) * (bestLen - 0.05f);
+                    steps = -1;
+                }
+                else
+                {
+                    // Nowhere sideways. Go up and over, keeping the least-swung yaw, and let the pitch
+                    // curve look down on him from there.
+                    for (float lift = 0.5f; lift <= 4.0f; lift += 0.5f)
+                    {
+                        Vector3 upHead = head + Vector3.up * lift;
+                        var liftRot = Quaternion.Euler(Pitch, Yaw + bestYaw, 0f);
+                        Vector3 liftBack = -(liftRot * Vector3.forward);
+                        string lh;
+                        float liftClear = ClearAlong(upHead, liftBack, Dist, out lh);
+                        if (liftClear >= Dist * 0.75f)
+                        {
+                            placed = upHead + liftBack * (Dist - 0.05f);
+                            if (lh != "none") hitNames = lh;
+                            cleared = true; steps = 100 + (int)(lift * 2f);
+                            break;
+                        }
+                    }
+                    if (!cleared)
+                    {
+                        placed = head + Vector3.up * 3f - (Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward) * MinDist;
+                        steps = 999;
+                    }
+                }
+                // Nothing may end up inside the player.
+                if ((placed - head).magnitude < MinDist)
+                    placed = head + (placed - head).normalized * MinDist;
             }
 
             // A blocked boom must not just shorten, it must look down. At 2.6 m with the camera 2.74 m
@@ -826,6 +852,8 @@ namespace L7it
                           + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false")
                           + " pitchField=" + Pitch.ToString("0.0") + " pitchUsed=" + _aimPitch.ToString("0.0")
                           + " distField=" + Dist.ToString("0.00") + " distMin=" + MinDist.ToString("0.00")
+                          + " playerVp=" + Cam.WorldToViewportPoint(transform.position + Vector3.up * 1.0f).x.ToString("0.00")
+                          + "," + Cam.WorldToViewportPoint(transform.position + Vector3.up * 1.0f).y.ToString("0.00")
                           + " visible=" + _rendVis + " of " + _rendTotal);
             }
 
@@ -862,6 +890,32 @@ namespace L7it
                           + " yaw=" + Yaw.ToString("0.0")
                           + " boom=" + (Cam.transform.position - (transform.position + Vector3.up * Height)).magnitude.ToString("0.00")
                           + " hits=" + hitNames + " steps=" + steps + " cleared=" + (cleared ? "true" : "false"));
+        }
+
+        // How far the camera can go along a direction before something that is not the player is in
+        // the way, and a description of what stopped it. The description carries the collider's world
+        // bounds because every collision box in EnvArt is called "col": a name that says nothing on
+        // its own, and the size and height say whether it was the facade, the kerb or the floor.
+        float ClearAlong(Vector3 from, Vector3 dir, float len, out string hit)
+        {
+            hit = "none";
+            float nearest = len;
+            var cast = Physics.SphereCastAll(from, 0.25f, dir, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < cast.Length; i++)
+            {
+                var c = cast[i].collider;
+                if (c == null) continue;
+                if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+                if (cast[i].distance < nearest) { nearest = cast[i].distance; hit = Describe(c); }
+            }
+            return nearest;
+        }
+
+        static string Describe(Collider c)
+        {
+            var b = c.bounds;
+            return c.name + "[" + b.size.x.ToString("0.0") + "x" + b.size.y.ToString("0.0") + "x" + b.size.z.ToString("0.0")
+                   + "@" + b.center.x.ToString("0.0") + "," + b.center.y.ToString("0.0") + "," + b.center.z.ToString("0.0") + "]";
         }
 
         // Start a conversation on this person. Shoulder, eye height, 50mm, a very light
