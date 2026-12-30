@@ -1,0 +1,62 @@
+name: probe-frame
+
+# Moves a frame from a finished native run to a short-lived branch so an agent can look at it.
+# It builds nothing: it downloads the artifact of the run named in the input and commits the PNGs to
+# native-probe. The branch exists to be read once and deleted, which is why it is separate from
+# native-capture - a frame must be looked at before anyone is told what it is, and it must never be
+# left lying on a public branch afterwards.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'run id whose native-shots artifact to fetch'
+        required: true
+      artifact:
+        description: 'artifact name'
+        required: false
+        default: 'native-shots'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+
+      - name: Download the artifact from that run
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ github.event.inputs.artifact }}
+          run-id: ${{ github.event.inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: probe
+
+      - name: Publish the frames and a readable digest to native-probe
+        run: |
+          set -euo pipefail
+          echo "--- artifact contents ---"
+          ls -l probe
+          log=""
+          for f in probe/player-stdout.log probe/native-run.log; do [ -f "$f" ] && { log="$f"; break; }; done
+          if [ -n "$log" ]; then
+            grep -E '\[L7it\] (plate|place|native|shot)|player exited|png count|frames on disk' "$log" > probe/probe.txt || true
+            echo "--- digest ---"
+            cat probe/probe.txt || true
+          fi
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B native-probe
+          mkdir -p native-probe
+          cp probe/*.png native-probe/ 2>/dev/null || echo "no png in the artifact"
+          cp probe/probe.txt native-probe/ 2>/dev/null || true
+          for f in native-probe/*.png; do [ -f "$f" ] && echo "$f $(stat -c%s "$f") b $(md5sum "$f" | cut -d' ' -f1)"; done
+          git add native-probe
+          git commit -m "native probe: frame from run ${{ github.event.inputs.run_id }} [skip ci]" || echo "nothing to commit"
+          git push -f origin native-probe
