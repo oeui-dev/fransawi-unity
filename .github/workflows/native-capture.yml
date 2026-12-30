@@ -1,0 +1,143 @@
+name: native-capture
+
+# The browser capture wedges at the first draw: build 55, part 218 and part 219 all finished the
+# CPU side of the boot in 1.66 s, printed all five stages, and then never completed a frame, because
+# the first draw compiles every shader variant synchronously under SwiftShader and the debugger
+# never gets another word in. A native player has no debugger to answer: it draws into its own
+# window, renders to a RenderTexture and writes the PNG itself.
+#
+# Dispatch only. This job builds a Linux player, runs it under Xvfb on Mesa's llvmpipe, and uploads
+# whatever the player wrote. It commits nothing to the branch: a frame is published only after it
+# has been looked at, and never one showing an unclothed cast member.
+
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_seconds:
+        description: 'wall clock for the player, seconds'
+        required: false
+        default: '900'
+
+concurrency:
+  group: native-capture
+  cancel-in-progress: false
+
+jobs:
+  native:
+    name: Linux player, Xvfb, Mesa software GL
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Fetch CC0 assets
+        run: |
+          for i in 1 2 3 4; do
+            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 60s"; sleep 60
+          done
+          echo "asset fetch failed four times"; exit 1
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Lib-Linux64-v1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Lib-Linux64-v1-
+
+      - name: Prepare the log directory
+        run: mkdir -p build
+
+      - name: Build the Linux player
+        id: build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneLinux64
+          buildMethod: L7it.EditorTools.LinuxBuild.Build
+          buildName: oued
+          versioning: None
+          customParameters: -logFile /github/workspace/build/unity-build.log
+
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          log=""
+          for p in "$GITHUB_WORKSPACE/build/unity-build.log" /github/workspace/build/unity-build.log; do
+            if [ -f "$p" ]; then log="$p"; break; fi
+          done
+          if [ -n "$log" ]; then
+            first_cs=$(grep -m1 -E 'error CS[0-9]+' "$log" | cut -c1-400 || true)
+            if [ -n "$first_cs" ]; then echo "::error::$first_cs"; fi
+          fi
+          echo "::error::the Linux build failed. The editor log is in this job's output: View raw logs."
+          ls -la build || true
+
+      - name: Install Xvfb and Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgl1-mesa-dri libglu1-mesa libxcursor1 libxrandr2 libxi6 libxinerama1 \
+            libgl1 libegl1 mesa-utils
+          glxinfo -B 2>/dev/null | head -20 || true
+
+      - name: Run the player and let it shoot
+        run: |
+          set +e
+          exe=$(ls build/StandaloneLinux64/*.x86_64 2>/dev/null | head -1)
+          if [ -z "$exe" ]; then echo "::error::no Linux player in build/StandaloneLinux64"; ls -la build || true; exit 1; fi
+          chmod +x "$exe"
+          mkdir -p native-shots
+          echo "player: $exe"
+          echo "--- run ---"
+          # LIBGL_ALWAYS_SOFTWARE forces Mesa's llvmpipe, which is the same class of renderer as the
+          # browser's SwiftShader and the honest comparison. -force-glcore because Unity 6 will look
+          # for Vulkan first and there is no Vulkan driver under Xvfb.
+          timeout "${{ github.event.inputs.timeout_seconds || 900 }}" \
+            xvfb-run -a -s "-screen 0 1280x720x24" \
+            env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
+            "$exe" -l7itShoot "$PWD/native-shots" -force-glcore \
+              -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
+              -logFile "$PWD/native-run.log" 2>&1 | tail -50
+          rc=$?
+          echo "player exited $rc"
+          echo "--- the lines that matter ---"
+          grep -E '\[L7it\] (native|plate|bounds|rbounds|stage|cast|frame) ' native-run.log | head -80 || true
+          echo "--- frames on disk ---"
+          ls -l native-shots || true
+          n=$(ls native-shots/*.png 2>/dev/null | wc -l)
+          echo "png count: $n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::the player wrote no PNG. The first draw never completed, or the shoot arg was not read. native-run.log is in this step and in the artifact."
+            tail -80 native-run.log || true
+            exit 1
+          fi
+          for f in native-shots/*.png; do echo "$f $(stat -c%s "$f") bytes $(md5sum "$f" | cut -d' ' -f1)"; done
+
+      - name: Upload the frames and the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-shots
+          path: |
+            native-shots/
+            native-run.log
+          if-no-files-found: error
+          retention-days: 7
