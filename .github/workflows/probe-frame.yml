@@ -50,6 +50,11 @@ jobs:
           [ -z "$log" ] && log=$(find probe -name 'native-run.log' | head -1)
           if [ -n "$log" ]; then
             grep -E '\[L7it\] (plate|place|native|shot)|player exited|png count|frames on disk' "$log" > probe/probe.txt || true
+            # The digest is a convenience; the whole stdout is the evidence. Wardrobe, shadow and
+            # post lines were missing from the first probes because the grep above only knew the
+            # capture lines, and a digest that decides what matters before anyone has read the log
+            # is the same mistake as trusting a wrapper: copy the log itself and read it directly.
+            cp "$log" probe/probe-full.log || true
             echo "--- digest ---"
             cat probe/probe.txt || true
           fi
@@ -59,6 +64,7 @@ jobs:
           mkdir -p native-probe
           find probe -name '*.png' -exec cp {} native-probe/ \; 2>/dev/null || true
           cp probe/probe.txt native-probe/ 2>/dev/null || true
+          cp probe/probe-full.log native-probe/ 2>/dev/null || true
           n=$(ls -1 native-probe/*.png 2>/dev/null | wc -l)
           echo "pngs published: $n"
           if [ "$n" -eq 0 ]; then echo "::error::no PNG in the artifact - nothing to look at"; exit 1; fi
