@@ -31,7 +31,24 @@ namespace L7it
         // camera rig
         public float Yaw = 0f;
         public float Pitch = 18f;
-        public float Dist = 3.2f;
+        // 4.5 m, not 3.2. Measured at the shutter, the camera was 2.49 m from the point on the ground
+        // under the player and the soles sat 63 percent of a frame below the bottom edge, so the walk
+        // - the animation the canon names twice, as sliding and floating feet - could not be seen at
+        // all. At 4.5 m and a 2.05 m eye height the distance to the sole is 4.89 m and the sole lands
+        // about 40 percent down the frame, which is where a third-person camera belongs.
+        public float Dist = 4.5f;
+        // A derb is narrow, so the collision below engages constantly in exactly the street this game
+        // is set in. It may shorten the distance; it may not put the camera on the player's back.
+        // 2.5 m is safe by geometry, not by taste: at 2.5 m horizontal and a 2.05 m eye height the sole
+        // sits 39.3 degrees below the horizon, and at pitch 18 the bottom edge of a 55 degree field is
+        // 45.5 degrees down, so the feet stay in frame with about 6 degrees to spare even when the
+        // collision is fully engaged.
+        // THIS FLOOR IS NOT THE FINAL ANSWER. The placement below walks straight back toward the head
+        // in 0.15 m steps, so a wall behind the player pulls the camera onto his back instead of
+        // letting it slide along the wall. Sliding is the right answer and it is a new placement
+        // algorithm, so it needs its own run and its own frame before anyone trusts it. Until then the
+        // floor is what keeps the walk visible.
+        public float MinDist = 2.5f;
         int _logFrames;
         public float Height = 2.05f;
 
@@ -752,7 +769,7 @@ namespace L7it
                     if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
                     if (cast[i].distance < nearest) { nearest = cast[i].distance; hitNames = c.name; }
                 }
-                if (nearest < len) placed = head + dir * Mathf.Max(0.35f, nearest - 0.05f);
+                if (nearest < len) placed = head + dir * Mathf.Max(MinDist, nearest - 0.05f);
 
                 for (steps = 0; steps < 6; steps++)
                 {
@@ -770,9 +787,9 @@ namespace L7it
                     }
                     if (!blocked) { cleared = true; break; }
                     float now = (placed - head).magnitude;
-                    placed = head + dir * Mathf.Max(0.40f, now - 0.15f);
+                    placed = head + dir * Mathf.Max(MinDist, now - 0.15f);
                 }
-                if (!cleared) placed = head + dir * 0.40f;
+                if (!cleared) placed = head + dir * MinDist;
             }
 
             // One line, so the console says what the camera did instead of leaving the frame to
@@ -804,8 +821,16 @@ namespace L7it
                           + " yaw=" + Yaw.ToString("0.0") + " dist=" + Dist.ToString("0.0")
                           + " cam=" + Cam.transform.position.x.ToString("0.0") + "," + Cam.transform.position.y.ToString("0.0") + "," + Cam.transform.position.z.ToString("0.0"));
             Cam.transform.position = _camPos + bob;
-            var look = (transform.position + Vector3.up * Height) - (_camPos + bob);
-            Cam.transform.rotation = Quaternion.LookRotation(look) * Quaternion.Euler(sway.y, sway.x, sway.z);
+            // The rotation used to be a LookRotation from the camera to a point at eye height on the
+            // player. That throws the pitch away: a camera 2.5 m back at the same height as the point
+            // it is aimed at is level, whatever Pitch says, which is why the frame measured 9.7
+            // degrees with the field at 18 and the ground was never in shot. Pitch and Yaw are the
+            // aim; the collision moves the camera, it does not re-aim it.
+            Cam.transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f) * Quaternion.Euler(sway.y, sway.x, sway.z);
+            if (!cleared || _camLogFrame % 30 == 0)
+                Debug.Log("[L7it] cam aim pitch=" + Pitch.ToString("0.0") + " yaw=" + Yaw.ToString("0.0")
+                          + " dist=" + (Cam.transform.position - (transform.position + Vector3.up * Height)).magnitude.ToString("0.00")
+                          + " hit=" + hitNames + " cleared=" + (cleared ? "true" : "false"));
         }
 
         // Start a conversation on this person. Shoulder, eye height, 50mm, a very light
