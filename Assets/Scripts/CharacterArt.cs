@@ -15,10 +15,6 @@ namespace L7it
     // Everything loads from Assets/Resources, because Assets/Art is fetched at build time and is
     // not in the repo.
     // What the dresser ended up doing, so a camera can refuse to photograph a fallback.
-    // Two bodies per run is enough to see whether a garment shell exists, is enabled and has a
-    // material; sixty copies is noise in a log that already carries a line per character.
-    internal static int dressDumps;
-
     public class CharacterDress : MonoBehaviour
     {
         public bool Clothed;
@@ -33,6 +29,10 @@ namespace L7it
 
         // Robe skirts are built along the pelvis bone's own axes, which have not been measured on
         // this rig yet. Off until they are, rather than a disc through the hips.
+        // Two bodies per run is enough to see whether a garment shell exists, is enabled and has a
+        // material; sixty copies is noise in a log that already carries a line per character.
+        static int dressDumps;
+
         public static bool SkirtsEnabled = false;
 
         // The collar band covered the whole shoulder line and read as a white yoke over the shirt.
@@ -535,6 +535,15 @@ namespace L7it
                 skin.SetFloat("_CollarT", 0.79f);
                 skin.SetFloat("_Radius", 0.16f * hUp / Mathf.Max(0.01f, span));
             }
+            // Main's question: the plate is shot on the third frame, and if the shells are built
+            // after that frame the picture is honest and the log is honest and they disagree. The
+            // frame count and the clock at the moment the garment geometry exists, so it can be put
+            // against the shot line's fc= and t= directly.
+            Debug.Log("[L7it] dresswhen " + look.id + " fc=" + Time.frameCount
+                      + " t=" + Time.time.ToString("F3")
+                      + " rt=" + Time.realtimeSinceStartup.ToString("F3")
+                      + " shirt=" + (shirt != null) + " trousers=" + (trousers != null)
+                      + " clothed=" + clothed);
             var flag = go.GetComponent<CharacterDress>();
             if (flag == null) flag = go.AddComponent<CharacterDress>();
             flag.Clothed = clothed;
