@@ -52,6 +52,31 @@ jobs:
           done
           echo "asset fetch failed four times"; exit 1
 
+      # The real objects, fetched before the build so Unity imports them like any other asset. Poly
+      # Haven is CC0 and these are its own file URLs. A miss here leaves the primitive in place
+      # instead of failing the build: a placeholder doorway is worse than a wrong-looking shutter,
+      # and the player log says which one happened.
+      - name: Fetch the prop meshes
+        run: |
+          set +e
+          mkdir -p Assets/Resources/Props
+          base=https://dl.polyhaven.org/file/ph-assets/Models
+          get() {
+            for i in 1 2 3; do
+              if curl -fsSL --retry 2 --max-time 300 -o "$2" "$1"; then
+                echo "got $2 $(wc -c < "$2") bytes"; return 0
+              fi
+              echo "attempt $i failed for $2"; sleep 8
+            done
+            echo "::warning::could not fetch $2 - the primitive stays"
+            return 1
+          }
+          get $base/fbx/1k/rollershutter_door/rollershutter_door_1k.fbx       Assets/Resources/Props/rollershutter_door.fbx
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_diff_1k.jpg  Assets/Resources/Props/shutter_diff.jpg
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_nor_dx_1k.jpg Assets/Resources/Props/shutter_nor.jpg
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_ao_1k.jpg    Assets/Resources/Props/shutter_ao.jpg
+          ls -l Assets/Resources/Props || true
+
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
