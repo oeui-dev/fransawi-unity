@@ -154,6 +154,7 @@ namespace L7it
                 rig.GroundShot = 1;
                 Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
                 for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
+                GroundCamProbe();
                 yield return Shot("07-ground-street", 9);
                 // The same camera under the name the lighting prediction was made on. GroundShot = 1
                 // is the ground-centre camera - (0, 1.10, -18), rot (3, 0, 0), fov 55 - so this is a
@@ -161,6 +162,10 @@ namespace L7it
                 // 05-ground-centre from that camera so the fill 0.40 change can be scored against the
                 // frame it was predicted on; the earlier 05 carried the follow camera's name by mistake.
                 yield return Shot("05-ground-centre", 10);
+                // The frame the lighting agent asked for, on the transform the original 05 came from.
+                yield return FixedShot("05-ground-centre-fixed",
+                                       new Vector3(0f, 2.268f, -45.671f),
+                                       new Vector3(18f, 0f, 0f), 55f, 11);
             }
             else
             {
@@ -332,6 +337,137 @@ namespace L7it
         // are not in the caster set, or he is outside the shadow distance of the cascade that covers
         // him, or the AO pass is doing something to the ground. One line per candidate, so the answer
         // is a number. Nothing here changes lighting.
+        // A fixed camera rather than the rig, for the frame the lighting agent scores against: the
+        // transform the original 05 plate came from, (0, 2.268, -45.671), rot (18, 0, 0), fov 55. The
+        // transform is set and the frame rendered in the same call, so LateUpdate never overwrites it.
+        //
+        // Two things are checked and printed before the shot: whether the lens is inside anything, and
+        // how much of the frame is close geometry. If the position is blocked, it steps along the view
+        // axis in 25 cm steps, forward and back, and takes the first clear one - and says how far it
+        // moved, because a camera that has been moved is no longer the frame anybody predicted.
+        static bool CamClear(Vector3 p, Vector3 fwd)
+        {
+            if (Physics.OverlapSphere(p, 0.30f).Length > 0) return false;
+            RaycastHit h;
+            if (Physics.Raycast(p, fwd, out h, 1.20f)) return false;
+            return true;
+        }
+
+        IEnumerator FixedShot(string plate, Vector3 pos, Vector3 euler, float fov, int frame)
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                Debug.LogWarning("[L7it] fixedcam " + plate + ": no camera");
+                yield break;
+            }
+            var rot = Quaternion.Euler(euler);
+            Vector3 fwd = rot * Vector3.forward;
+            float[] steps = new float[] { 0f, -0.25f, 0.25f, -0.5f, 0.5f, -0.75f, 0.75f, -1.0f, 1.0f };
+            Vector3 chosen = pos;
+            float offset = 0f;
+            bool clear = false;
+            for (int k = 0; k < steps.Length; k++)
+            {
+                chosen = pos + fwd * steps[k];
+                offset = steps[k];
+                if (CamClear(chosen, fwd)) { clear = true; break; }
+            }
+            var inside = Physics.OverlapSphere(chosen, 0.30f);
+            cam.transform.position = chosen;
+            cam.transform.rotation = rot;
+            cam.fieldOfView = fov;
+
+            var rig = Game.Player;
+            bool inFrustum = false;
+            Vector3 vp = Vector3.zero;
+            if (rig != null)
+            {
+                var b = new Bounds(rig.transform.position + Vector3.up * 0.95f, new Vector3(0.9f, 1.9f, 0.9f));
+                var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+                inFrustum = GeometryUtility.TestPlanesAABB(planes, b);
+                vp = cam.WorldToViewportPoint(rig.transform.position + Vector3.up * 0.95f);
+            }
+
+            // How much of the frame is close geometry: 25 rays across the viewport, counted when they
+            // hit something nearer than 2.5 m. A third of the picture is about eight of the twenty-five.
+            int close = 0;
+            for (int i = -2; i <= 2; i++)
+            {
+                for (int j = -2; j <= 2; j++)
+                {
+                    var ray = cam.ViewportPointToRay(new Vector3(0.5f + i * 0.2f, 0.5f + j * 0.2f, 0f));
+                    RaycastHit h;
+                    if (Physics.Raycast(chosen, ray.direction, out h, 2.5f)) close++;
+                }
+            }
+
+            Debug.Log("[L7it] fixedcam " + plate
+                      + " pos=" + chosen.ToString("F3") + " asked=" + pos.ToString("F3")
+                      + " moved=" + offset.ToString("F2") + " clear=" + clear
+                      + " insideColliders=" + inside.Length
+                      + " playerInFrustum=" + inFrustum + " playerVp=" + vp.ToString("F2")
+                      + " nearHits=" + close + "/25");
+            yield return Shot(plate, frame);
+        }
+
+        // The ground-centre camera at (0, 1.10, -18) returns a plate with a flat wall filling its right
+        // half and no player in it, so the frame the lighting predictions were made on is not a usable
+        // comparison. This asks what is actually there: what colliders the camera point sits inside, a
+        // fan of rays across the front, and the nearest renderers whether or not they have colliders.
+        static void GroundCamProbe()
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                Debug.LogWarning("[L7it] groundcam: no camera");
+                return;
+            }
+            var pos = cam.transform.position;
+            var cols = Physics.OverlapSphere(pos, 0.35f);
+            string inside = cols.Length == 0 ? "none" : "";
+            for (int i = 0; i < cols.Length; i++) inside += (i > 0 ? "," : "") + cols[i].name;
+            Debug.Log("[L7it] groundcam pos=" + pos.ToString("F2")
+                      + " rot=" + cam.transform.eulerAngles.ToString("F0")
+                      + " fov=" + cam.fieldOfView.ToString("F0")
+                      + " insideColliders=" + cols.Length + " [" + inside + "]");
+
+            float[] yaws = new float[] { -60f, -45f, -30f, -15f, 0f, 15f, 30f, 45f, 60f };
+            for (int i = 0; i < yaws.Length; i++)
+            {
+                var dir = Quaternion.Euler(0f, yaws[i], 0f) * cam.transform.forward;
+                RaycastHit hit;
+                if (Physics.Raycast(pos, dir, out hit, 12f))
+                {
+                    var r = hit.collider.GetComponent<Renderer>();
+                    Debug.Log("[L7it] groundcam yaw=" + yaws[i].ToString("F0") + " hit=" + hit.collider.name
+                              + " mat=" + (r == null || r.sharedMaterial == null ? "none" : r.sharedMaterial.name)
+                              + " dist=" + hit.distance.ToString("F2") + " at " + hit.point.ToString("F2"));
+                }
+                else
+                {
+                    Debug.Log("[L7it] groundcam yaw=" + yaws[i].ToString("F0") + " hit=none within 12 m");
+                }
+            }
+
+            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            int n = 0;
+            for (int i = 0; i < all.Length && n < 12; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                float d = Vector3.Distance(pos, r.bounds.ClosestPoint(pos));
+                if (d > 3.5f) continue;
+                Debug.Log("[L7it] groundcam near " + r.name
+                          + " mat=" + (r.sharedMaterial == null ? "none" : r.sharedMaterial.name)
+                          + " d=" + d.ToString("F2")
+                          + " centre=" + r.bounds.center.ToString("F2")
+                          + " size=" + r.bounds.size.ToString("F2"));
+                n++;
+            }
+            Debug.Log("[L7it] groundcam near total=" + n);
+        }
+
         static void ShadowProbe(string tag)
         {
             var cam = Camera.main;
@@ -410,8 +546,11 @@ namespace L7it
             // The AO amount lives on CinematicLook's Preset, which is not public, so the number is
             // taken from the look line already printed above; this says only whether the pass can run
             // at all in this build.
+            // Resources.Load, not Shader.Find: Shader.Find resolves a shader by the name declared inside
+            // the file, and this one is loaded by its Resources path. The first version of this line used
+            // Shader.Find and reported the AO shader missing from a build in which the AO pass was running.
             Debug.Log("[L7it] shadowprobe " + tag + " captureCheap=" + Bootstrap.CaptureCheap
-                      + " aoShader=" + (Shader.Find("Shaders/CineAO") != null));
+                      + " aoShader=" + (Resources.Load<Shader>("Shaders/CineAO") != null));
         }
 
         IEnumerator Shot(string plate, int frame)
