@@ -433,7 +433,18 @@ namespace L7it
                       + " worldLo=" + wb.min.y.ToString("F3")
                       + " worldHi=" + wb.max.y.ToString("F3")
                       + " soleOff=" + (wb.min.y - pos.y).ToString("F4")
-                      + " aboveGround=" + (wb.max.y - pos.y).ToString("F3"));
+                      + " aboveGround=" + (wb.max.y - pos.y).ToString("F3")
+                      // The bands are fed h, which is the RENDERER's local bounds extent. A skinned
+                      // renderer's localBounds is a hand-set box and is often padded well beyond the
+                      // vertices, and the offline measurement of this same body said its sole is at
+                      // -0.010 while the renderer says -0.102. If the mesh's own bounds say -0.010,
+                      // then 92 mm of the 102 is padding: the lift is 92 mm too high and the bands
+                      // are 92 mm too tall. Both numbers are printed so the next reading settles it
+                      // instead of arguing about it.
+                      + " bandH=" + h.ToString("F3")
+                      + " meshLo=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.min[upAxis].ToString("F3") : "na")
+                      + " meshHi=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.max[upAxis].ToString("F3") : "na")
+                      + " meshH=" + (smr != null && smr.sharedMesh != null ? smr.sharedMesh.bounds.size[upAxis].ToString("F3") : "na"));
             var plant = go.AddComponent<FootPlant>();
             plant.GroundY = pos.y;
 
