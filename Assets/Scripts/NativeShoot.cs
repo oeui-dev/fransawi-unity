@@ -190,6 +190,35 @@ namespace L7it
             // The mean luminance is the cheapest honest answer to "is this frame black", which is what
             // a wedge or a missing camera actually produces. A PNG that exists and is black has cost
             // a run and taught nothing; this one line makes that visible without opening the file.
+            // Capture integrity. Every number taken off a plate so far assumes the PNG is the graded
+            // image the log describes. If this RenderTexture is not sRGB in a linear project, ReadPixels
+            // hands back linear values and they are written to the PNG unconverted: shadows come out
+            // darker than the grade produced and every percentile becomes a fact about the plumbing.
+            // The same pixel is sampled twice, once from what ReadPixels returned and once from the PNG
+            // after it was written, so a transform between the two is visible rather than inferred.
+            var post = cam.GetComponent<CinePostEffect>();
+            float lift = post != null ? post.Lift : -1f;
+            Color fromRt = tex.GetPixel(W / 2, H / 2);
+            Color fromPng = Color.black;
+            bool pngRead = false;
+            {
+                var back = new Texture2D(2, 2, TextureFormat.RGB24, false);
+                if (back.LoadImage(png))
+                {
+                    pngRead = true;
+                    fromPng = back.GetPixel(W / 2, H / 2);
+                }
+                UnityEngine.Object.Destroy(back);
+            }
+            Debug.Log("[L7it] capture integrity " + plate
+                      + " lift=" + lift.ToString("0.000")
+                      + " colourSpace=" + QualitySettings.activeColorSpace
+                      + " rtSrgb=" + rt.sRGB + " rtFormat=" + rt.format + " rtReadable=" + rt.IsCreated()
+                      + " texSrgb=" + tex.isDataSRGB + " texFormat=" + tex.format
+                      + " camHdr=" + cam.allowHDR + " postOn=" + (post != null)
+                      + " centreRt=" + fromRt.r.ToString("0.000") + "/" + fromRt.g.ToString("0.000") + "/" + fromRt.b.ToString("0.000")
+                      + " centrePng=" + (pngRead ? fromPng.r.ToString("0.000") + "/" + fromPng.g.ToString("0.000") + "/" + fromPng.b.ToString("0.000") : "unread"));
+
             var px = tex.GetPixels();
             double sum = 0;
             for (int i = 0; i < px.Length; i += 37) sum += px[i].grayscale;
