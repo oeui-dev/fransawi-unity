@@ -120,18 +120,20 @@ namespace L7it
                       + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
             yield return Shot("05-ground-centre", 3);
 
-            // One more plate, and only if another frame actually arrives. Two plates is the cap: at
-            // this cost a batch is not caution, it is waste, and one hero frame per meaningful change
-            // is the budget.
+            // One more plate, and only if another frame actually arrives, at a deliberately DIFFERENT
+            // pose: 06-ground-derb is GroundShot = 2, the derb mouth. The last pair were both shot on
+            // ground=1 and came back 429 bytes apart, which is one picture under two names. If this
+            // pair also comes back nearly identical, the pose field is not reaching the camera and
+            // that is the finding, not the picture.
             Debug.Log("[L7it] native waiting for one more frame before the second plate");
             yield return new WaitForEndOfFrame();
             Debug.Log("[L7it] native fourth frame at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             if (rig != null)
             {
-                rig.GroundShot = 0;
-                if (Game.Hud != null) Game.Hud.gameObject.SetActive(true);
-                yield return new WaitForEndOfFrame();
-                yield return Shot("00-boot", 5);
+                rig.GroundShot = 2;
+                Debug.Log("[L7it] native pose 06-ground-derb ground=" + rig.GroundShot);
+                for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
+                yield return Shot("06-ground-derb", 6);
             }
 
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
@@ -150,8 +152,15 @@ namespace L7it
             string preset = PresetName();
             string renderer = Safe(SystemInfo.graphicsDeviceName);
             float t0 = Time.realtimeSinceStartup;
+            // The camera goes in the line because two plates 429 bytes apart in size meant the pose
+            // call had not moved the camera, and nothing in the output said so. Position, rotation
+            // and field of view are the three things a plate is; if they are the same for two plates,
+            // the second plate is not a second plate.
             Debug.Log("[L7it] shot start " + plate + " frame=" + frame + " cam=" + cam.name
-                      + " enabled=" + cam.enabled + " targetTex=" + (cam.targetTexture != null));
+                      + " enabled=" + cam.enabled + " targetTex=" + (cam.targetTexture != null)
+                      + " pos=" + cam.transform.position.ToString("F3")
+                      + " rot=" + cam.transform.eulerAngles.ToString("F1")
+                      + " fov=" + cam.fieldOfView.ToString("F1"));
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 1;
             rt.Create();
