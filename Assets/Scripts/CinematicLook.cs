@@ -246,7 +246,13 @@ namespace L7it
         }
 
         // Post settings that do not change with the hour.
-        public float Lift = 0.050f;              // film black: the reference photo's p1 is 0.131, ours was 0.000
+        // 0.080, not 0.050. The shader applies this as max(c, film) after the contrast, and then the
+        // vignette multiplies the result by as little as 0.72 at the frame edge, so the floor a pixel
+        // can actually reach is 0.050 x 0.72 = 0.036 - and with grain it measured p05 0.027 and 9.9%
+        // of the crop under 0.05 on build 42's 05-ground-centre, against the reference photograph's
+        // p05 0.219 and 0.0%. At 0.080 the vignetted corner floor is 0.058, the smallest lift that
+        // clears 0.05 there; the reference's own p1 of 0.131 is a later part, not this one.
+        public float Lift = 0.080f;
         public Color MidWarm = new Color(1.06f, 1.00f, 0.93f);
         public float MidWarmAmount = 0.35f;
         // The user's Color Adjustments: contrast 18, saturation 12, on a -100..100 scale, expressed as
@@ -582,7 +588,7 @@ namespace L7it
             // at all. Assert it every frame, and say so in the log the first time it drifts.
             // Options.Apply() runs at boot from the panel and writes its own distance over mine;
             // anything shorter than 55 m cuts the far half of the street out of the shadow map.
-            if (Bootstrap.CaptureFast)
+            if (Bootstrap.CaptureCheap)
             {
                 // fast capture: no shadow map at all, and nothing to reassert over it
                 if (QualitySettings.shadows != ShadowQuality.Disable)
@@ -1034,7 +1040,7 @@ namespace L7it
             RenderTexture ao = null, shafts = null, dof = null, bloom = null, blur = null;
 
             // --- contact occlusion
-            if (!Bootstrap.CaptureFast && look.AOAmount > 0.001f && Need(ref _aoMat, "Shaders/CineAO") != null)
+            if (!Bootstrap.CaptureCheap && look.AOAmount > 0.001f && Need(ref _aoMat, "Shaders/CineAO") != null)
             {
                 _aoMat.SetFloat("_Radius", look.AORadius);
                 _aoMat.SetFloat("_Bias", look.AOBias);
@@ -1059,7 +1065,7 @@ namespace L7it
 
             // --- light in the air
             float shaftAmount = 0f;
-            if (!Bootstrap.CaptureFast && look.ShaftStrength > 0.001f && _cam != null && Need(ref _shaftMat, "Shaders/CineShafts") != null)
+            if (!Bootstrap.CaptureCheap && look.ShaftStrength > 0.001f && _cam != null && Need(ref _shaftMat, "Shaders/CineShafts") != null)
             {
                 Vector3 toSun = -look.SunDir;
                 Vector3 vp = _cam.WorldToViewportPoint(_cam.transform.position + toSun * 2000f);
@@ -1083,7 +1089,7 @@ namespace L7it
 
             // --- bloom at 384 px wide: Filament's budget, and only on genuinely bright sources
             float bloomAmount = 0f;
-            if (!Bootstrap.CaptureFast && look.BloomAmount > 0.001f && Need(ref _bloomMat, "Shaders/CineBloom") != null)
+            if (!Bootstrap.CaptureCheap && look.BloomAmount > 0.001f && Need(ref _bloomMat, "Shaders/CineBloom") != null)
             {
                 int bw = 384;
                 int bh = Mathf.Max(1, Mathf.RoundToInt(bw * (float)src.height / Mathf.Max(1, src.width)));

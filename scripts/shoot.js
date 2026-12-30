@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const url = process.argv[2] || 'http://127.0.0.1:8080/index.html';
+let url = process.argv[2] || 'http://127.0.0.1:8080/index.html';
 const out = process.argv[3] || 'shots';
 const PORT = 9333;
 
@@ -148,17 +148,21 @@ async function main() {
   // rasteriser - every Runtime.evaluate and every screenshot timed out and no plate was shot - so
   // the fast preset buys the debugger its responsiveness back at a quarter of the pixels. It is
   // for judging motion and composition only; a hero plate is the full 1280x720.
-  // fast is the default here: the only URL this harness opens is the capture's own loopback server,
-  // and build 55 proved a full-quality page wedges the debugger. `capture=hero` is the exception
-  // and must be asked for by name.
-  const hero = url.indexOf('capture=hero') >= 0;
-  const off = url.indexOf('capture=none') >= 0;
-  const fast = !hero && !off;
-  const vw = fast ? 640 : 1280, vh = fast ? 360 : 720;
-  if (fast) console.log('capture preset fast: viewport ' + vw + 'x' + vh);
-  await send('Emulation.setDeviceMetricsOverride', {
-    width: vw, height: vh, deviceScaleFactor: 1, mobile: false,
-  });
+  // The capture preset. fast is the default because the only URL this harness opens is the capture's
+  // own loopback server and build 55 proved a full-quality page wedges the debugger. hero is the
+  // full look and is the ONLY preset whose plate may be shown as the game.
+  //
+  // A plate set that includes 05-ground-centre is shot hero whatever else is asked for, and this is
+  // not a preference: the lighting agent's prediction for the lift was derived from runs with
+  // shadows, occlusion, shafts and bloom on, so a fast 05 measures a different pipeline and the
+  // numbers would move for reasons that have nothing to do with the lift.
+  let PRESET = url.indexOf('capture=none') >= 0 ? 'none' : 'lean';
+  const VIEW = { hero: [1280, 720], fast: [640, 360], lean: [480, 270], none: [1280, 720] };
+  const applyViewport = async () => {
+    const v = VIEW[PRESET] || VIEW.fast;
+    await send('Emulation.setDeviceMetricsOverride', { width: v[0], height: v[1], deviceScaleFactor: 1, mobile: false });
+  };
+  await applyViewport();
   await send('Emulation.setDefaultBackgroundColorOverride', {
     color: { r: 0, g: 0, b: 0, a: 255 },
   });
@@ -249,6 +253,15 @@ async function main() {
   const WANT = new Set((process.env.SHOT_FRAMES || PLATE_SETS[platesArg] ||
     '16-day-hud,00-cast-sheet,10-beat-matin,12-beat-omar,05-ground-centre,06-ground-derb,09-ground-shade,13-walk-0,13-walk-1,07-ground-spawn,08-cross-0,08-cross-1,08-cross-2,08-cross-3,08-cross-4,08-cross-5').split(','));
   console.log('plate set: ' + (platesArg || 'default') + ' (' + WANT.size + ' frames)');
+  // 05-ground-centre forces hero: its numbers are compared against a prediction taken on the full
+  // pipeline, so it may not be shot through a cheaper one. If hero cannot shoot it for time, it is
+  // the only plate that run shoots rather than a fast substitute.
+  const wantHero = process.argv.indexOf('--hero') >= 0 || WANT.has('05-ground-centre');
+  if (wantHero) PRESET = 'hero';
+  url = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'capture=' + PRESET;
+  await applyViewport();
+  console.log('capture preset: ' + PRESET + ' (' + (VIEW[PRESET] || VIEW.fast).join('x')
+    + (PRESET === 'hero' ? ', full look' : PRESET === 'lean' ? ', derb and player only, grade only' : ', no shadows, grade only') + ') url=' + url);
   // The capture step is killed at 600 s (timeout 600 node scripts/capture.js). Dying at the
   // last frame loses every frame after it and turns a green build into a red run, which is
   // what happened on run 117: the process hit 124 during the phone pass and 20-phone-spawn
@@ -400,7 +413,7 @@ async function main() {
     // build 40 left two walk frames on disk with no line in the record because the kill landed
     // between the file write and the summary at the end of main.
     writeRecord();
-    console.log('plate ' + name + ' md5=' + plateHash[name] + ' cam=' + (lastCam || 'unknown'));
+    console.log('plate ' + name + ' md5=' + plateHash[name] + ' preset=' + PRESET + ' cam=' + (lastCam || 'unknown'));
     if (minBytes && buf.length < minBytes) {
       failed.push(name + ' (' + buf.length + ' bytes, under ' + minBytes + ')');
       console.error('SHOT FAILED ' + name + ': frame is ' + buf.length + ' bytes, under ' + minBytes);

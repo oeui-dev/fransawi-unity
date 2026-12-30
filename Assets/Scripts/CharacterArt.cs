@@ -341,7 +341,11 @@ namespace L7it
             Vector3 ax = up == 0 ? Vector3.forward : Vector3.right;
             Vector3 bx = up == 2 ? Vector3.up : Vector3.forward;
             float footY = UpOf(b.min, up), headY = UpOf(b.max, up);
-            float hUp = Mathf.Max(0.5f, headY - footY);
+            float rawUp = headY - footY;
+            if (rawUp < 0.6f || rawUp > 2.5f)
+                Debug.LogWarning("[L7it] body height " + rawUp.ToString("F2") + " m on " + look.id
+                                 + " with up axis " + up + " - the up axis is probably wrong");
+            float hUp = Mathf.Clamp(rawUp, 0.5f, 2.5f);
 
             var skin = Skin(look.id, look.skin, look.female, footY + 0.90f * hUp, 0.055f * hUp);
             var eyes = Eyes(look.id);

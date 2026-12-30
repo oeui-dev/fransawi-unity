@@ -13,26 +13,56 @@ namespace L7it
         // drops what costs the most per pixel and nothing that changes the composition, so motion,
         // framing and the walk can still be judged. `?capture=hero` keeps the full look and is the
         // only thing that may be shown as the game.
-        public static int CapturePreset;            // 0 none, 1 fast, 2 hero
+        public static int CapturePreset;            // 0 none, 1 fast, 2 hero, 3 lean
         public static bool CaptureFast { get { return CapturePreset == 1; } }
+        // lean is the diagnostic: the derb, the player and the grade, and nothing else that costs a
+        // frame. Build 53 shot plates at 4 to 20 s a frame; anything above 60 s and the capture's
+        // debugger can never get a word in, which is exactly the wedge build 55 and part 218 hit.
+        public static bool CaptureLean { get { return CapturePreset == 3; } }
+        public static bool CaptureCheap { get { return CaptureFast || CaptureLean; } }
+
+        // Boot timing. Build 55 and part 218 both went silent after the last boot line with no
+        // evidence of which stage stopped, so every stage now says when it finished, and the first
+        // twelve frames say how long each one took. A frame that never completes is then visible as
+        // the absence of a line rather than as a theory.
+        static float _stage0;
+        static void Stage(string name)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (_stage0 <= 0f) _stage0 = now;
+            Debug.Log("[L7it] stage " + name + " at " + now.ToString("F2") + " s (+" + (now - _stage0).ToString("F2") + ")");
+        }
+
+        System.Collections.IEnumerator FrameProbe()
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                Debug.Log("[L7it] frame " + i + " dt=" + Time.deltaTime.ToString("F2")
+                          + " t=" + Time.realtimeSinceStartup.ToString("F2"));
+            }
+            Debug.Log("[L7it] frame probe done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+        }
 
         static int ParseCapture(string url)
         {
             if (string.IsNullOrEmpty(url)) return 0;
             if (url.Contains("capture=hero")) return 2;
             if (url.Contains("capture=none")) return 0;
+            if (url.Contains("capture=lean")) return 3;
             if (url.Contains("capture=fast")) return 1;
             // The headless capture serves the build from its own loopback server. A page loaded from
             // there is a capture, not a player, so it gets the fast preset unless the URL says
             // otherwise. This exists because the alternative is one wasted 30-minute run per build
             // while the workflow and the game are changed in separate pushes, and the rule is that a
             // run never goes out with two changes pending.
-            if (url.Contains("127.0.0.1:8080") || url.Contains("localhost:8080")) return 1;
+            if (url.Contains("127.0.0.1:8080") || url.Contains("localhost:8080")) return 3;
             return 0;
         }
 
         void Awake()
         {
+            Stage("awake");
             Game.State = PlayerState.Load();
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
@@ -42,6 +72,7 @@ namespace L7it
             // options panel alone - so the sun was configured and cast nothing until a player opened
             // the menu. Apply at boot, before anything is built.
             Settings.Apply();
+            Stage("settings");
 
             // Prove the shadow state from the log instead of trusting the code: QA reads this line.
             FrenchDB.Load();
@@ -52,14 +83,14 @@ namespace L7it
                       + " level=" + QualitySettings.GetQualityLevel());
 
             CapturePreset = ParseCapture(Application.absoluteURL);
-            if (CaptureFast)
+            if (CaptureCheap)
             {
                 QualitySettings.shadows = ShadowQuality.Disable;
                 QualitySettings.shadowDistance = 0f;
                 QualitySettings.antiAliasing = 0;
                 QualitySettings.pixelLightCount = 1;
             }
-            Debug.Log("[L7it] capture preset=" + (CaptureFast ? "fast" : (CapturePreset == 2 ? "hero" : "none"))
+            Debug.Log("[L7it] capture preset=" + (CaptureLean ? "lean" : CaptureFast ? "fast" : (CapturePreset == 2 ? "hero" : "none"))
                       + " shadows=" + QualitySettings.shadows
                       + " distance=" + QualitySettings.shadowDistance
                       + " aa=" + QualitySettings.antiAliasing
@@ -77,6 +108,7 @@ namespace L7it
             var world = worldGo.AddComponent<World>();
             Game.World = world;
             world.Build();
+            Stage("world");
 
             // Oued
             var playerGo = new GameObject("Oued");
@@ -103,16 +135,28 @@ namespace L7it
             }
             Game.Player = rig;
             rig.Init();
+            Stage("player");
 
             var hudGo = new GameObject("Hud");
             var hud = hudGo.AddComponent<Hud>();
+            Stage("hud");
             Game.Hud = hud;
 
-            SpawnResidents(world);
-            SpawnTraffic(world);
-            SpawnPigeons(world);
+            if (CaptureLean)
+            {
+                Debug.Log("[L7it] lean: crowd, traffic and pigeons skipped");
+            }
+            else
+            {
+                SpawnResidents(world);
+                SpawnTraffic(world);
+                SpawnPigeons(world);
+            }
 
+            Stage("crowd");
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
+            Stage("done");
+            StartCoroutine(FrameProbe());
 
             // Read the shadow state again, at the end, after World, the options and the player have all
             // run: a shadow that is enabled and then overridden looks exactly like no shadow at all.

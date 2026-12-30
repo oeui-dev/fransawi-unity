@@ -37,9 +37,16 @@ namespace L7it
                 int up = CharacterArt.UpAxisFromTransform(smr);
                 var b = smr.localBounds;
                 float lo = b.min[up], hi = b.max[up];
-                float h = Mathf.Max(0.5f, hi - lo);
-                Cast3D.FootOffset = -lo;
-                go.transform.position = pos + Vector3.up * Cast3D.FootOffset;
+                float rawH = hi - lo;
+                if (rawH < 0.6f || rawH > 2.5f)
+                    Debug.LogWarning("[L7it] body height " + rawH.ToString("F2") + " m on " + go.name
+                                     + " with up axis " + up + " - the up axis is probably wrong");
+                float h = Mathf.Clamp(rawH, 0.5f, 2.5f);
+                float sole = -lo;
+                var foot = go.GetComponent<CharacterFoot>();
+                if (foot == null) foot = go.AddComponent<CharacterFoot>();
+                foot.Offset = sole;              // the one writer for this body's sole
+                go.transform.position = pos + Vector3.up * sole;
                 var plant = go.AddComponent<FootPlant>();
                 plant.GroundY = pos.y;
                 mat.SetFloat("_PantsY", lo + 0.50f * h);
@@ -47,7 +54,7 @@ namespace L7it
                 mat.SetFloat("_CapY", lo + 0.925f * h);
                 mat.SetFloat("_Radius", 0.16f * h);
                 Debug.Log("[L7it] char bounds up=" + up + " " + lo.ToString("F2") + ".." + hi.ToString("F2")
-                          + " h=" + h.ToString("F2") + " foot=" + Cast3D.FootOffset.ToString("F3")
+                          + " h=" + h.ToString("F2") + " foot=" + sole.ToString("F3")
                           + " pants=" + (lo + 0.50f * h).ToString("F2")
                           + " collar=" + (lo + 0.79f * h).ToString("F2")
                           + " cap=" + (lo + 0.925f * h).ToString("F2"));

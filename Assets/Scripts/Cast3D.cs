@@ -359,7 +359,12 @@ namespace L7it
                 // said so all night. Height and sole both come off the up axis now.
                 int upAxis = CharacterArt.UpAxisFromTransform(smr);
                 var b = smr.localBounds;
-                h = Mathf.Max(0.5f, b.size[upAxis]);
+                float rawH = b.size[upAxis];
+                if (rawH < 0.6f || rawH > 2.5f)
+                    Debug.LogWarning("[L7it] body height " + rawH.ToString("F2") + " m on " + look.id
+                                     + " with up axis " + upAxis + " - the up axis is probably wrong, and every"
+                                     + " clothing band is being placed off it");
+                h = Mathf.Clamp(rawH, 0.5f, 2.5f);
                 FootOffset = -b.min[upAxis];
                 var foot = go.GetComponent<CharacterFoot>();
                 if (foot == null) foot = go.AddComponent<CharacterFoot>();

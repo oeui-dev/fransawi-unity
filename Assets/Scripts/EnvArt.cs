@@ -1061,7 +1061,13 @@ namespace L7it
             for (int i = 0; i < PropIds.Length; i++)
             {
                 var go = Resources.Load<GameObject>("Props/" + PropIds[i] + "/" + PropIds[i]);
-                if (go != null) models.Add(go);
+                if (go != null)
+                {
+                    // the asset name is the id the texture maps are filed under, so pin it here
+                    // rather than trusting whatever the FBX importer called it
+                    go.name = PropIds[i];
+                    models.Add(go);
+                }
             }
             Debug.Log("[L7it] EnvArt props: " + models.Count + "/" + PropIds.Length + " models");
             if (models.Count == 0) return;
@@ -1091,6 +1097,7 @@ namespace L7it
                     rends[r].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     rends[r].receiveShadows = true;
                 }
+                PropTex.Apply(go, model.name);
                 placed++;
             }
             Debug.Log("[L7it] EnvArt props placed: " + placed);
