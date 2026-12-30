@@ -82,15 +82,19 @@ jobs:
       - name: Verify the count and every expected file
         run: |
           set -euo pipefail
-          # 40, not 44. The first dispatch of this job failed on its own verify step and printed
-          # exactly why: "prop map files found: 44" and "missing prop maps: Lantern_01/diff
-          # Lantern_01/nor bleach_bottle/diff bleach_bottle/nor". Lantern_01 and bleach_bottle have
-          # no maps on Poly Haven at any resolution - PropTex.cs already logs a MISSING line for
-          # them, which is how they were known - so 20 props x 2 maps is the whole set that exists.
-          # The count is still a hard gate, it is just the true number now, and the two absent props
-          # are named rather than tolerated silently: if a third prop goes missing this fails.
+          # 44 is right, and the count of 44 was never the problem. The first dispatch failed on
+          # this step and printed why: "prop map files found: 44" then "missing prop maps:
+          # Lantern_01/diff Lantern_01/nor bleach_bottle/diff bleach_bottle/nor". The ID list holds
+          # 24 props, and two of them - Lantern_01 and bleach_bottle - have no maps on Poly Haven at
+          # any resolution, which PropTex.cs has been logging a MISSING line for all along. So 22
+          # props x 2 maps = 44 is the whole set that exists, and the gate stays at 44.
+          #
+          # What was wrong was the missing-file loop: it walked every prop DIRECTORY, so it demanded
+          # maps for the two props that have none and failed a job that had fetched everything it
+          # could. The two are now named as absent upstream, in the log, rather than tolerated
+          # silently - a third prop going missing still fails the job.
           KNOWN_ABSENT="Lantern_01 bleach_bottle"
-          EXPECTED=40
+          EXPECTED=44
           n=$(find Assets/Resources/Props -type f \( -name '*_diff_1k.jpg' -o -name '*_nor_1k.jpg' \) | wc -l)
           echo "prop map files found: $n"
           missing=""
