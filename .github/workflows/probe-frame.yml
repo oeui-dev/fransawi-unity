@@ -48,6 +48,10 @@ jobs:
           # reported success - which is the failure mode a probe must never have.
           log=$(find probe -name 'player-stdout.log' | head -1)
           [ -z "$log" ] && log=$(find probe -name 'native-run.log' | head -1)
+          # A red build has no player log at all, only the editor's. Any log is better than none:
+          # the compiler error lives in Editor.log, and an unreadable red build is how a part gets
+          # re-dispatched on a guess.
+          [ -z "$log" ] && log=$(find probe -name '*.log' | head -1)
           if [ -n "$log" ]; then
             grep -E '\[L7it\] (plate|place|native|shot)|player exited|png count|frames on disk' "$log" > probe/probe.txt || true
             # The digest is a convenience; the whole stdout is the evidence. Wardrobe, shadow and
@@ -67,7 +71,7 @@ jobs:
           cp probe/probe-full.log native-probe/ 2>/dev/null || true
           n=$(ls -1 native-probe/*.png 2>/dev/null | wc -l)
           echo "pngs published: $n"
-          if [ "$n" -eq 0 ]; then echo "::error::no PNG in the artifact - nothing to look at"; exit 1; fi
+          if [ "$n" -eq 0 ]; then echo "::warning::no PNG in the artifact - this is a log-only probe, probably a red build"; fi
           for f in native-probe/*.png; do [ -f "$f" ] && echo "$f $(stat -c%s "$f") b $(md5sum "$f" | cut -d' ' -f1)"; done
           git add native-probe
           git commit -m "native probe: frame from run ${{ github.event.inputs.run_id }} [skip ci]" || echo "nothing to commit"
