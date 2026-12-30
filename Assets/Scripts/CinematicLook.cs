@@ -995,6 +995,7 @@ namespace L7it
     public class CinePostEffect : MonoBehaviour
     {
         Material _mat, _aoMat, _shaftMat, _dofMat, _bloomMat, _glass;
+        bool _aoLogged;
         bool _gradeLogged;
         Camera _cam;
 
@@ -1002,6 +1003,14 @@ namespace L7it
         {
             _cam = GetComponent<Camera>();
             if (_cam != null) _cam.depthTextureMode |= DepthTextureMode.Depth;
+        }
+
+        // The film black the grade is actually running with, read off the material rather than off
+        // the source, so a build that is not carrying the latest value says so. -1 means the grade
+        // material has not been built yet, which is itself an answer.
+        public float Lift
+        {
+            get { return _mat != null && _mat.HasProperty("_Lift") ? _mat.GetFloat("_Lift") : -1f; }
         }
 
         Material Need(ref Material slot, string path)
@@ -1065,6 +1074,41 @@ namespace L7it
                 _aoMat.SetFloat("_Aspect", (float)src.width / Mathf.Max(1, src.height));
                 ao = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
                 Graphics.Blit(src, ao, _aoMat);
+                // What the occlusion pass actually produced, measured off the buffer rather than
+                // guessed from the picture. CinePost floors it at 0.60, so the most any contact can
+                // darken a surface is 40 percent - a subtle edge, not the seam that seats an object
+                // on the ground. A frame with no darkening at all is not a pass at its limit, it is a
+                // pass returning white everywhere, and mean near 1.00 says so in one line.
+                if (!_aoLogged)
+                {
+                    _aoLogged = true;
+                    var prev = RenderTexture.active;
+                    RenderTexture.active = ao;
+                    var probe = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                    probe.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    probe.Apply();
+                    RenderTexture.active = prev;
+                    var px = probe.GetPixels();
+                    var vals = new List<float>(px.Length / 9 + 1);
+                    float sum = 0f, mn = 1f, mx = 0f;
+                    for (int i = 0; i < px.Length; i += 9)
+                    {
+                        float v = px[i].grayscale;
+                        vals.Add(v); sum += v;
+                        if (v < mn) mn = v;
+                        if (v > mx) mx = v;
+                    }
+                    vals.Sort();
+                    int p5 = vals.Count > 0 ? Mathf.Clamp(Mathf.RoundToInt(vals.Count * 0.05f), 0, vals.Count - 1) : 0;
+                    Debug.Log("[L7it] ao buffer " + w + "x" + h
+                              + " mean=" + (vals.Count > 0 ? (sum / vals.Count).ToString("0.000") : "na")
+                              + " p5=" + (vals.Count > 0 ? vals[p5].ToString("0.000") : "na")
+                              + " min=" + mn.ToString("0.000") + " max=" + mx.ToString("0.000")
+                              + " strength=" + look.AOAmount.ToString("0.00")
+                              + " radius=" + look.AORadius.ToString("0.00")
+                              + " contact=" + look.AOContact.ToString("0.00") + "@" + look.AOContactRadius.ToString("0.00"));
+                    UnityEngine.Object.Destroy(probe);
+                }
                 _mat.SetTexture("_AOTex", ao);
                 _mat.SetFloat("_AOAmount", look.AOAmount);
             }
