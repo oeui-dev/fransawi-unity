@@ -91,6 +91,29 @@ jobs:
           echo "::error::the Linux build failed. The editor log is attached as ci-logs."
           ls -la build || true
 
+      # Three red builds in one night reported "failed, reason unknown" because Unity died before it
+      # wrote build/unity-build.log - a script compile error does exactly that - and the upload step
+      # below is if-no-files-found: ignore, so there was no artifact and nothing to read. A workflow
+      # that can fail silently should fail loudly instead: if there is no editor log, say so in a file
+      # that does get uploaded, and print the tail of whatever does exist into the step output.
+      - name: Make sure a red build leaves something to read
+        if: failure()
+        run: |
+          set +e
+          mkdir -p build
+          if [ ! -f build/unity-build.log ]; then
+            {
+              echo "No editor log was written."
+              echo "Unity failed before it opened build/unity-build.log, which for this project means"
+              echo "either a C# compile error in Assets/Scripts or a runner/licence fault. Check the"
+              echo "script compile first: a CS error stops the build before any log is created."
+              echo "build/ contents:"
+              ls -la build 2>/dev/null || true
+            } > build/unity-build.log
+          fi
+          echo "--- tail of build/unity-build.log ---"
+          tail -n 120 build/unity-build.log || true
+
       # The first red Linux build printed nothing about why: the editor writes to
       # build/unity-build.log through customParameters, and that file was not in the step output and
       # not uploaded. A build that fails without saying why costs a whole run to learn nothing.
