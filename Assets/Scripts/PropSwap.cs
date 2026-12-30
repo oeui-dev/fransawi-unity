@@ -29,6 +29,9 @@ namespace L7it
     {
         const string Dir = "Props/";
         public static int Replaced;
+        // Where each real door ended up, so a plate can say how far the nearest one is from the
+        // camera instead of claiming a shutter is in shot.
+        public static readonly List<Vector3> Placed = new List<Vector3>();
 
         // Returns true once the street has shutters and they have been dealt with, false while the
         // facades are still being built.
@@ -136,6 +139,7 @@ namespace L7it
                 for (int i = 0; i < rs.Length; i++) rs[i].sharedMaterial = mat;
 
                 replaced++;
+                Placed.Add(centre);
                 tris += CountTris(go);
                 Debug.Log("[L7it] propswap shutter at " + centre.ToString("F2")
                           + " opening=" + openW.ToString("F2") + "x" + openH.ToString("F2")
