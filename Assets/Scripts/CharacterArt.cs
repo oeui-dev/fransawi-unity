@@ -125,6 +125,10 @@ namespace L7it
         }
 
         // Median of the lit pixels in T_Superhero_Male_Dark / Female_Dark, measured with PIL.
+        // What each look's skin tint actually was, so a frame can be read against it instead of
+        // against the roster's intent. Written by Skin(), read by the ground census.
+        public static readonly Dictionary<string, Color> SkinTints = new Dictionary<string, Color>();
+
         static readonly Color MaleReference = new Color(0.663f, 0.447f, 0.314f);
         static readonly Color FemaleReference = new Color(0.671f, 0.463f, 0.322f);
         // Median of the hair texture: it ships almost neutral, so a ratio is the hair colour.
@@ -226,7 +230,14 @@ namespace L7it
             if (baked != null) return Make("skin_" + id, BodyDir + "face_" + id, normal, Color.white, 0.30f, 0.65f);
 
             string albedo = BodyDir + (female ? "skin_f" : "skin_m");
-            var tint = Ratio(skin, female ? FemaleReference : MaleReference, 0.78f, 1.30f) * 1.12f;
+            // The atlas is a bright neutral skin, so the tone has to come from this tint. The old line
+            // clamped the ratio to 0.78..1.30 and then multiplied by 1.12: that squeezed every member
+            // of the cast into a band about a fifth of a stop wide and washed it a stop bright, which
+            // is why every face and hand in every plate has been the same pale plastic whatever the
+            // roster says. Wider clamp, no boost, and the tint is recorded so a plate can be read
+            // against the number that made it.
+            var tint = Ratio(skin, female ? FemaleReference : MaleReference, 0.50f, 1.55f);
+            SkinTints[id] = tint;
             return Make("skin_" + id, albedo, normal, tint, 0.30f, 0.65f);
         }
 
