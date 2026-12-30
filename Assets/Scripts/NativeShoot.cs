@@ -111,14 +111,20 @@ namespace L7it
             }
             else
             {
-                rig.GroundShot = 1;
+                // NOT rig.GroundShot = 1, which is what this used to do and what the plate's name still
+                // claimed. That pose is applied in PlayerRig.LateUpdate, and this coroutine shot the
+                // frame before any LateUpdate ran, so plate 05 was never the ground pose: it was the
+                // follow camera, at the rig's own pitch, at the player's own z. Plate 06 waits three
+                // frames after setting its pose and lands on it to the digit, which is the proof.
+                // The follow camera is the one with the player in it, so it is named for what it is.
                 if (Game.Hud != null) Game.Hud.gameObject.SetActive(false);
-                Debug.Log("[L7it] native pose 05-ground-centre ground=" + rig.GroundShot
+                Debug.Log("[L7it] native pose 05-follow-walk ground=" + rig.GroundShot
+                          + " (follow camera)"
                           + " hud=" + (Game.Hud != null ? Game.Hud.gameObject.activeSelf.ToString() : "none"));
             }
             Debug.Log("[L7it] native frames settled, camera=" + (Camera.main != null)
                       + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
-            yield return Shot("05-ground-centre", 3);
+            yield return Shot("05-follow-walk", 3);
 
             // One more plate, and only if another frame actually arrives, at a deliberately DIFFERENT
             // pose: 06-ground-derb is GroundShot = 2, the derb mouth. The last pair were both shot on
@@ -136,6 +142,24 @@ namespace L7it
                 yield return Shot("06-ground-derb", 6);
             }
 
+            // The ground pose, as a third plate and only if the clock allows: it is the one view of the
+            // derb with no figure in it, which is what the street itself should be judged on. It also
+            // needs the three-frame wait that plate 05 never had, because its pose is applied in
+            // LateUpdate. If the run is already past half the player's budget, this is the plate that
+            // goes, not the two with people in them.
+            if (rig != null && Time.realtimeSinceStartup < 1800f)
+            {
+                rig.GroundShot = 1;
+                Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
+                for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
+                yield return Shot("07-ground-street", 9);
+            }
+            else
+            {
+                Debug.Log("[L7it] native ground plate skipped at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+            }
+
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             yield return null;
             Application.Quit(0);
@@ -151,6 +175,37 @@ namespace L7it
             }
             string preset = PresetName();
             string renderer = Safe(SystemInfo.graphicsDeviceName);
+
+            // Why the player's feet are out of frame, asked as a measurement instead of a guess. At
+            // height 2.268, five metres back and 18 degrees of pitch, the soles should sit well inside
+            // a 55 degree vertical field, so if they are not, one of those three numbers is not what
+            // the log says. The sole's viewport y is the answer: below 0 means it is under the frame.
+            // This is a camera fault if it reads below 0 at the distance and height the rig claims,
+            // and the fix belongs in the rig, not in the plate.
+            {
+                var rigNow = Game.Player;
+                if (rigNow != null)
+                {
+                    var pp = rigNow.transform.position;
+                    var sole = new Vector3(pp.x, World.SidewalkY, pp.z);
+                    Vector3 vp = cam.WorldToViewportPoint(sole);
+                    float dist = Vector3.Distance(cam.transform.position, sole);
+                    float angSole = Vector3.Angle(cam.transform.forward, sole - cam.transform.position);
+                    Debug.Log("[L7it] plate framing " + plate
+                              + " camY=" + cam.transform.position.y.ToString("0.000")
+                              + " playerY=" + pp.y.ToString("0.000")
+                              + " groundY=" + World.SidewalkY.ToString("0.000")
+                              + " distToSole=" + dist.ToString("0.000")
+                              + " pitch=" + cam.transform.eulerAngles.x.ToString("0.0")
+                              + " fov=" + cam.fieldOfView.ToString("0.0")
+                              + " halfFov=" + (cam.fieldOfView * 0.5f).ToString("0.0")
+                              + " soleAngle=" + angSole.ToString("0.0")
+                              + " soleViewportY=" + vp.y.ToString("0.000")
+                              + " soleViewportX=" + vp.x.ToString("0.000")
+                              + " soleDepth=" + vp.z.ToString("0.000"));
+                }
+            }
+
             float t0 = Time.realtimeSinceStartup;
             // The camera goes in the line because two plates 429 bytes apart in size meant the pose
             // call had not moved the camera, and nothing in the output said so. Position, rotation
