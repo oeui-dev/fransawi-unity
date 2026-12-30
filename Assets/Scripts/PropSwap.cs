@@ -4,40 +4,44 @@ using UnityEngine;
 namespace L7it
 {
     // The closed shopfronts are roller shutters built out of fourteen flat boxes each: two greys
-    // alternating, no texture, no relief, no housing that reads as a housing. In the plate the whole
-    // right side of the street is a black void, and the user's own words for it are that the objects
-    // are primitives rather than things.
+    // alternating, no texture, no relief. In the plate the whole right side of the street is a black
+    // void, and the user's own words for it are that the objects are primitives rather than things.
     //
     // This replaces those boxes with a real one: Poly Haven's rollershutter_door, CC0, 1,104
     // triangles, 3.08 x 2.40 x 0.30 m, with its own 1k albedo, normal and AO. The asset is fetched
-    // into Assets/Resources/Props at build time by the native-capture workflow, so it is imported by
-    // Unity like any other asset and loaded here by name.
+    // into Assets/Resources/Props by the native-capture workflow, so Unity imports it like any other
+    // asset and it loads here by name.
     //
-    // Two rules shape the code. The placement logic stays where it is: this finds the opening the
-    // slats occupied and fits the real door to it, so nothing about the street layout moves. And a
-    // missing asset must never take a doorway out of the street: if the prefab or its maps are not
-    // there, the slats stay exactly as they are and one warning goes in the log.
+    // Two things decide the shape of this code.
+    //
+    // It cannot run from Bootstrap's world stage: EnvArt builds the facades later, from its own
+    // hook, once Game.World exists. A swap that ran at the world stage found zero shutters on run
+    // 52757097360 and said so - 0 replaced, 0 skipped - which is how this was caught rather than
+    // shipped. So the swap waits for the shutters to appear and tries again each frame.
+    //
+    // And it reads the opening from the slats' transforms, not from their bounds: EnvArt ends with
+    // StaticBatchingUtility.Combine, and a statically batched renderer reports the bounds of the
+    // whole combined mesh. A transform and a local scale survive batching; bounds do not.
+    //
+    // A missing asset must never take a doorway out of the street: if the prefab is not there, the
+    // slats stay exactly as they are and one warning goes in the log.
     public static class PropSwap
     {
         const string Dir = "Props/";
+        public static int Replaced;
 
-        public static void Run()
+        // Returns true once the street has shutters and they have been dealt with, false while the
+        // facades are still being built.
+        public static bool Run()
         {
             var prefab = Resources.Load<GameObject>(Dir + "rollershutter_door");
             if (prefab == null)
             {
                 Debug.LogWarning("[L7it] propswap: no rollershutter_door under Resources/" + Dir
                                  + ", the slat shutters are left as they are");
-                return;
+                return true;
             }
 
-            var mat = ShutterMaterial(Resources.Load<Texture2D>(Dir + "shutter_diff"),
-                                      Resources.Load<Texture2D>(Dir + "shutter_nor"),
-                                      Resources.Load<Texture2D>(Dir + "shutter_ao"));
-
-            // Group the slats by the shutter they belong to: same side of the street, same z. The
-            // builder places fourteen slats and one iron housing per opening, so a group of fewer
-            // than six is not a shutter and is left alone.
             var groups = new Dictionary<string, List<MeshRenderer>>();
             var all = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             for (int i = 0; i < all.Length; i++)
@@ -45,8 +49,9 @@ namespace L7it
                 var r = all[i];
                 if (r == null || r.sharedMaterial == null) continue;
                 if (!r.sharedMaterial.name.StartsWith("EnvShutterSlat")) continue;
-                int sd = r.bounds.center.x > 0f ? 1 : -1;
-                string key = sd + ":" + Mathf.RoundToInt(r.bounds.center.z * 2f);
+                var p = r.transform.position;
+                int sd = p.x > 0f ? 1 : -1;
+                string key = sd + ":" + Mathf.RoundToInt(p.z * 4f);
                 List<MeshRenderer> list;
                 if (!groups.TryGetValue(key, out list))
                 {
@@ -55,6 +60,11 @@ namespace L7it
                 }
                 list.Add(r);
             }
+            if (groups.Count == 0) return false;          // the facades are not up yet
+
+            var mat = ShutterMaterial(Resources.Load<Texture2D>(Dir + "shutter_diff"),
+                                      Resources.Load<Texture2D>(Dir + "shutter_nor"),
+                                      Resources.Load<Texture2D>(Dir + "shutter_ao"));
 
             int replaced = 0, skipped = 0, tris = 0;
             foreach (var kv in groups)
@@ -62,8 +72,24 @@ namespace L7it
                 var slats = kv.Value;
                 if (slats.Count < 6) { skipped++; continue; }
 
-                var b = slats[0].bounds;
-                for (int i = 1; i < slats.Count; i++) b.Encapsulate(slats[i].bounds);
+                float zSum = 0f, xSum = 0f, yMin = float.MaxValue, yMax = float.MinValue, wMax = 0f;
+                for (int i = 0; i < slats.Count; i++)
+                {
+                    var tr = slats[i].transform;
+                    var p = tr.position;
+                    var s = tr.lossyScale;
+                    zSum += p.z;
+                    xSum += p.x;
+                    yMin = Mathf.Min(yMin, p.y - s.y * 0.5f);
+                    yMax = Mathf.Max(yMax, p.y + s.y * 0.5f);
+                    wMax = Mathf.Max(wMax, s.z);
+                }
+                // The builder makes each slat 0.96 of the opening's width, so the opening is the
+                // slat's width put back.
+                float openW = wMax / 0.96f;
+                float openH = yMax - yMin;
+                var centre = new Vector3(xSum / slats.Count, (yMin + yMax) * 0.5f, zSum / slats.Count);
+                if (openW < 0.8f || openH < 1.2f) { skipped++; continue; }
 
                 var go = Object.Instantiate(prefab);
                 go.name = "shutter_real";
@@ -84,47 +110,47 @@ namespace L7it
                 // Which way the door faces is a property of the asset, not something to assume. The
                 // widest of its two horizontal axes is the door's width; the facade plane here runs
                 // along z, so if the width came in on x the mesh is turned a quarter turn.
-                Quaternion rot = lb.size.x >= lb.size.z ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
-                t.rotation = rot;
-                t.localScale = Vector3.one;
+                t.rotation = lb.size.x >= lb.size.z ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
 
                 // Fit INSIDE the opening in both directions and never over it: a uniform scale that
-                // matched the height alone made the door 3.4 m wide in a 2.5 m shopfront, which is a
-                // door painted over its own neighbours. The smaller of the two fits keeps the slat
-                // pitch honest and leaves the door sitting in the reveal the way a shutter does.
+                // matched the height alone made a 3.4 m door in a 2.5 m shopfront, which is a door
+                // painted over its own neighbours.
                 var rb = MeshBounds(go);
-                float s = Mathf.Min(b.size.z / Mathf.Max(0.01f, rb.size.z), b.size.y / Mathf.Max(0.01f, rb.size.y));
-                if (s < 0.15f)
+                float s2 = Mathf.Min(openW / Mathf.Max(0.01f, rb.size.z), openH / Mathf.Max(0.01f, rb.size.y));
+                if (s2 < 0.15f)
                 {
                     Object.Destroy(go);
                     skipped++;
                     continue;
                 }
-                t.localScale = Vector3.one * s;
+                t.localScale = Vector3.one * s2;
 
                 // Fit the centre rather than trust the pivot: Poly Haven's origin is not the base of
                 // the door, and a door placed by pivot is a door half in the pavement.
                 var wb = MeshBounds(go);
-                t.position += b.center - wb.center;
+                t.position += centre - wb.center;
 
                 var fitted = MeshBounds(go);
                 for (int i = 0; i < slats.Count; i++) slats[i].enabled = false;
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = mat;
+                var rs = go.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < rs.Length; i++) rs[i].sharedMaterial = mat;
 
                 replaced++;
                 tris += CountTris(go);
-                Debug.Log("[L7it] propswap shutter at " + b.center.ToString("F2")
-                          + " opening=" + b.size.ToString("F3")
+                Debug.Log("[L7it] propswap shutter at " + centre.ToString("F2")
+                          + " opening=" + openW.ToString("F2") + "x" + openH.ToString("F2")
                           + " fitted=" + fitted.size.ToString("F3")
-                          + " scale=" + s.ToString("F3")
+                          + " scale=" + s2.ToString("F3")
                           + " slatsHidden=" + slats.Count
-                          + " widthFit=" + (fitted.size.z / Mathf.Max(0.01f, b.size.z)).ToString("F2"));
+                          + " widthFit=" + (fitted.size.z / Mathf.Max(0.01f, openW)).ToString("F2"));
             }
 
+            Replaced += replaced;
             Debug.Log("[L7it] propswap: " + replaced + " shutters replaced, " + skipped + " groups skipped, "
                       + tris + " triangles, maps diff=" + (mat.GetTexture("_MainTex") != null)
                       + " normal=" + (mat.GetTexture("_BumpMap") != null)
                       + " ao=" + (mat.GetTexture("_OcclusionMap") != null));
+            return true;
         }
 
         static Material ShutterMaterial(Texture2D diff, Texture2D nrm, Texture2D ao)
@@ -168,6 +194,31 @@ namespace L7it
                 if (m != null) n += m.triangles.Length / 3;
             }
             return n;
+        }
+    }
+
+    // Waits for the facades, then swaps once. EnvArt builds after Bootstrap and ends by statically
+    // batching, so the swap cannot be a call in the world stage and cannot wait for a fixed frame:
+    // it polls, and it stops as soon as there are shutters to deal with.
+    public class PropSwapWait : MonoBehaviour
+    {
+        int _frames;
+
+        void Update()
+        {
+            _frames++;
+            if (_frames < 4) return;
+            if (PropSwap.Run())
+            {
+                Debug.Log("[L7it] propswap: done after " + _frames + " frames, " + PropSwap.Replaced + " shutters");
+                Destroy(this);
+                return;
+            }
+            if (_frames > 120)
+            {
+                Debug.LogWarning("[L7it] propswap: gave up after " + _frames + " frames, no slat shutters appeared");
+                Destroy(this);
+            }
         }
     }
 }
