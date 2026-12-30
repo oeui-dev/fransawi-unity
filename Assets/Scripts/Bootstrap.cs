@@ -7,6 +7,30 @@ namespace L7it
         // The street crowd cycles the roster so no two pedestrians share a face and a build.
         static readonly string[] PedLooks = { "mehdi", "karim", "omar", "joundy", "larbi", "bennis", "fatima" };
 
+        // Capture presets. The headless capture runs on a software rasteriser, and build 55 proved
+        // the page stops answering the debugger at full quality: every Runtime.evaluate timed out,
+        // every screenshot timed out, and not one plate was shot in 32 minutes. `?capture=fast`
+        // drops what costs the most per pixel and nothing that changes the composition, so motion,
+        // framing and the walk can still be judged. `?capture=hero` keeps the full look and is the
+        // only thing that may be shown as the game.
+        public static int CapturePreset;            // 0 none, 1 fast, 2 hero
+        public static bool CaptureFast { get { return CapturePreset == 1; } }
+
+        static int ParseCapture(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return 0;
+            if (url.Contains("capture=hero")) return 2;
+            if (url.Contains("capture=none")) return 0;
+            if (url.Contains("capture=fast")) return 1;
+            // The headless capture serves the build from its own loopback server. A page loaded from
+            // there is a capture, not a player, so it gets the fast preset unless the URL says
+            // otherwise. This exists because the alternative is one wasted 30-minute run per build
+            // while the workflow and the game are changed in separate pushes, and the rule is that a
+            // run never goes out with two changes pending.
+            if (url.Contains("127.0.0.1:8080") || url.Contains("localhost:8080")) return 1;
+            return 0;
+        }
+
         void Awake()
         {
             Game.State = PlayerState.Load();
@@ -26,6 +50,20 @@ namespace L7it
                       + " distance=" + QualitySettings.shadowDistance
                       + " cascades=" + QualitySettings.shadowCascades
                       + " level=" + QualitySettings.GetQualityLevel());
+
+            CapturePreset = ParseCapture(Application.absoluteURL);
+            if (CaptureFast)
+            {
+                QualitySettings.shadows = ShadowQuality.Disable;
+                QualitySettings.shadowDistance = 0f;
+                QualitySettings.antiAliasing = 0;
+                QualitySettings.pixelLightCount = 1;
+            }
+            Debug.Log("[L7it] capture preset=" + (CaptureFast ? "fast" : (CapturePreset == 2 ? "hero" : "none"))
+                      + " shadows=" + QualitySettings.shadows
+                      + " distance=" + QualitySettings.shadowDistance
+                      + " aa=" + QualitySettings.antiAliasing
+                      + " url=" + Application.absoluteURL);
 
             // camera first, so PlayerRig can find it
             var camGo = new GameObject("MainCamera");
@@ -103,7 +141,7 @@ namespace L7it
             };
 
             var parent = new GameObject("Residents").transform;
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < (CaptureFast ? 2 : 7); i++)
             {
                 int side = i % 2 == 0 ? -1 : 1;
                 float x = side * (World.RoadHalf + 1.5f + Random.Range(-0.7f, 0.7f));

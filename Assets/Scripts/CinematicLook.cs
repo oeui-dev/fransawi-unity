@@ -582,7 +582,16 @@ namespace L7it
             // at all. Assert it every frame, and say so in the log the first time it drifts.
             // Options.Apply() runs at boot from the panel and writes its own distance over mine;
             // anything shorter than 55 m cuts the far half of the street out of the shadow map.
-            if (QualitySettings.shadows != ShadowQuality.All || Mathf.Abs(QualitySettings.shadowDistance - 80f) > 1f)
+            if (Bootstrap.CaptureFast)
+            {
+                // fast capture: no shadow map at all, and nothing to reassert over it
+                if (QualitySettings.shadows != ShadowQuality.Disable)
+                {
+                    QualitySettings.shadows = ShadowQuality.Disable;
+                    QualitySettings.shadowDistance = 0f;
+                }
+            }
+            else if (QualitySettings.shadows != ShadowQuality.All || Mathf.Abs(QualitySettings.shadowDistance - 80f) > 1f)
             {
                 if (!_shadowDriftLogged)
                 {
@@ -1025,7 +1034,7 @@ namespace L7it
             RenderTexture ao = null, shafts = null, dof = null, bloom = null, blur = null;
 
             // --- contact occlusion
-            if (look.AOAmount > 0.001f && Need(ref _aoMat, "Shaders/CineAO") != null)
+            if (!Bootstrap.CaptureFast && look.AOAmount > 0.001f && Need(ref _aoMat, "Shaders/CineAO") != null)
             {
                 _aoMat.SetFloat("_Radius", look.AORadius);
                 _aoMat.SetFloat("_Bias", look.AOBias);
@@ -1050,7 +1059,7 @@ namespace L7it
 
             // --- light in the air
             float shaftAmount = 0f;
-            if (look.ShaftStrength > 0.001f && _cam != null && Need(ref _shaftMat, "Shaders/CineShafts") != null)
+            if (!Bootstrap.CaptureFast && look.ShaftStrength > 0.001f && _cam != null && Need(ref _shaftMat, "Shaders/CineShafts") != null)
             {
                 Vector3 toSun = -look.SunDir;
                 Vector3 vp = _cam.WorldToViewportPoint(_cam.transform.position + toSun * 2000f);
@@ -1074,7 +1083,7 @@ namespace L7it
 
             // --- bloom at 384 px wide: Filament's budget, and only on genuinely bright sources
             float bloomAmount = 0f;
-            if (look.BloomAmount > 0.001f && Need(ref _bloomMat, "Shaders/CineBloom") != null)
+            if (!Bootstrap.CaptureFast && look.BloomAmount > 0.001f && Need(ref _bloomMat, "Shaders/CineBloom") != null)
             {
                 int bw = 384;
                 int bh = Mathf.Max(1, Mathf.RoundToInt(bw * (float)src.height / Mathf.Max(1, src.width)));

@@ -143,8 +143,21 @@ async function main() {
   // The capture is the viewport, so the viewport has to be the frame: 1280x720 exactly, with a
   // black page behind the canvas. Without this the window is 1280x720 but the viewport is
   // shorter, and the strip below the canvas shows page furniture in every frame.
+  //
+  // ?capture=fast halves both dimensions. Build 55 wedged the page at full size under the software
+  // rasteriser - every Runtime.evaluate and every screenshot timed out and no plate was shot - so
+  // the fast preset buys the debugger its responsiveness back at a quarter of the pixels. It is
+  // for judging motion and composition only; a hero plate is the full 1280x720.
+  // fast is the default here: the only URL this harness opens is the capture's own loopback server,
+  // and build 55 proved a full-quality page wedges the debugger. `capture=hero` is the exception
+  // and must be asked for by name.
+  const hero = url.indexOf('capture=hero') >= 0;
+  const off = url.indexOf('capture=none') >= 0;
+  const fast = !hero && !off;
+  const vw = fast ? 640 : 1280, vh = fast ? 360 : 720;
+  if (fast) console.log('capture preset fast: viewport ' + vw + 'x' + vh);
   await send('Emulation.setDeviceMetricsOverride', {
-    width: 1280, height: 720, deviceScaleFactor: 1, mobile: false,
+    width: vw, height: vh, deviceScaleFactor: 1, mobile: false,
   });
   await send('Emulation.setDefaultBackgroundColorOverride', {
     color: { r: 0, g: 0, b: 0, a: 255 },
