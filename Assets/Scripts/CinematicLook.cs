@@ -83,11 +83,21 @@ namespace L7it
             p.AmbientIntensity = 0.45f;
             p.AmbientTint = new Color(0.478f, 0.545f, 0.659f);   // #7A8BA8, sky half
             p.AmbientGround = new Color(0.451f, 0.341f, 0.251f); // #735740, warm ground half
-            p.FillColor = new Color(1f, 0.80f, 0.58f);
-            // Same run: the bounce is a directional light with shadows off, so everything it reaches
-            // is lit from a second direction that nothing can occlude. At 0.28 it was doing as much
-            // flattening as the ambient.
-            p.FillIntensity = 0.10f;
+            // The bounce is aimed at Euler(20, Azimuth - 168, 0), so with the sun at azimuth -40 its
+            // travel direction is about (0.47, -0.34, -0.88): it reaches surfaces that face -X and
+            // misses those that face +X. That is the whole reason it is the right lever for the
+            // right-hand facade. The sun at azimuth -40 lights the LEFT wall and never touches the
+            // right one - 435 surfaces on that side measured a sunDot of -0.53, every one of them
+            // turned away - so that wall was lit by ambient alone and read as a black hole in the
+            // frame. The bounce hits it at 0.47 and hits the sunlit wall at -0.47, so raising this
+            // one number lifts the dark side and leaves the lit side alone.
+            //
+            // 0.40, up from 0.10. The note this replaces said the bounce at 0.28 flattened the
+            // picture as much as the ambient; if 0.40 does that again the plate will show a flat
+            // grey wall with no modelling and the number comes back down. The frame decides.
+            // Warmer than sodium and less orange than sunset: this is plaster bouncing off plaster.
+            p.FillColor = new Color(1f, 0.88f, 0.74f);
+            p.FillIntensity = 0.40f;
             p.Exposure = 0f;        // his 1.15 is an absolute multiplier, applied in Apply()
             p.FogColor = new Color(0.784f, 0.831f, 0.878f);      // #C8D4E0
             p.FogDensity = 0.008f;
