@@ -156,7 +156,12 @@ namespace L7it
             // call had not moved the camera, and nothing in the output said so. Position, rotation
             // and field of view are the three things a plate is; if they are the same for two plates,
             // the second plate is not a second plate.
-            Debug.Log("[L7it] shot start " + plate + " frame=" + frame + " cam=" + cam.name
+            // "frame" here is the number the caller waited, not the frame the player is on: a label
+            // that says 3 while Time.frameCount says 900 is a label nobody can line up against the
+            // moment a garment shell was built. Both go in the line, with the clock.
+            Debug.Log("[L7it] shot start " + plate + " frame=" + frame
+                      + " fc=" + Time.frameCount + " t=" + Time.time.ToString("F3")
+                      + " rt=" + Time.realtimeSinceStartup.ToString("F3") + " cam=" + cam.name
                       + " enabled=" + cam.enabled + " targetTex=" + (cam.targetTexture != null)
                       + " pos=" + cam.transform.position.ToString("F3")
                       + " rot=" + cam.transform.eulerAngles.ToString("F1")
