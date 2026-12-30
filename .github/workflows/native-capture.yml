@@ -7,7 +7,8 @@ name: native-capture
 # window, renders to a RenderTexture and writes the PNG itself.
 #
 # Dispatch only. This job builds a Linux player, runs it under Xvfb on Mesa's llvmpipe, and uploads
-# whatever the player wrote. It commits nothing to the branch: a frame is published only after it
+# whatever the player wrote. One frame at 1280x720 hero costs 143.9 s here, measured, so the player is
+# given 3000 s and the driver settles three frames and takes two plates rather than thirty and five. It commits nothing to the branch: a frame is published only after it
 # has been looked at, and never one showing an unclothed cast member.
 
 on:
@@ -16,7 +17,7 @@ on:
       timeout_seconds:
         description: 'wall clock for the player, seconds'
         required: false
-        default: '900'
+        default: '3000'
 
 concurrency:
   group: native-capture
@@ -114,7 +115,7 @@ jobs:
           # LIBGL_ALWAYS_SOFTWARE forces Mesa's llvmpipe, which is the same class of renderer as the
           # browser's SwiftShader and the honest comparison. -force-glcore because Unity 6 will look
           # for Vulkan first and there is no Vulkan driver under Xvfb.
-          timeout "${{ github.event.inputs.timeout_seconds || 900 }}" \
+          timeout "${{ github.event.inputs.timeout_seconds || 3000 }}" \
             xvfb-run -a -s "-screen 0 1280x720x24" \
             env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
             "$exe" -l7itShoot "$PWD/native-shots" -force-glcore \
