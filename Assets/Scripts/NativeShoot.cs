@@ -155,6 +155,12 @@ namespace L7it
                 Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
                 for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
                 yield return Shot("07-ground-street", 9);
+                // The same camera under the name the lighting prediction was made on. GroundShot = 1
+                // is the ground-centre camera - (0, 1.10, -18), rot (3, 0, 0), fov 55 - so this is a
+                // second frame of it, not a second definition. Main asked for a plate called
+                // 05-ground-centre from that camera so the fill 0.40 change can be scored against the
+                // frame it was predicted on; the earlier 05 carried the follow camera's name by mistake.
+                yield return Shot("05-ground-centre", 10);
             }
             else
             {
@@ -191,6 +197,7 @@ namespace L7it
                 {
                     Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
                 }
+                ShadowProbe("08");
                 VoidProbe("08", 18f, 40f);
                 // The black corner above the sign: upper storeys only, so the answer is about that
                 // band and not about the shopfronts underneath it.
@@ -318,6 +325,93 @@ namespace L7it
             var c = rig.GetComponent<Collider>();
             if (c == null) c = rig.GetComponentInChildren<Collider>();
             return c != null ? c.bounds.min.y : rig.transform.position.y;
+        }
+
+        // Main's question: he stands on bright paving at the shutter with no contact shadow at all,
+        // not a soft one. A 2.50 sun at 35 degrees should throw a hard shape, so either his renderers
+        // are not in the caster set, or he is outside the shadow distance of the cascade that covers
+        // him, or the AO pass is doing something to the ground. One line per candidate, so the answer
+        // is a number. Nothing here changes lighting.
+        static void ShadowProbe(string tag)
+        {
+            var cam = Camera.main;
+            var rig = Game.Player;
+            Light sun = null;
+            var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (lights[i] != null && lights[i].type == LightType.Directional) { sun = lights[i]; break; }
+            }
+            Debug.Log("[L7it] shadowprobe " + tag
+                      + " shadowDistance=" + QualitySettings.shadowDistance.ToString("0.0")
+                      + " cascades=" + QualitySettings.shadowCascades
+                      + " res=" + QualitySettings.shadowResolution
+                      + " projection=" + QualitySettings.shadowProjection
+                      + " sun=" + (sun == null ? "none"
+                          : sun.name + " shadows=" + sun.shadows
+                            + " strength=" + sun.shadowStrength.ToString("0.00")
+                            + " bias=" + sun.shadowBias.ToString("0.0000")
+                            + " normalBias=" + sun.shadowNormalBias.ToString("0.00")
+                            + " nearPlane=" + sun.shadowNearPlane.ToString("0.00")
+                            + " mask=" + sun.cullingMask
+                            + " euler=" + sun.transform.eulerAngles.ToString("0.0")));
+            if (rig == null || cam == null)
+            {
+                Debug.LogWarning("[L7it] shadowprobe " + tag + ": no rig or camera");
+                return;
+            }
+
+            var rs = rig.GetComponentsInChildren<Renderer>(true);
+            int on = 0, off = 0, shadowsOnly = 0, recv = 0, outside = 0, maskedOut = 0;
+            float far = 0f, bigVol = 0f;
+            string biggest = "none";
+            for (int i = 0; i < rs.Length; i++)
+            {
+                var r = rs[i];
+                if (r == null) continue;
+                if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) on++;
+                else if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) shadowsOnly++;
+                else off++;
+                if (r.receiveShadows) recv++;
+                float d = Vector3.Distance(cam.transform.position, r.bounds.center);
+                if (d > far) far = d;
+                if (d > QualitySettings.shadowDistance) outside++;
+                if (sun != null && (sun.cullingMask & (1 << r.gameObject.layer)) == 0) maskedOut++;
+                float v = r.bounds.size.x * r.bounds.size.y * r.bounds.size.z;
+                if (v > bigVol)
+                {
+                    bigVol = v;
+                    biggest = r.name + " size=" + r.bounds.size.ToString("F2") + " at " + r.bounds.center.ToString("F2");
+                }
+            }
+            Debug.Log("[L7it] shadowprobe " + tag + " player renderers=" + rs.Length
+                      + " castingOn=" + on + " off=" + off + " shadowsOnly=" + shadowsOnly
+                      + " receiveShadows=" + recv + " beyondShadowDistance=" + outside
+                      + " outsideSunMask=" + maskedOut
+                      + " farthest=" + far.ToString("F2") + " m");
+            Debug.Log("[L7it] shadowprobe " + tag + " biggest=" + biggest);
+
+            // The paving under him, found by looking down from his hips rather than by name.
+            RaycastHit hit;
+            if (Physics.Raycast(rig.transform.position + Vector3.up * 1.0f, Vector3.down, out hit, 3.0f))
+            {
+                var gr = hit.collider.GetComponent<Renderer>();
+                Debug.Log("[L7it] shadowprobe " + tag + " groundUnder=" + hit.collider.name
+                          + " at " + hit.point.ToString("F2")
+                          + " mat=" + (gr == null || gr.sharedMaterial == null ? "none" : gr.sharedMaterial.name)
+                          + " groundCast=" + (gr == null ? "n/a" : gr.shadowCastingMode.ToString())
+                          + " groundReceive=" + (gr == null ? "n/a" : gr.receiveShadows.ToString()));
+            }
+            else
+            {
+                Debug.Log("[L7it] shadowprobe " + tag + " groundUnder=none within 3 m");
+            }
+
+            // The AO amount lives on CinematicLook's Preset, which is not public, so the number is
+            // taken from the look line already printed above; this says only whether the pass can run
+            // at all in this build.
+            Debug.Log("[L7it] shadowprobe " + tag + " captureCheap=" + Bootstrap.CaptureCheap
+                      + " aoShader=" + (Shader.Find("Shaders/CineAO") != null));
         }
 
         IEnumerator Shot(string plate, int frame)
