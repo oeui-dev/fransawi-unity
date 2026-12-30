@@ -162,6 +162,10 @@ namespace L7it
             }
 
             Stage("crowd");
+            // The two things the 05 plate shows that nothing in the source explains: a black disc on
+            // the paving with no caster, and a figure who reads unclothed. Both are answered from the
+            // build here, once, before the first frame is drawn.
+            Census.Run();
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
             Stage("done");
             StartCoroutine(FrameProbe());
