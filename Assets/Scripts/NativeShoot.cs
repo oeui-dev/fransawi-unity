@@ -147,7 +147,10 @@ namespace L7it
             // behaviour is the question; if it does not move, the material being sampled is not the
             // material being rendered. This is a reading, not a fix: the value is put back after.
             {
-                var postEff = cam.GetComponent<CinePostEffect>();
+                // Camera.main, not cam: cam is declared inside Shot(), and using it here is what broke
+                // the build of run 52696598967 with CS0103 and cost two runs to find.
+                var postCam = Camera.main;
+                var postEff = postCam != null ? postCam.GetComponent<CinePostEffect>() : null;
                 if (postEff != null)
                 {
                     if (rig != null) rig.GroundShot = 0;
@@ -219,6 +222,9 @@ namespace L7it
                               + " playerY=" + pp.y.ToString("0.000")
                               + " groundY=" + World.SidewalkY.ToString("0.000")
                               + " distToSole=" + dist.ToString("0.000")
+                              + " distField=" + rigNow.Dist.ToString("0.00")
+                              + " distMin=" + rigNow.MinDist.ToString("0.00")
+                              + " pitchField=" + rigNow.Pitch.ToString("0.0")
                               + " pitch=" + cam.transform.eulerAngles.x.ToString("0.0")
                               + " fov=" + cam.fieldOfView.ToString("0.0")
                               + " halfFov=" + (cam.fieldOfView * 0.5f).ToString("0.0")
