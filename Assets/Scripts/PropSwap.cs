@@ -201,29 +201,31 @@ namespace L7it
         }
     }
 
-    // The shop awnings are flat slabs: a cream box 1.9 m wide and 6 cm thick, tilted 11 degrees, with
-    // alternating green stripe boxes laid on top of it and a cream valance hanging off its outer edge.
-    // In the plate that is two green planks on poles, and the user's complaint is exactly that - the
-    // objects are primitives rather than things.
+    // The shop awnings were flat slabs: a cream box 1.9 m wide and 6 cm thick tilted 11 degrees,
+    // alternating green stripe boxes laid on top, and a cream valance off the outer edge. In the frame
+    // that is two green planks on poles, and there is no honest model to swap in - Quaternius's Market
+    // Stalls is CC0 but low-poly and flat-shaded, Kenney's City Kit Commercial has no awning, and Poly
+    // Haven's library is furniture and props. So the slab comes out, and a cloth awning is authored in
+    // its place: a canvas with sag between its edges, a hem, and a valance with weight in it.
     //
-    // There is no honest real awning model to put in their place. Quaternius's Market Stalls is CC0
-    // and is the closest, and it is low-poly flat-shaded with a corrugated roof: a different wrong
-    // shape, not a right one. Kenney's City Kit Commercial is CC0 and has no awning at all, and Poly
-    // Haven's model library is furniture and props with none either. So the rule applies: the slab
-    // comes out rather than staying as a shape pretending to be canvas.
+    // The panels are found by geometry rather than material, because the same green is used elsewhere
+    // in the street: a MeshRenderer 1.5 to 2.2 m wide, under 0.40 m thick, centred between 2.3 and 3.1
+    // m up is an awning panel and nothing else in this build is. Everything green left inside the same
+    // volume - the orphan vertical board that survived the first cull - goes with it.
     //
-    // It is culled by geometry, not by material, because the same green is used for other things in
-    // the street: a box that is 1.5 to 2.2 m wide, less than 40 cm thick, and sitting between 2.3 and
-    // 3.1 m up is an awning panel and nothing else in this build is. The poles and brackets that
-    // carried it are 5 cm cubes and go with it.
+    // The canvas is generated as a surface, not assembled from boxes: a grid bent into a catenary in
+    // both directions, doubled with opposite winding so it is visible from the street underneath, and
+    // a valance strip hanging from the outer edge with a scalloped hem. It is the same idea as the
+    // garment shells on the cast, applied to the street.
     public static class AwningCull
     {
-        public static int Removed;
+        public static int Culled;
+        public static int Built;
 
         public static void Run()
         {
             var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
-            int removed = 0;
+            var panels = new List<MeshRenderer>();
             for (int i = 0; i < all.Length; i++)
             {
                 var r = all[i];
@@ -233,11 +235,139 @@ namespace L7it
                 if (b.size.y > 0.40f) continue;
                 if (b.size.x < 1.5f || b.size.x > 2.2f) continue;
                 if (b.size.z < 0.8f) continue;
-                r.enabled = false;
-                removed++;
+                panels.Add(r);
             }
-            Removed = removed;
-            Debug.Log("[L7it] awningcull: " + removed + " awning panels removed (flat slabs, no honest model to replace them)");
+            if (panels.Count == 0)
+            {
+                Debug.Log("[L7it] awningcull: no awning panels found");
+                return;
+            }
+
+            var mat = Cloth();
+            int culled = 0, built = 0;
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var b = panels[i].bounds;
+
+                // Everything green inside the awning's own volume goes, including the vertical board
+                // that was left standing when only the flat panels were taken.
+                for (int k = 0; k < all.Length; k++)
+                {
+                    var o = all[k];
+                    if (o == null || !o.enabled || o.sharedMaterial == null) continue;
+                    var n = o.sharedMaterial.name;
+                    if (!n.StartsWith("EnvBandGreen") && !n.StartsWith("EnvAwningGreen")) continue;
+                    var ob = o.bounds;
+                    if (Mathf.Abs(ob.center.z - b.center.z) > b.size.z * 0.5f + 0.6f) continue;
+                    if (Mathf.Abs(ob.center.x - b.center.x) > 1.4f) continue;
+                    if (ob.center.y < b.center.y - 1.1f || ob.center.y > b.center.y + 0.6f) continue;
+                    o.enabled = false;
+                    culled++;
+                }
+
+                panels[i].enabled = false;
+                culled++;
+                if (Build(b, mat)) built++;
+            }
+
+            Culled = culled;
+            Built = built;
+            Debug.Log("[L7it] awningcull: " + culled + " slab pieces removed, " + built
+                      + " cloth awnings built (sag, hem, valance)");
+        }
+
+        static Material Cloth()
+        {
+            var m = new Material(Shader.Find("Standard"));
+            m.name = "AwningCloth";
+            m.color = new Color(0.12f, 0.29f, 0.23f);
+            m.SetFloat("_Glossiness", 0.16f);
+            m.SetFloat("_Metallic", 0f);
+            return m;
+        }
+
+        // A canvas hung from the wall: inner edge high on the facade, outer edge lower, sagging in the
+        // middle of both spans, with a valance along the street edge. Both faces are drawn, because
+        // the face a person in the street actually sees is the underside.
+        static bool Build(Bounds b, Material mat)
+        {
+            float len = Mathf.Max(1.2f, b.size.z);
+            float zc = b.center.z;
+            float xIn = b.center.x - b.size.x * 0.5f;
+            float xOut = b.center.x + b.size.x * 0.5f;
+            float yIn = b.center.y + 0.12f;
+            float yOut = b.center.y - 0.14f;
+
+            int N = 10;
+            int M = Mathf.Clamp(Mathf.RoundToInt(len / 0.35f), 6, 24);
+
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            var uvs = new List<Vector2>();
+
+            for (int i = 0; i <= N; i++)
+            {
+                float t = (float)i / N;
+                float x = Mathf.Lerp(xIn, xOut, t);
+                float yBase = Mathf.Lerp(yIn, yOut, t);
+                for (int j = 0; j <= M; j++)
+                {
+                    float s = (float)j / M;
+                    float z = zc - len * 0.5f + s * len;
+                    float sag = 0.055f * Mathf.Sin(Mathf.PI * t) + 0.035f * Mathf.Sin(Mathf.PI * s);
+                    verts.Add(new Vector3(x, yBase - sag, z));
+                    uvs.Add(new Vector2(t, s * len));
+                }
+            }
+            for (int i = 0; i < N; i++)
+            {
+                for (int j = 0; j < M; j++)
+                {
+                    int a = i * (M + 1) + j, bb = a + 1, c = a + (M + 1), d = c + 1;
+                    tris.Add(a); tris.Add(c); tris.Add(bb);
+                    tris.Add(bb); tris.Add(c); tris.Add(d);
+                    tris.Add(bb); tris.Add(c); tris.Add(a);      // underside
+                    tris.Add(d); tris.Add(c); tris.Add(bb);
+                }
+            }
+
+            // The valance: a strip hanging off the street edge, scalloped at the bottom so the hem
+            // reads as cloth with weight instead of a cut edge.
+            int vb = verts.Count;
+            for (int j = 0; j <= M; j++)
+            {
+                float s = (float)j / M;
+                float z = zc - len * 0.5f + s * len;
+                float wave = 0.025f * Mathf.Sin(s * Mathf.PI * 3f);
+                verts.Add(new Vector3(xOut, yOut - 0.02f, z));
+                uvs.Add(new Vector2(0f, s * len));
+                verts.Add(new Vector3(xOut + (xOut > 0f ? -0.035f : 0.035f), yOut - 0.30f - wave, z));
+                uvs.Add(new Vector2(1f, s * len));
+            }
+            for (int j = 0; j < M; j++)
+            {
+                int t0 = vb + j * 2, t1 = t0 + 2;
+                tris.Add(t0); tris.Add(t0 + 1); tris.Add(t1);
+                tris.Add(t1); tris.Add(t0 + 1); tris.Add(t1 + 1);
+                tris.Add(t1); tris.Add(t0 + 1); tris.Add(t0);       // back face
+                tris.Add(t1 + 1); tris.Add(t0 + 1); tris.Add(t1);
+            }
+
+            var mesh = new Mesh();
+            mesh.name = "awning_cloth";
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("awning_cloth");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
+            return true;
         }
     }
 
