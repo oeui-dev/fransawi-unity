@@ -63,6 +63,10 @@ namespace L7it
         void Awake()
         {
             Stage("awake");
+            // A native player has no URL, so the capture is turned on from the command line and the
+            // preset stays at "none", which is the full look. Parsed before anything is built so the
+            // log names the directory even when the boot is what fails.
+            NativeShoot.Parse();
             Game.State = PlayerState.Load();
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
@@ -83,6 +87,10 @@ namespace L7it
                       + " level=" + QualitySettings.GetQualityLevel());
 
             CapturePreset = ParseCapture(Application.absoluteURL);
+            // A native player has no URL, so ParseCapture answers "none" and the log would say none
+            // while the frame is the full look. The native capture is a hero capture by definition:
+            // full quality, full look, 1280x720, and the PNG name carries the word.
+            if (NativeShoot.Active) CapturePreset = 2;
             if (CaptureCheap)
             {
                 QualitySettings.shadows = ShadowQuality.Disable;
@@ -157,6 +165,9 @@ namespace L7it
             Debug.Log("[L7it] bootstrap done. interactables=" + Game.Interactables.Count);
             Stage("done");
             StartCoroutine(FrameProbe());
+            // The native capture starts here, after the world, the player, the HUD and the crowd are
+            // all up, because that is the frame the plates are judged on.
+            if (NativeShoot.Active) gameObject.AddComponent<NativeShoot>().Begin();
 
             // Read the shadow state again, at the end, after World, the options and the player have all
             // run: a shadow that is enabled and then overridden looks exactly like no shadow at all.
