@@ -100,7 +100,11 @@ jobs:
 
       - name: Run the player and let it shoot
         run: |
+          # pipefail, because the first attempt piped the player through tail and then read $? -
+          # which is tail's status, not the player's. The job reported "player exited 0" while the
+          # step failed, and the player's real exit code and last words were only in native-run.log.
           set +e
+          set -o pipefail
           exe=$(ls build/StandaloneLinux64/*.x86_64 2>/dev/null | head -1)
           if [ -z "$exe" ]; then echo "::error::no Linux player in build/StandaloneLinux64"; ls -la build || true; exit 1; fi
           chmod +x "$exe"
@@ -115,18 +119,20 @@ jobs:
             env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
             "$exe" -l7itShoot "$PWD/native-shots" -force-glcore \
               -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
-              -logFile "$PWD/native-run.log" 2>&1 | tail -50
-          rc=$?
+              -logFile /dev/stdout 2>&1 | tee "$PWD/player-stdout.log"
+          rc=${PIPESTATUS[0]}
           echo "player exited $rc"
           echo "--- the lines that matter ---"
-          grep -E '\[L7it\] (native|plate|bounds|rbounds|stage|cast|frame) ' native-run.log | head -80 || true
+          grep -E '\[L7it\] (native|plate|bounds|rbounds|stage|cast|frame|shot) ' player-stdout.log | tail -60 || true
           echo "--- frames on disk ---"
           ls -l native-shots || true
           n=$(ls native-shots/*.png 2>/dev/null | wc -l)
           echo "png count: $n"
           if [ "$n" -eq 0 ]; then
-            echo "::error::the player wrote no PNG. The first draw never completed, or the shoot arg was not read. native-run.log is in this step and in the artifact."
-            tail -80 native-run.log || true
+            echo "::error::the player wrote no PNG. The first draw never completed, or the shoot arg was not read."
+            echo "--- the player's own last words ---"
+            tail -60 player-stdout.log || true
+            [ -f native-run.log ] && { echo "--- native-run.log tail ---"; tail -60 native-run.log || true; }
             exit 1
           fi
           for f in native-shots/*.png; do echo "$f $(stat -c%s "$f") bytes $(md5sum "$f" | cut -d' ' -f1)"; done
