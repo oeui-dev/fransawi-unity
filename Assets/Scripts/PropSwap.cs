@@ -201,6 +201,46 @@ namespace L7it
         }
     }
 
+    // The shop awnings are flat slabs: a cream box 1.9 m wide and 6 cm thick, tilted 11 degrees, with
+    // alternating green stripe boxes laid on top of it and a cream valance hanging off its outer edge.
+    // In the plate that is two green planks on poles, and the user's complaint is exactly that - the
+    // objects are primitives rather than things.
+    //
+    // There is no honest real awning model to put in their place. Quaternius's Market Stalls is CC0
+    // and is the closest, and it is low-poly flat-shaded with a corrugated roof: a different wrong
+    // shape, not a right one. Kenney's City Kit Commercial is CC0 and has no awning at all, and Poly
+    // Haven's model library is furniture and props with none either. So the rule applies: the slab
+    // comes out rather than staying as a shape pretending to be canvas.
+    //
+    // It is culled by geometry, not by material, because the same green is used for other things in
+    // the street: a box that is 1.5 to 2.2 m wide, less than 40 cm thick, and sitting between 2.3 and
+    // 3.1 m up is an awning panel and nothing else in this build is. The poles and brackets that
+    // carried it are 5 cm cubes and go with it.
+    public static class AwningCull
+    {
+        public static int Removed;
+
+        public static void Run()
+        {
+            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            int removed = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                var b = r.bounds;
+                if (b.center.y < 2.3f || b.center.y > 3.1f) continue;
+                if (b.size.y > 0.40f) continue;
+                if (b.size.x < 1.5f || b.size.x > 2.2f) continue;
+                if (b.size.z < 0.8f) continue;
+                r.enabled = false;
+                removed++;
+            }
+            Removed = removed;
+            Debug.Log("[L7it] awningcull: " + removed + " awning panels removed (flat slabs, no honest model to replace them)");
+        }
+    }
+
     // Waits for the facades, then swaps once. EnvArt builds after Bootstrap and ends by statically
     // batching, so the swap cannot be a call in the world stage and cannot wait for a fixed frame:
     // it polls, and it stops as soon as there are shutters to deal with.
@@ -215,6 +255,7 @@ namespace L7it
             if (PropSwap.Run())
             {
                 Debug.Log("[L7it] propswap: done after " + _frames + " frames, " + PropSwap.Replaced + " shutters");
+                AwningCull.Run();
                 Destroy(this);
                 return;
             }
