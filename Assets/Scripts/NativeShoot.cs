@@ -84,19 +84,21 @@ namespace L7it
         // the same answer the browser gave and is worth knowing here too.
         IEnumerator Run()
         {
-            Debug.Log("[L7it] native shoot waiting for the first frames, preset=" + PresetName()
+            // Three frames, not thirty. The thirty-frame settle was written for a machine that renders
+            // at 60 fps; the first native run showed this one renders at 143.9 s a frame at 1280x720
+            // hero under llvmpipe, so thirty frames was a seventy-minute wait for a picture that the
+            // fourth frame would have given us. The job's timeout killed Xvfb first and nothing was
+            // written. Three frames is enough for the world to settle and the shaders to compile.
+            Debug.Log("[L7it] native shoot waiting for three frames, preset=" + PresetName()
                       + " renderer=" + Safe(SystemInfo.graphicsDeviceName));
             float t0 = Time.realtimeSinceStartup;
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 3; i++)
             {
                 yield return new WaitForEndOfFrame();
-                if (i == 0 || i == 9 || i == 29)
-                {
-                    Debug.Log("[L7it] native frame " + i + " at " + Time.realtimeSinceStartup.ToString("F2")
-                              + " s dt=" + Time.deltaTime.ToString("F3"));
-                }
+                Debug.Log("[L7it] native frame " + i + " at " + Time.realtimeSinceStartup.ToString("F2")
+                          + " s dt=" + Time.deltaTime.ToString("F3"));
             }
-            Debug.Log("[L7it] native first thirty frames done at " + (Time.realtimeSinceStartup - t0).ToString("F2") + " s");
+            Debug.Log("[L7it] native three frames done at " + (Time.realtimeSinceStartup - t0).ToString("F2") + " s");
 
             // 05-ground-centre, the pose the lighting prediction was made on. GroundShot is the same
             // field the F5 key and window.l7itPose(1) set, so this is the same camera the browser
@@ -114,30 +116,22 @@ namespace L7it
                 Debug.Log("[L7it] native pose 05-ground-centre ground=" + rig.GroundShot
                           + " hud=" + (Game.Hud != null ? Game.Hud.gameObject.activeSelf.ToString() : "none"));
             }
-            for (int i = 0; i < 5; i++) yield return new WaitForEndOfFrame();
-            // Said out loud, because the first native run booted, started this coroutine and then
-            // ended without a PNG and without a word about why. The next reading says whether the
-            // frames arrived, whether there is a camera to render with, and whether the shot got as
-            // far as its own first line.
             Debug.Log("[L7it] native frames settled, camera=" + (Camera.main != null)
-                      + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32)
-                      + " active=" + RenderTexture.active);
-            yield return Shot("05-ground-centre", 35);
+                      + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
+            yield return Shot("05-ground-centre", 3);
 
-            // The same frame again sixty frames later. One PNG proves the pipeline; two prove the
-            // frame keeps coming, because a scene that draws once and then stalls reads identically
-            // in a single still.
-            for (int f = 0; f < 60; f++) yield return new WaitForEndOfFrame();
-            yield return Shot("05-ground-centre", 95);
-
-            // Then the camera the game actually boots on, so there is one frame of the street as a
-            // player sees it and not only the diagnostic pose.
+            // One more plate, and only if another frame actually arrives. Two plates is the cap: at
+            // this cost a batch is not caution, it is waste, and one hero frame per meaningful change
+            // is the budget.
+            Debug.Log("[L7it] native waiting for one more frame before the second plate");
+            yield return new WaitForEndOfFrame();
+            Debug.Log("[L7it] native fourth frame at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             if (rig != null)
             {
                 rig.GroundShot = 0;
                 if (Game.Hud != null) Game.Hud.gameObject.SetActive(true);
-                for (int i = 0; i < 5; i++) yield return new WaitForEndOfFrame();
-                yield return Shot("00-boot", 100);
+                yield return new WaitForEndOfFrame();
+                yield return Shot("00-boot", 5);
             }
 
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
