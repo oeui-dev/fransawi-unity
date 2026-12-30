@@ -1,0 +1,30 @@
+name: restore-branch
+
+# The street3d branch was deleted by mistake at 06:07Z while a probe branch was being removed:
+# the delete button was picked by position in a list that had reordered. The commits were never
+# lost - the head was a101454f15 and it is still in the repository - only the ref was. This job
+# puts the ref back at that commit and nothing else. It exists for one dispatch and is deleted
+# after it runs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Put the street3d ref back at a101454f15
+        run: |
+          set -euo pipefail
+          git config user.name "street3d-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git cat-file -t a101454f15
+          git push origin a101454f15:refs/heads/street3d
+          git ls-remote origin refs/heads/street3d
