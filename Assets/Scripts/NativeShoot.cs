@@ -163,9 +163,11 @@ namespace L7it
                 // frame it was predicted on; the earlier 05 carried the follow camera's name by mistake.
                 yield return Shot("05-ground-centre", 10);
                 // The frame the lighting agent asked for, on the transform the original 05 came from.
-                yield return FixedShot("05-ground-centre-fixed",
-                                       new Vector3(0f, 2.268f, -45.671f),
-                                       new Vector3(18f, 0f, 0f), 55f, 11);
+                // Option 1: same height, yaw and pitch as the original 05, pulled back until the sole
+                // is 5.1 m away. The world-space fixed shot from the last run put the lens 27 cm behind
+                // his head, because that transform is the follow rig's position at a moment when he was
+                // five metres out, not a camera position that exists.
+                yield return AnchorShot("05-ground-centre-fixed", 2.268f, 5.107f, 18f, 55f, 11);
             }
             else
             {
@@ -408,6 +410,61 @@ namespace L7it
                       + " insideColliders=" + inside.Length
                       + " playerInFrustum=" + inFrustum + " playerVp=" + vp.ToString("F2")
                       + " nearHits=" + close + "/25");
+            yield return Shot(plate, frame);
+        }
+
+        // The fixed camera the lighting agent scores against, anchored to the player rather than to a
+        // world position: the same height and the same yaw and pitch as the original 05, pulled back
+        // until the sole is at the distance that plate had. The player is not moved - he is where the
+        // run puts him - so the distance is taken from him.
+        //
+        // It goes back along the horizontal, not along the sloped view axis: the axis drops 18 degrees,
+        // so a literal pull-back would end with the lens at 0.71 m off the ground, which is a different
+        // shot. Height and angles are held, and the horizontal distance is what changes.
+        IEnumerator AnchorShot(string plate, float camY, float soleDist, float pitch, float fov, int frame)
+        {
+            var cam = Camera.main;
+            var rig = Game.Player;
+            if (cam == null || rig == null)
+            {
+                Debug.LogWarning("[L7it] anchorshot " + plate + ": no camera or no player");
+                yield break;
+            }
+            var pp = rig.transform.position;
+            float ground = World.SidewalkY;
+            float drop = camY - ground;
+            float horiz = Mathf.Sqrt(Mathf.Max(1f, soleDist * soleDist - drop * drop));
+            var pos = new Vector3(pp.x, camY, pp.z - horiz);
+            cam.transform.position = pos;
+            cam.transform.rotation = Quaternion.Euler(pitch, 0f, 0f);
+            cam.fieldOfView = fov;
+
+            var sole = new Vector3(pp.x, ground, pp.z);
+            float d = Vector3.Distance(pos, sole);
+            Vector3 vp = cam.WorldToViewportPoint(sole);
+            var inside = Physics.OverlapSphere(pos, 0.30f);
+            int near = 0;
+            for (int i = -2; i <= 2; i++)
+            {
+                for (int j = -2; j <= 2; j++)
+                {
+                    var ray = cam.ViewportPointToRay(new Vector3(0.5f + i * 0.2f, 0.5f + j * 0.2f, 0f));
+                    RaycastHit h;
+                    if (Physics.Raycast(pos, ray.direction, out h, 2.5f)) near++;
+                }
+            }
+            // What a literal pull-back along the sloped axis would have done, so the choice is on the record.
+            float literal = 5.05f;
+            Debug.Log("[L7it] anchorshot " + plate
+                      + " pos=" + pos.ToString("F3")
+                      + " playerPos=" + pp.ToString("F2")
+                      + " camY=" + camY.ToString("F3") + " horiz=" + horiz.ToString("F3")
+                      + " distToSole=" + d.ToString("F3")
+                      + " soleVp=" + vp.ToString("F3")
+                      + " pitch=" + pitch.ToString("0.0") + " fov=" + fov.ToString("0.0")
+                      + " insideColliders=" + inside.Length + " nearHits=" + near + "/25"
+                      + " literalAxisPullBack=" + literal.ToString("F2") + " m would put camY at "
+                      + (camY - Mathf.Sin(pitch * Mathf.Deg2Rad) * literal).ToString("F2"));
             yield return Shot(plate, frame);
         }
 
