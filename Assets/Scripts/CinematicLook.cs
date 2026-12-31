@@ -1050,6 +1050,12 @@ namespace L7it
     public class CinePostEffect : MonoBehaviour
     {
         Material _mat, _aoMat, _shaftMat, _dofMat, _bloomMat, _glass;
+        // Capture only. The occlusion buffer is a temporary that dies with the frame, so a plate can
+        // never be asked what the pass actually did. When KeepAO is set the pass is copied into a
+        // texture that survives, and the capture writes it beside the plate. Off in play, where the
+        // copy would be an extra blit every frame for nobody.
+        public bool KeepAO;
+        public RenderTexture AOCopy;
         bool _aoLogged;
         bool _gradeLogged;
         Camera _cam;
@@ -1129,6 +1135,16 @@ namespace L7it
                 _aoMat.SetFloat("_Aspect", (float)src.width / Mathf.Max(1, src.height));
                 ao = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
                 Graphics.Blit(src, ao, _aoMat);
+                if (KeepAO)
+                {
+                    if (AOCopy == null || AOCopy.width != ao.width || AOCopy.height != ao.height)
+                    {
+                        if (AOCopy != null) AOCopy.Release();
+                        AOCopy = new RenderTexture(ao.width, ao.height, 0, RenderTextureFormat.ARGB32);
+                        AOCopy.Create();
+                    }
+                    Graphics.Blit(ao, AOCopy);
+                }
                 // What the occlusion pass actually produced, measured off the buffer rather than
                 // guessed from the picture. CinePost floors it at 0.60, so the most any contact can
                 // darken a surface is 40 percent - a subtle edge, not the seam that seats an object
