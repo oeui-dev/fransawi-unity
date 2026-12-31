@@ -1019,6 +1019,11 @@ namespace L7it
                       + " pos=" + cam.transform.position.ToString("F3")
                       + " rot=" + cam.transform.eulerAngles.ToString("F1")
                       + " fov=" + cam.fieldOfView.ToString("F1"));
+            // Asked for before the render, because the copy is made inside OnRenderImage: set it
+            // after the render and the first plate would come back with no buffer beside it.
+            var aoPost = cam.GetComponent<CinePostEffect>();
+            if (aoPost != null) aoPost.KeepAO = true;
+
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 1;
             rt.Create();
@@ -1039,6 +1044,27 @@ namespace L7it
             var path = Path.Combine(OutDir, name + ".png");
             try { File.WriteAllBytes(path, png); }
             catch (Exception e) { Debug.LogError("[L7it] native shoot " + name + " write failed: " + e.Message); }
+
+            // The occlusion buffer beside the plate, because a mean of 0.959 does not say whether the
+            // pass is a thin veil over the whole frame or a real line at a few creases, and those two
+            // want opposite fixes. The image answers it in one look instead of one argument.
+            if (aoPost != null && aoPost.AOCopy != null)
+            {
+                var aoPrev = RenderTexture.active;
+                RenderTexture.active = aoPost.AOCopy;
+                var aoTex = new Texture2D(aoPost.AOCopy.width, aoPost.AOCopy.height, TextureFormat.RGB24, false);
+                aoTex.ReadPixels(new Rect(0, 0, aoPost.AOCopy.width, aoPost.AOCopy.height), 0, 0);
+                aoTex.Apply();
+                RenderTexture.active = aoPrev;
+                var aoPath = Path.Combine(OutDir, name + "_ao.png");
+                try
+                {
+                    File.WriteAllBytes(aoPath, aoTex.EncodeToPNG());
+                    Debug.Log("[L7it] ao dump " + aoPath + " " + aoPost.AOCopy.width + "x" + aoPost.AOCopy.height);
+                }
+                catch (Exception e) { Debug.LogError("[L7it] ao dump failed: " + e.Message); }
+                UnityEngine.Object.Destroy(aoTex);
+            }
 
             // The mean luminance is the cheapest honest answer to "is this frame black", which is what
             // a wedge or a missing camera actually produces. A PNG that exists and is black has cost
