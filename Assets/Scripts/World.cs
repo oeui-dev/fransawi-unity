@@ -105,6 +105,11 @@ namespace L7it
             if (false) BuildTram();          // a tram is a Casablanca object: kept, not deleted
             BuildReflectionProbe();
 
+            // The geometry is photographed one line before the batch swallows it. After Combine every
+            // MeshFilter under Root hands back no mesh, so a probe that walks the scene graph measures
+            // the cast and the shop signs and calls the result "the street" - which is exactly what
+            // happened on 31 Dec. The snapshot keeps the mesh and the world matrix of each one.
+            NativeShoot.SnapshotWorld(Root);
             StaticBatchingUtility.Combine(Root.gameObject);
             Debug.Log("[L7it] world built, renderers=" + Root.GetComponentsInChildren<MeshRenderer>().Length);
         }
