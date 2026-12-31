@@ -102,9 +102,10 @@ Shader "L7it/CinePost"
                 c = LinearToGammaSpace(c);
                 #endif
 
-                // A film black sits just above zero. Lift the toe only; leave the highlights alone.
+                // The film black is applied once, at the end of the grade, as a lift and not a clamp.
+                // It used to be done here with a smoothstep, which compressed everything under 0.45
+                // toward the same value before the contrast ever saw it. See where it lands below.
                 float3 film = float3(_Lift, _Lift, _Lift);
-                c = lerp(film, c, smoothstep(0.0, 0.45, c));
 
                 // Split grade: shade leans cool, the lit side leans warm. This is the single
                 // change that stops the frame reading as grey.
@@ -127,11 +128,15 @@ Shader "L7it/CinePost"
                 float3 hl = dot(c, float3(0.2126, 0.7152, 0.0722)).xxx;
                 c = lerp(c, hl, hi * _HighDesat);
 
-                // The film black is applied again AFTER the contrast, because the contrast pivot at 0.5
-                // divides the toe by _Contrast and takes anything under 0.076 to zero. That is why the
-                // lift above was invisible: p1 and p5 measured 0.000 on every plate. A print never has
-                // true black, and neither does this one now.
-                c = max(c, film);
+                // The film black is a lift, not a clamp: c = film + (1 - film) * c maps black to film,
+                // leaves white at 1 and pins nothing. The toe lerp that used to sit at the top of this
+                // block compressed every value under 0.45 toward film, so by the time the contrast at
+                // 1.18 ran, the whole shade was one number, and max(c, film) then held 70% of the
+                // shopfront strip at exactly 0.08. That is why that strip showed no hue and no
+                // modelling: it was not dark, it was constant. A lift keeps the ordering, so the
+                // shade's own differences survive and the black point becomes a choice rather than
+                // a side effect of the contrast pivot.
+                c = film + (1.0 - film) * c;
 
                 float2 d = i.uv - 0.5;
                 d.x *= 1.05;
