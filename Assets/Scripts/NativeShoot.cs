@@ -169,6 +169,17 @@ namespace L7it
                 // his head, because that transform is the follow rig's position at a moment when he was
                 // five metres out, not a camera position that exists.
                 yield return AnchorShot("05-ground-centre-fixed", 2.268f, 5.107f, 18f, 55f, 11);
+
+                // The six colliders at z -90.70 that nothing visible explains: six boxes of
+                // 0.34 x 1.00 x 3.30 with centres climbing 0.2 m each, from y -0.26 to +0.80. A stair
+                // built out of collision, or a stair whose renderer is batched and was missed. Two
+                // frames: the player's approach along the lane, and the same steps in profile.
+                yield return LookShot("10-stair-approach",
+                                      new Vector3(0f, 1.70f, -86f),
+                                      new Vector3(-6.05f, 0.60f, -90.70f), 55f, 13);
+                yield return LookShot("10-stair-side",
+                                      new Vector3(-6.05f, 1.40f, -96.60f),
+                                      new Vector3(-6.05f, 0.60f, -90.70f), 55f, 14);
             }
             else
             {
@@ -255,71 +266,318 @@ namespace L7it
             Application.Quit(0);
         }
 
-        // What is actually on the right-hand side of the street, in the window a plate looks at.
-        // The frame shows a black hole where a wall should be, and a hole can be missing geometry or
-        // geometry that receives no light: those have different fixes, so this names what is there
-        // instead of guessing. For each surface: material, albedo, whether it is on, and the angle
-        // between the street-facing normal and the sun - a surface turned away from a 2.5 sun reads
-        // black whatever its albedo is. Capped at twenty surfaces, largest first.
+        // What is actually in the street in the window a plate looks at, measured as AREA.
+        //
+        // Rewritten 31 Dec to the lighting agent's spec, because the old probe could not answer the
+        // question it was written for. It counted renderers, and one wall is one renderer while one
+        // pebble is one, so its counts said nothing about how much of the frame was affected. It also
+        // dotted every surface with Vector3.left - the guess that the shopfronts face -X - so its
+        // "turned away from the sun" number was the same number for every surface in the band, and on
+        // 31 Dec a facade fill aimed on that same guess reached nothing.
+        //
+        // Everything below is triangle area in square metres, world space, weighted by the true face
+        // normal taken from the mesh: area x face normal, accumulated. Vertex normals are smooth-shaded
+        // and average a box corner to nothing - the failure the awning cloth had - so they are not used
+        // for the measurement. Both sides of the lane are measured, because the left wall is most of
+        // the frame and the old x >= 0.4 skip never looked at it once.
+        //
+        // What it prints: area per 45-degree sector of the horizontal normal for each side of the lane;
+        // for the sun and for fill yaws 45/90/135/225, the area whose normal is within 60 degrees of
+        // that direction; the area-weighted mean normal, so the dominant facing is one vector; and the
+        // black surfaces (albedo luma under 0.12) in square metres with their facing. No cap on the
+        // surface list, and the window's world bounds, so the areas can be checked against the geometry.
+        static readonly string[] SectorName = { "+Z", "+X+Z", "+X", "+X-Z", "-Z", "-X-Z", "-X", "-X+Z" };
+
+        static int SectorOf(Vector3 n)
+        {
+            float deg = Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg;
+            if (deg < 0f) deg += 360f;
+            int k = (int)((deg + 22.5f) / 45f);
+            return k & 7;
+        }
+
+        // Albedo luma, with the map sampled when it can be: a dark stone wall is usually a white tint
+        // over a dark texture, and the tint alone calls it bright. That is the difference between
+        // "the wall is black because nothing lit it" and "the wall is black because it is black".
+        static float AlbedoLuma(Material m)
+        {
+            if (m == null) return 1f;
+            Color c = Color.white;
+            bool has = false;
+            if (m.HasProperty("_BaseColor")) { c = m.GetColor("_BaseColor"); has = true; }
+            else if (m.HasProperty("_Color")) { c = m.GetColor("_Color"); has = true; }
+            if (!has) return 1f;
+            float l = 0.30f * c.r + 0.59f * c.g + 0.11f * c.b;
+            Texture2D tex = null;
+            if (m.HasProperty("_MainTex")) tex = m.GetTexture("_MainTex") as Texture2D;
+            if (tex == null && m.HasProperty("_BaseMap")) tex = m.GetTexture("_BaseMap") as Texture2D;
+            if (tex != null && tex.isReadable)
+            {
+                try
+                {
+                    int sx = Mathf.Max(1, tex.width / 16), sy = Mathf.Max(1, tex.height / 16);
+                    float sum = 0f; int n = 0;
+                    for (int y = sy / 2; y < tex.height; y += sy)
+                        for (int x = sx / 2; x < tex.width; x += sx)
+                        {
+                            var p = tex.GetPixel(x, y);
+                            sum += 0.30f * p.r + 0.59f * p.g + 0.11f * p.b;
+                            n++;
+                        }
+                    if (n > 0) l *= sum / n;
+                }
+                catch (Exception) { }
+            }
+            return l;
+        }
+
+        static string AxisName(Vector3 n)
+        {
+            float ax = Mathf.Abs(n.x), ay = Mathf.Abs(n.y), az = Mathf.Abs(n.z);
+            if (ax >= ay && ax >= az) return n.x >= 0f ? "+X" : "-X";
+            if (ay >= ax && ay >= az) return n.y >= 0f ? "+Y" : "-Y";
+            return n.z >= 0f ? "+Z" : "-Z";
+        }
+
         static void VoidProbe(string tag, float zMin, float zMax, float minY = 0.2f)
         {
-            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
-            var pick = new List<MeshRenderer>();
-            int found = 0, dark = 0, off = 0, away = 0;
-            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            Light dir = null;
-            for (int i = 0; i < sun.Length; i++)
-                if (sun[i] != null && sun[i].type == LightType.Directional && sun[i].enabled)
-                    if (dir == null || sun[i].intensity > dir.intensity) dir = sun[i];
-
-            for (int i = 0; i < all.Length; i++)
+            float t0 = Time.realtimeSinceStartup;
+            try
             {
-                var r = all[i];
-                if (r == null) continue;
-                var b = r.bounds;
-                if (b.center.x < 0.4f) continue;                       // the right-hand side only
-                if (b.max.z < zMin || b.min.z > zMax) continue;
-                if (b.max.y < minY || b.min.y > 12f) continue;
-                found++;
-                var m = r.sharedMaterial;
-                float lum = 1f;
-                if (m != null && m.HasProperty("_Color"))
+                var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+                Light dir = null;
+                for (int i = 0; i < lights.Length; i++)
+                    if (lights[i] != null && lights[i].type == LightType.Directional && lights[i].enabled)
+                        if (dir == null || lights[i].intensity > dir.intensity) dir = lights[i];
+
+                // The candidates the spec names, each written as the direction FROM the surface TOWARD
+                // the light, so dot > 0.5 means "faces within 60 degrees of it" for every one of them.
+                // The fill yaws are built exactly the way CinematicLook builds the facade light -
+                // Euler(4, yaw, 0), forward pointing into the street - so the numbers match the build.
+                var candName = new List<string>();
+                var candDir = new List<Vector3>();
+                if (dir != null) { candName.Add("sun"); candDir.Add(-dir.transform.forward); }
+                float[] yaws = { 45f, 90f, 135f, 225f };
+                for (int i = 0; i < yaws.Length; i++)
                 {
-                    var c = m.GetColor("_Color");
-                    lum = 0.30f * c.r + 0.59f * c.g + 0.11f * c.b;
+                    candName.Add("fill" + yaws[i].ToString("F0"));
+                    candDir.Add(-(Quaternion.Euler(4f, yaws[i], 0f) * Vector3.forward));
                 }
-                if (lum < 0.12f) dark++;
-                if (!r.enabled) off++;
-                float lit = 1f;
-                if (dir != null) lit = Vector3.Dot(Vector3.left, -dir.transform.forward);
-                if (lit <= 0f) away++;
-                pick.Add(r);
-            }
+                // The fill as it actually is in the build, if it is there, so the headline number is
+                // about the light that is in the scene and not about a yaw on a grid.
+                int facadeCand = -1;
+                Light facLight = null;
+                for (int i = 0; i < lights.Length; i++)
+                    if (lights[i] != null && lights[i].name.ToLowerInvariant().Contains("facade"))
+                        if (facLight == null || lights[i].intensity > facLight.intensity) facLight = lights[i];
+                if (facLight != null)
+                {
+                    facadeCand = candDir.Count;
+                    candName.Add("facade-actual");
+                    candDir.Add(-facLight.transform.forward);
+                }
+                int nc = candDir.Count;
+                var candArea = new float[nc];
+                var candRight = new float[nc];
+                var candLeft = new float[nc];
 
-            pick.Sort((a, b2) => b2.bounds.size.sqrMagnitude.CompareTo(a.bounds.size.sqrMagnitude));
-            int cap = pick.Count < 20 ? pick.Count : 20;
-            Debug.Log("[L7it] voidprobe " + tag + " window z " + zMin.ToString("F0") + ".." + zMax.ToString("F0")
-                      + ": " + found + " surfaces on the right, " + dark + " with albedo under 0.12, "
-                      + off + " switched off, " + away + " turned away from the sun"
-                      + " | sun=" + (dir != null ? dir.intensity.ToString("F2") + " at " + dir.transform.eulerAngles.ToString("F0") : "none")
-                      + " ambientMode=" + RenderSettings.ambientMode
-                      + " ambientIntensity=" + RenderSettings.ambientIntensity.ToString("F2")
-                      + " ambientLight=" + RenderSettings.ambientLight.ToString("F2"));
-            for (int i = 0; i < cap; i++)
+                float areaAll = 0f, areaStreet = 0f, areaRight = 0f, areaLeft = 0f;
+                float areaUp = 0f, areaDown = 0f, areaSlant = 0f;
+                var sectorRight = new float[8];
+                var sectorLeft = new float[8];
+                Vector3 sumStreet = Vector3.zero, sumAll = Vector3.zero;
+                float areaBlack = 0f, areaBlackStreet = 0f;
+                Vector3 sumBlack = Vector3.zero;
+                var blackRight = new float[8];
+                var blackLeft = new float[8];
+                bool haveBounds = false;
+                Bounds bounds = new Bounds();
+                var rows = new List<KeyValuePair<float, string>>();
+                int meshes = 0, noMesh = 0, skinned = 0, tris = 0, offCount = 0;
+                const int triBudget = 3000000;
+
+                var rends = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                for (int ri = 0; ri < rends.Length; ri++)
+                {
+                    var r = rends[ri];
+                    if (r == null) continue;
+                    if (!r.enabled) { offCount++; continue; }
+                    var b = r.bounds;
+                    if (b.max.z < zMin || b.min.z > zMax) continue;
+                    if (b.max.y < minY || b.min.y > 12f) continue;
+                    if (tris > triBudget) break;
+
+                    Mesh mesh = null;
+                    var mf = r.GetComponent<MeshFilter>();
+                    if (mf != null) mesh = mf.sharedMesh;
+                    else
+                    {
+                        var sk = r as SkinnedMeshRenderer;
+                        if (sk != null) { mesh = sk.sharedMesh; skinned++; }
+                    }
+                    if (mesh == null) { noMesh++; continue; }
+                    var verts = mesh.vertices;
+                    if (verts == null || verts.Length < 3) { noMesh++; continue; }
+
+                    if (mesh.subMeshCount < 1) { noMesh++; continue; }
+                    var mtx = r.transform.localToWorldMatrix;
+                    var mats = r.sharedMaterials;
+                    int sub = mesh.subMeshCount;
+                    meshes++;
+                    if (!haveBounds) { bounds = b; haveBounds = true; }
+                    else bounds.Encapsulate(b);
+
+                    float meshArea = 0f;
+                    Vector3 meshSum = Vector3.zero;
+                    float meshLum = 1f;
+                    bool meshBlack = false;
+                    for (int s = 0; s < sub; s++)
+                    {
+                        var mat = (mats != null && mats.Length > 0) ? mats[Mathf.Min(s, mats.Length - 1)] : r.sharedMaterial;
+                        float lum = AlbedoLuma(mat);
+                        if (s == 0) meshLum = lum;
+                        bool black = lum < 0.12f;
+                        if (black) meshBlack = true;
+                        var t = mesh.GetTriangles(s);
+                        for (int i = 0; i + 2 < t.Length; i += 3)
+                        {
+                            Vector3 a = mtx.MultiplyPoint3x4(verts[t[i]]);
+                            Vector3 b2 = mtx.MultiplyPoint3x4(verts[t[i + 1]]);
+                            Vector3 c = mtx.MultiplyPoint3x4(verts[t[i + 2]]);
+                            Vector3 cr = Vector3.Cross(b2 - a, c - a);
+                            float ar = 0.5f * cr.magnitude;
+                            if (ar <= 1e-6f) continue;
+                            Vector3 n = cr.normalized;
+                            tris++;
+                            areaAll += ar;
+                            sumAll += n * ar;
+                            float horiz = Mathf.Sqrt(n.x * n.x + n.z * n.z);
+                            float cx = (a.x + b2.x + c.x) / 3f;
+                            if (horiz >= 0.70f)
+                            {
+                                areaStreet += ar;
+                                sumStreet += n * ar;
+                                int sec = SectorOf(n);
+                                if (cx >= 0f) { areaRight += ar; sectorRight[sec] += ar; }
+                                else { areaLeft += ar; sectorLeft[sec] += ar; }
+                                if (black)
+                                {
+                                    areaBlackStreet += ar;
+                                    sumBlack += n * ar;
+                                    if (cx >= 0f) blackRight[sec] += ar; else blackLeft[sec] += ar;
+                                }
+                            }
+                            else if (n.y > 0.7f) areaUp += ar;
+                            else if (n.y < -0.7f) areaDown += ar;
+                            else areaSlant += ar;
+                            if (black) areaBlack += ar;
+                            for (int k = 0; k < nc; k++)
+                                if (Vector3.Dot(n, candDir[k]) > 0.5f)
+                                {
+                                    candArea[k] += ar;
+                                    if (cx >= 0f) candRight[k] += ar; else candLeft[k] += ar;
+                                }
+                            meshArea += ar;
+                            meshSum += n * ar;
+                        }
+                    }
+                    Vector3 mn = meshSum.sqrMagnitude > 1e-6f ? meshSum.normalized : Vector3.zero;
+                    string matName = (mats != null && mats.Length > 0 && mats[0] != null) ? mats[0].name
+                                   : (r.sharedMaterial != null ? r.sharedMaterial.name : "null");
+                    rows.Add(new KeyValuePair<float, string>(meshArea,
+                        "[L7it] voidprobe " + tag + " surf " + r.name
+                        + " mat=" + matName + " lum=" + meshLum.ToString("F2")
+                        + (meshBlack ? " BLACK" : "")
+                        + " subs=" + sub
+                        + " shadow=" + r.shadowCastingMode
+                        + " centre=" + b.center.ToString("F1")
+                        + " size=" + b.size.ToString("F1")
+                        + " area=" + meshArea.ToString("F1") + " m2"
+                        + " normal=" + mn.ToString("F2")));
+                }
+
+                float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+                Debug.Log("[L7it] voidprobe " + tag + " window z " + zMin.ToString("F0") + ".." + zMax.ToString("F0")
+                          + " y>=" + minY.ToString("F1") + " both sides: " + meshes + " meshes, " + tris + " triangles, "
+                          + noMesh + " with no mesh, " + offCount + " switched off and not counted, " + skinned + " skinned (bind pose)"
+                          + " | total " + areaAll.ToString("F1") + " m2"
+                          + ", street-facing " + areaStreet.ToString("F1") + " m2"
+                          + " (right " + areaRight.ToString("F1") + ", left " + areaLeft.ToString("F1") + ")"
+                          + ", up " + areaUp.ToString("F1") + ", down " + areaDown.ToString("F1")
+                          + ", slanted " + areaSlant.ToString("F1")
+                          + " | " + ms.ToString("F0") + " ms");
+                if (haveBounds)
+                    Debug.Log("[L7it] voidprobe " + tag + " world bounds of the window: centre=" + bounds.center.ToString("F2")
+                              + " size=" + bounds.size.ToString("F2"));
+                if (tris > triBudget)
+                    Debug.LogWarning("[L7it] voidprobe " + tag + " hit the " + triBudget + " triangle budget: the areas above are a partial total");
+
+                for (int k = 0; k < 8; k++)
+                {
+                    float tot = sectorRight[k] + sectorLeft[k];
+                    Debug.Log("[L7it] voidprobe " + tag + " sector " + (k * 45) + ".." + (k * 45 + 45) + " deg ("
+                              + SectorName[k] + "): right " + sectorRight[k].ToString("F1")
+                              + " m2, left " + sectorLeft[k].ToString("F1")
+                              + " m2, total " + tot.ToString("F1") + " m2"
+                              + (areaStreet > 0f ? " " + (100f * tot / areaStreet).ToString("F1") + "% of street-facing" : ""));
+                }
+
+                for (int k = 0; k < nc; k++)
+                {
+                    Debug.Log("[L7it] voidprobe " + tag + " candidate " + candName[k]
+                              + " toward=" + candDir[k].ToString("F2")
+                              + " area=" + candArea[k].ToString("F1") + " m2"
+                              + " (street " + (areaStreet > 0f ? (100f * candArea[k] / areaStreet).ToString("F1") : "0.0") + "%"
+                              + ", all " + (areaAll > 0f ? (100f * candArea[k] / areaAll).ToString("F1") : "0.0") + "%)"
+                              + " right " + candRight[k].ToString("F1") + " left " + candLeft[k].ToString("F1"));
+                }
+
+                // The line the probe exists for: of the right-hand surface, how much faces the fill.
+                int fi = facadeCand >= 0 ? facadeCand : 2;
+                string facDesc = facadeCand >= 0
+                    ? ("yaw=" + facLight.transform.eulerAngles.y.ToString("F1")
+                       + " intensity=" + facLight.intensity.ToString("F2") + " on=" + facLight.enabled)
+                    : "yaw=90 (no FacadeLight found, using the candidate)";
+                float facRightArea = candRight[fi], facLeftArea = candLeft[fi], facArea = candArea[fi];
+                Vector3 facToward = candDir[fi];
+                Debug.Log("[L7it] voidprobe " + tag + " FACADE FILL " + facDesc + " toward=" + facToward.ToString("F2")
+                          + ": of " + areaRight.ToString("F1") + " m2 of right-hand surface, "
+                          + facRightArea.ToString("F1") + " m2 faces within 60 degrees of the facade fill"
+                          + (areaRight > 0f ? " (" + (100f * facRightArea / areaRight).ToString("F1") + "%)" : "")
+                          + "; left-hand " + facLeftArea.ToString("F1") + " m2 of " + areaLeft.ToString("F1")
+                          + (areaLeft > 0f ? " (" + (100f * facLeftArea / areaLeft).ToString("F1") + "%)" : "")
+                          + "; whole street " + facArea.ToString("F1") + " m2 of " + areaStreet.ToString("F1"));
+
+                Vector3 meanStreet = sumStreet.sqrMagnitude > 1e-6f ? sumStreet.normalized : Vector3.zero;
+                Vector3 meanAll = sumAll.sqrMagnitude > 1e-6f ? sumAll.normalized : Vector3.zero;
+                Debug.Log("[L7it] voidprobe " + tag + " mean normal area-weighted: street-facing=" + meanStreet.ToString("F2")
+                          + " dominant=" + AxisName(meanStreet)
+                          + " | all surfaces=" + meanAll.ToString("F2") + " dominant=" + AxisName(meanAll));
+
+                Vector3 meanBlack = sumBlack.sqrMagnitude > 1e-6f ? sumBlack.normalized : Vector3.zero;
+                Debug.Log("[L7it] voidprobe " + tag + " black albedo<0.12: " + areaBlack.ToString("F1") + " m2 of "
+                          + areaAll.ToString("F1") + (areaAll > 0f ? " (" + (100f * areaBlack / areaAll).ToString("F1") + "%)" : "")
+                          + ", street-facing " + areaBlackStreet.ToString("F1") + " m2 of " + areaStreet.ToString("F1")
+                          + (areaStreet > 0f ? " (" + (100f * areaBlackStreet / areaStreet).ToString("F1") + "%)" : "")
+                          + ", mean facing=" + meanBlack.ToString("F2") + " dominant=" + AxisName(meanBlack));
+                for (int k = 0; k < 8; k++)
+                {
+                    float tot = blackRight[k] + blackLeft[k];
+                    if (tot <= 0f) continue;
+                    Debug.Log("[L7it] voidprobe " + tag + " black sector " + (k * 45) + ".." + (k * 45 + 45) + " deg ("
+                              + SectorName[k] + "): right " + blackRight[k].ToString("F1")
+                              + " m2, left " + blackLeft[k].ToString("F1") + " m2, total " + tot.ToString("F1") + " m2");
+                }
+
+                rows.Sort((x, y2) => y2.Key.CompareTo(x.Key));
+                for (int i = 0; i < rows.Count; i++) Debug.Log(rows[i].Value);
+                Debug.Log("[L7it] voidprobe " + tag + " done, " + rows.Count + " surfaces listed, "
+                          + (Time.realtimeSinceStartup - t0).ToString("F2") + " s");
+            }
+            catch (Exception e)
             {
-                var r = pick[i];
-                var m = r.sharedMaterial;
-                var c = (m != null && m.HasProperty("_Color")) ? m.GetColor("_Color") : Color.magenta;
-                float lum = 0.30f * c.r + 0.59f * c.g + 0.11f * c.b;
-                float lit = dir != null ? Vector3.Dot(Vector3.left, -dir.transform.forward) : 0f;
-                Debug.Log("[L7it] voidprobe " + tag + " " + (i + 1) + " " + r.name
-                          + " mat=" + (m != null ? m.name : "null")
-                          + " albedo=" + c.ToString("F2") + " lum=" + lum.ToString("F2")
-                          + " on=" + r.enabled
-                          + " shadow=" + r.shadowCastingMode
-                          + " centre=" + r.bounds.center.ToString("F1")
-                          + " size=" + r.bounds.size.ToString("F1")
-                          + " sunDot=" + lit.ToString("F2"));
+                // A probe must never be able to take a plate down with it.
+                Debug.LogError("[L7it] voidprobe " + tag + " threw: " + e);
             }
         }
 
@@ -340,6 +598,64 @@ namespace L7it
         // are not in the caster set, or he is outside the shadow distance of the cascade that covers
         // him, or the AO pass is doing something to the ground. One line per candidate, so the answer
         // is a number. Nothing here changes lighting.
+        // A camera placed at a point and aimed at a target, for asking "is there anything there" about a
+        // shape the collider dump found and the renderers did not. Same clearance rule as the fixed
+        // camera: if the lens is inside something it steps along the view axis and says how far.
+        IEnumerator LookShot(string plate, Vector3 pos, Vector3 target, float fov, int frame)
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                Debug.LogWarning("[L7it] lookshot " + plate + ": no camera");
+                yield break;
+            }
+            Vector3 dir = (target - pos).normalized;
+            float[] steps = new float[] { 0f, -0.25f, 0.25f, -0.5f, 0.5f, -1.0f, 1.0f };
+            Vector3 chosen = pos;
+            float offset = 0f;
+            bool clear = false;
+            for (int k = 0; k < steps.Length; k++)
+            {
+                chosen = pos + dir * steps[k];
+                offset = steps[k];
+                if (CamClear(chosen, dir)) { clear = true; break; }
+            }
+            cam.transform.position = chosen;
+            cam.transform.rotation = Quaternion.LookRotation((target - chosen).normalized, Vector3.up);
+            cam.fieldOfView = fov;
+
+            // What is actually at the target: every renderer within 2.5 m of it, and every collider.
+            int rends = 0, cols = 0;
+            var all = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                var r = all[i];
+                if (r == null || !r.enabled) continue;
+                if (Vector3.Distance(r.bounds.ClosestPoint(target), target) > 2.5f) continue;
+                Debug.Log("[L7it] lookshot " + plate + " nearRenderer " + r.name
+                          + " mat=" + (r.sharedMaterial == null ? "none" : r.sharedMaterial.name)
+                          + " centre=" + r.bounds.center.ToString("F2")
+                          + " size=" + r.bounds.size.ToString("F2"));
+                rends++;
+            }
+            var hits = Physics.OverlapSphere(target, 1.2f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                var hr = h.GetComponent<Renderer>();
+                Debug.Log("[L7it] lookshot " + plate + " collider " + h.name
+                          + " visible=" + (hr != null && hr.enabled)
+                          + " centre=" + h.bounds.center.ToString("F2")
+                          + " size=" + h.bounds.size.ToString("F2"));
+                cols++;
+            }
+            Debug.Log("[L7it] lookshot " + plate + " pos=" + chosen.ToString("F2")
+                      + " target=" + target.ToString("F2") + " moved=" + offset.ToString("F2")
+                      + " clear=" + clear + " renderersNearTarget=" + rends
+                      + " collidersNearTarget=" + cols);
+            yield return Shot(plate, frame);
+        }
+
         // Collision without geometry. The shadow probe found two of these: a collider named `col`
         // standing in the lane 2.35 m in front of the ground camera at 0.98 m height with no material,
         // and the same kind of thing under the player's feet. A collider with no renderer is something
