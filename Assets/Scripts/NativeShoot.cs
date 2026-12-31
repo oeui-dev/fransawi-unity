@@ -125,6 +125,7 @@ namespace L7it
             }
             Debug.Log("[L7it] native frames settled, camera=" + (Camera.main != null)
                       + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
+            InvisibleColliders();
             VoidProbe("05", -60f, -40f);
             yield return Shot("05-follow-walk", 3);
 
@@ -339,6 +340,40 @@ namespace L7it
         // are not in the caster set, or he is outside the shadow distance of the cascade that covers
         // him, or the AO pass is doing something to the ground. One line per candidate, so the answer
         // is a number. Nothing here changes lighting.
+        // Collision without geometry. The shadow probe found two of these: a collider named `col`
+        // standing in the lane 2.35 m in front of the ground camera at 0.98 m height with no material,
+        // and the same kind of thing under the player's feet. A collider with no renderer is something
+        // the walk can be stopped by, or stand on, that the player never sees. This counts them all.
+        static void InvisibleColliders()
+        {
+            var cols = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None);
+            int total = 0, hidden = 0;
+            for (int i = 0; i < cols.Length; i++)
+            {
+                var c = cols[i];
+                if (c == null) continue;
+                total++;
+                var r = c.GetComponent<Renderer>();
+                if (r != null && r.enabled) continue;
+                hidden++;
+                var b = c.bounds;
+                Debug.Log("[L7it] invisible " + hidden + " " + c.name
+                          + " type=" + c.GetType().Name
+                          + " on=" + c.gameObject.name
+                          + " layer=" + c.gameObject.layer
+                          + " centre=" + b.center.ToString("F2")
+                          + " size=" + b.size.ToString("F2")
+                          + " trigger=" + c.isTrigger
+                          + " parent=" + (c.transform.parent != null ? c.transform.parent.name : "root"));
+                if (hidden >= 200)
+                {
+                    Debug.Log("[L7it] invisible list capped at 200 of " + total + " colliders");
+                    break;
+                }
+            }
+            Debug.Log("[L7it] invisible total colliders=" + total + " withoutRenderer=" + hidden);
+        }
+
         // A fixed camera rather than the rig, for the frame the lighting agent scores against: the
         // transform the original 05 plate came from, (0, 2.268, -45.671), rot (18, 0, 0), fov 55. The
         // transform is set and the frame rendered in the same call, so LateUpdate never overwrites it.
