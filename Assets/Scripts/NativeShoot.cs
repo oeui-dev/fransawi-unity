@@ -588,6 +588,47 @@ namespace L7it
         // and average a box corner to nothing, so they are not used. Both sides of the lane are
         // measured. Two sources are reported separately and neither is a total: the snapshot (the built
         // world) and the live renderers (the cast, props and signs created outside the batch).
+        // Clip a triangle to the probe's window and return the area that survives. The window used to
+        // select whole meshes by bounds, which is why a 17.65 m stretch reported 8,732 m2: a wall that
+        // runs the length of the derb contributed every triangle it owns. A triangle is clipped against
+        // four planes and the surviving polygon's area is what counts. Clipping does not change a face
+        // normal, so the normal is still the original triangle's.
+        static List<Vector3> ClipPlane(List<Vector3> src, int axis, float value, bool keepAbove)
+        {
+            var outv = new List<Vector3>(src.Count + 2);
+            if (src.Count == 0) return outv;
+            for (int i = 0; i < src.Count; i++)
+            {
+                Vector3 p = src[i], q = src[(i + 1) % src.Count];
+                float dp = axis == 1 ? p.y : p.z;
+                float dq = axis == 1 ? q.y : q.z;
+                bool ip = keepAbove ? dp >= value : dp <= value;
+                bool iq = keepAbove ? dq >= value : dq <= value;
+                if (ip) outv.Add(p);
+                if (ip != iq)
+                {
+                    float t = (value - dp) / (dq - dp);
+                    outv.Add(p + (q - p) * t);
+                }
+            }
+            return outv;
+        }
+
+        static float ClipArea(Vector3 a, Vector3 b, Vector3 c, float zMin, float zMax, float minY)
+        {
+            var poly = new List<Vector3>(5);
+            poly.Add(a); poly.Add(b); poly.Add(c);
+            poly = ClipPlane(poly, 2, zMin, true);
+            poly = ClipPlane(poly, 2, zMax, false);
+            poly = ClipPlane(poly, 1, minY, true);
+            poly = ClipPlane(poly, 1, 12f, false);
+            if (poly.Count < 3) return 0f;
+            float sum = 0f;
+            for (int i = 1; i + 1 < poly.Count; i++)
+                sum += 0.5f * Vector3.Cross(poly[i] - poly[0], poly[i + 1] - poly[0]).magnitude;
+            return sum;
+        }
+
         static void VoidProbe(string tag, float zMin, float zMax, float minY = 0.2f)
         {
             float t0 = Time.realtimeSinceStartup;
@@ -672,7 +713,14 @@ namespace L7it
                                 Vector3 b2 = mtx.MultiplyPoint3x4(verts[t[i + 1]]);
                                 Vector3 c = mtx.MultiplyPoint3x4(verts[t[i + 2]]);
                                 Vector3 cr = Vector3.Cross(b2 - a, c - a);
-                                float ar = 0.5f * cr.magnitude;
+                                // A triangle wholly inside the window is its own area; only the ones
+                                // that straddle a plane are clipped, which is a few per mesh and keeps
+                                // the allocation off the hot path.
+                                bool inside = a.z >= zMin && b2.z >= zMin && c.z >= zMin
+                                           && a.z <= zMax && b2.z <= zMax && c.z <= zMax
+                                           && a.y >= minY && b2.y >= minY && c.y >= minY
+                                           && a.y <= 12f && b2.y <= 12f && c.y <= 12f;
+                                float ar = inside ? 0.5f * cr.magnitude : ClipArea(a, b2, c, zMin, zMax, minY);
                                 if (ar <= 1e-6f) continue;
                                 Vector3 n = cr.normalized;
                                 tris++;
@@ -770,7 +818,7 @@ namespace L7it
                           + " (right " + areaRight.ToString("F1") + ", left " + areaLeft.ToString("F1") + ")"
                           + ", up " + areaUp.ToString("F1") + ", down " + areaDown.ToString("F1")
                           + ", slanted " + areaSlant.ToString("F1")
-                          + " | " + ms.ToString("F0") + " ms");
+                          + " | " + ms.ToString("F0") + " ms, areas clipped to the window");
                 if (haveBounds)
                     Debug.Log("[L7it] voidprobe " + tag + " world bounds of the window: centre=" + bounds.center.ToString("F2")
                               + " size=" + bounds.size.ToString("F2"));
