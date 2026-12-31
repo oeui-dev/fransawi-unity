@@ -14,6 +14,11 @@ namespace L7it
         // framing and the walk can still be judged. `?capture=hero` keeps the full look and is the
         // only thing that may be shown as the game.
         public static int CapturePreset;            // 0 none, 1 fast, 2 hero, 3 lean
+
+        // The seed a capture run builds the world with, printed in the log beside every plate's boot.
+        // Fixed rather than random: two runs of the same commit must place the crowd and the props the
+        // same way, or a plate comparison measures the crowd instead of the change.
+        public const int WorldSeed = 20261231;
         public static bool CaptureFast { get { return CapturePreset == 1; } }
         // lean is the diagnostic: the derb, the player and the grade, and nothing else that costs a
         // frame. Build 53 shot plates at 4 to 20 s a frame; anything above 60 s and the capture's
@@ -103,6 +108,23 @@ namespace L7it
                       + " distance=" + QualitySettings.shadowDistance
                       + " aa=" + QualitySettings.antiAliasing
                       + " url=" + Application.absoluteURL);
+
+            // Determinism for captures. Unity's global RNG is seeded from the clock, so the same commit
+            // built twice puts the pedestrians, the traffic and the loose props in different places -
+            // and on 31 Dec a pale cart appearing between two plates moved the whole-frame median by
+            // 0.035, which is larger than the fill change those two runs were measuring. A capture run
+            // seeds the world and prints the seed, so two plates differ only by what was changed
+            // between them. An interactive run keeps the clock: a crowd that repeats exactly every
+            // time is a worse street to play in.
+            if (NativeShoot.Active)
+            {
+                Random.InitState(WorldSeed);
+                Debug.Log("[L7it] world seed " + WorldSeed + " applied (capture run, deterministic)");
+            }
+            else
+            {
+                Debug.Log("[L7it] world seed " + WorldSeed + " not applied (interactive run)");
+            }
 
             // camera first, so PlayerRig can find it
             var camGo = new GameObject("MainCamera");
