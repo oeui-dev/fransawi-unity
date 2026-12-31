@@ -8,8 +8,16 @@ name: native-capture
 #
 # Dispatch only. This job builds a Linux player, runs it under Xvfb on Mesa's llvmpipe, and uploads
 # whatever the player wrote. One frame at 1280x720 hero costs 143.9 s here, measured, so the player is
-# given 3000 s and the driver settles three frames and takes two plates rather than thirty and five. It commits nothing to the branch: a frame is published only after it
-# has been looked at, and never one showing an unclothed cast member.
+# given 5400 s by default and the driver settles three frames and takes its plates rather than thirty
+# and five. It commits nothing to the branch: a frame is published only after it has been looked at,
+# and never one showing an unclothed cast member.
+#
+# BEFORE YOU CLICK RUN, READ THE WALL CLOCK BOX. The dispatch dialog builds its form from the workflow
+# file on the branch selected in "Use workflow from", NOT from the branch the run will build. Left at
+# main, it pre-fills main's stale default - 900 s on 31 Dec - and submitting that kills the player
+# fifteen minutes in, which then reads as a timeout rather than as the wrong number. Switch the
+# selector to street3d first; the box should then read 5400. Two defaults disagreeing silently is the
+# same class of mistake as a click on fixed coordinates: it does the wrong thing without saying so.
 
 on:
   workflow_dispatch:
