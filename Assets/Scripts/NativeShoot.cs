@@ -344,6 +344,250 @@ namespace L7it
             return n.z >= 0f ? "+Z" : "-Z";
         }
 
+        // What the frame is actually made of, measured on the collision shell instead of on renderers.
+        //
+        // The street is static-batched at the end of World.Build - `StaticBatchingUtility.Combine(Root)`
+        // - so every MeshFilter under it hands back no mesh at runtime. A renderer walk therefore
+        // measures the cast and the shop signs and calls the result "the street", which is what the
+        // voidprobe did on 31 Dec: 14.7 m2 of "right-hand surface" that was one coat, one shirt, a body
+        // mesh and two decals.
+        //
+        // Physics does not batch. The walls, the ground, the kerb and the stair boxes all carry
+        // colliders, so a grid of rays over the plate's own camera returns a hit point, a normal and a
+        // distance per cell, and the cell's area comes from intersecting the four corner rays with the
+        // hit plane - exact on a flat face, and it is the area the frame actually shows.
+        //
+        // Two numbers, reported separately and neither called a total: this one is the collision shell,
+        // the renderer walk is the cast and props. Colliders cover walls, ground, kerb and stairs; they
+        // do not cover every prop, and a prop without a collider is invisible here.
+        static Vector3 PlaneHit(Camera cam, float px, float py, Vector3 p0, Vector3 n)
+        {
+            var r = cam.ScreenPointToRay(new Vector3(px, py, 0f));
+            float den = Vector3.Dot(r.direction, n);
+            if (Mathf.Abs(den) < 1e-5f) return new Vector3(float.NaN, float.NaN, float.NaN);
+            float t = Vector3.Dot(p0 - r.origin, n) / den;
+            if (t <= 0f) return new Vector3(float.NaN, float.NaN, float.NaN);
+            return r.origin + r.direction * t;
+        }
+
+        static bool IsCastCollider(Collider c)
+        {
+            if (c == null) return false;
+            if (c.GetComponentInParent<PlayerRig>() != null) return true;
+            if (c is CharacterController) return true;
+            var t = c.transform;
+            for (int i = 0; i < 6 && t != null; i++)
+            {
+                var n = t.name.ToLowerInvariant();
+                if (n.Contains("cast") || n.Contains("fatima") || n.Contains("oued")
+                    || n.Contains("salma") || n.Contains("joundy") || n.Contains("bennis")
+                    || n.Contains("omar") || n.Contains("larbi")) return true;
+                t = t.parent;
+            }
+            return false;
+        }
+
+        static void SurfaceProbe(string plate, Camera cam)
+        {
+            if (cam == null) return;
+            try
+            {
+                const int gw = 64, gh = 36;
+                const float maxDist = 300f;
+                float t0 = Time.realtimeSinceStartup;
+
+                var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+                Light dir = null;
+                for (int i = 0; i < lights.Length; i++)
+                    if (lights[i] != null && lights[i].type == LightType.Directional && lights[i].enabled)
+                        if (dir == null || lights[i].intensity > dir.intensity) dir = lights[i];
+                var candName = new List<string>();
+                var candDir = new List<Vector3>();
+                if (dir != null) { candName.Add("sun"); candDir.Add(-dir.transform.forward); }
+                float[] yaws = { 45f, 90f, 135f, 225f };
+                for (int i = 0; i < yaws.Length; i++)
+                {
+                    candName.Add("fill" + yaws[i].ToString("F0"));
+                    candDir.Add(-(Quaternion.Euler(4f, yaws[i], 0f) * Vector3.forward));
+                }
+                Light facLight = null;
+                for (int i = 0; i < lights.Length; i++)
+                    if (lights[i] != null && lights[i].name.ToLowerInvariant().Contains("facade"))
+                        if (facLight == null || lights[i].intensity > facLight.intensity) facLight = lights[i];
+                int facIdx = -1;
+                if (facLight != null)
+                {
+                    facIdx = candDir.Count;
+                    candName.Add("facade-actual");
+                    candDir.Add(-facLight.transform.forward);
+                }
+                int nc = candDir.Count;
+                var candArea = new float[nc];
+                var candRight = new float[nc];
+                var candLeft = new float[nc];
+
+                float area = 0f, right = 0f, left = 0f, blackArea = 0f;
+                var secR = new float[8];
+                var secL = new float[8];
+                Vector3 sumN = Vector3.zero, sumBlack = Vector3.zero;
+                int hits = 0, sky = 0, cast = 0, edge = 0;
+                var names = new Dictionary<string, float>();
+                var areas = new List<KeyValuePair<float, string>>();
+
+                for (int gy2 = 0; gy2 < gh; gy2++)
+                {
+                    for (int gx = 0; gx < gw; gx++)
+                    {
+                        float px = (gx + 0.5f) * W / gw, py = (gy2 + 0.5f) * H / gh;
+                        var ray = cam.ScreenPointToRay(new Vector3(px, py, 0f));
+                        RaycastHit hit;
+                        if (!Physics.Raycast(ray, out hit, maxDist, ~0, QueryTriggerInteraction.Ignore)) { sky++; continue; }
+                        if (IsCastCollider(hit.collider)) { cast++; continue; }
+                        hits++;
+                        Vector3 n = hit.normal;
+                        Vector3 p0 = hit.point;
+                        Vector3 a = PlaneHit(cam, gx * W / (float)gw, gy2 * H / (float)gh, p0, n);
+                        Vector3 b = PlaneHit(cam, (gx + 1) * W / (float)gw, gy2 * H / (float)gh, p0, n);
+                        Vector3 c = PlaneHit(cam, (gx + 1) * W / (float)gw, (gy2 + 1) * H / (float)gh, p0, n);
+                        Vector3 d = PlaneHit(cam, gx * W / (float)gw, (gy2 + 1) * H / (float)gh, p0, n);
+                        float ar = 0.5f * Vector3.Cross(b - a, c - a).magnitude
+                                 + 0.5f * Vector3.Cross(c - a, d - a).magnitude;
+                        if (float.IsNaN(ar) || float.IsInfinity(ar) || ar > 200f) { edge++; ar = 0f; }
+                        area += ar;
+                        sumN += n * ar;
+                        int sec = SectorOf(n);
+                        if (hit.point.x >= 0f) { right += ar; secR[sec] += ar; }
+                        else { left += ar; secL[sec] += ar; }
+                        for (int k = 0; k < nc; k++)
+                            if (Vector3.Dot(n, candDir[k]) > 0.5f)
+                            {
+                                candArea[k] += ar;
+                                if (hit.point.x >= 0f) candRight[k] += ar; else candLeft[k] += ar;
+                            }
+                        var rend = hit.collider.GetComponent<Renderer>();
+                        float lum = AlbedoLuma(rend != null ? rend.sharedMaterial : null);
+                        if (lum < 0.12f) { blackArea += ar; sumBlack += n * ar; }
+                        string nm = hit.collider.name;
+                        if (names.ContainsKey(nm)) names[nm] += ar; else names[nm] = ar;
+                    }
+                }
+
+                float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+                Debug.Log("[L7it] shellprobe " + plate + " cam=" + cam.transform.position.ToString("F2")
+                          + " rot=" + cam.transform.eulerAngles.ToString("F0")
+                          + " fov=" + cam.fieldOfView.ToString("F1")
+                          + " grid " + gw + "x" + gh + " rays, " + maxDist.ToString("F0") + " m: hits=" + hits
+                          + " cast=" + cast + " sky=" + sky + " edge=" + edge
+                          + " | collision-shell area " + area.ToString("F1") + " m2 (right " + right.ToString("F1")
+                          + ", left " + left.ToString("F1") + ") | " + ms.ToString("F0") + " ms");
+                for (int k = 0; k < 8; k++)
+                {
+                    float tot = secR[k] + secL[k];
+                    if (tot <= 0f) continue;
+                    Debug.Log("[L7it] shellprobe " + plate + " sector " + (k * 45) + ".." + (k * 45 + 45) + " deg ("
+                              + SectorName[k] + "): right " + secR[k].ToString("F1") + " m2, left "
+                              + secL[k].ToString("F1") + " m2, total " + tot.ToString("F1") + " m2"
+                              + (area > 0f ? " " + (100f * tot / area).ToString("F1") + "% of shell" : ""));
+                }
+                for (int k = 0; k < nc; k++)
+                    Debug.Log("[L7it] shellprobe " + plate + " candidate " + candName[k]
+                              + " toward=" + candDir[k].ToString("F2")
+                              + " area=" + candArea[k].ToString("F1") + " m2"
+                              + (area > 0f ? " (" + (100f * candArea[k] / area).ToString("F1") + "% of shell)" : "")
+                              + " right " + candRight[k].ToString("F1") + " left " + candLeft[k].ToString("F1"));
+                int fi = facIdx >= 0 ? facIdx : 2;
+                Debug.Log("[L7it] shellprobe " + plate + " FACADE FILL "
+                          + (facLight != null ? "yaw=" + facLight.transform.eulerAngles.y.ToString("F1")
+                              + " intensity=" + facLight.intensity.ToString("F2") : "yaw=90 (no FacadeLight)")
+                          + ": of " + right.ToString("F1") + " m2 of right-hand shell, "
+                          + candRight[fi].ToString("F1") + " m2 faces within 60 degrees of the facade fill"
+                          + (right > 0f ? " (" + (100f * candRight[fi] / right).ToString("F1") + "%)" : "")
+                          + "; left-hand " + candLeft[fi].ToString("F1") + " m2 of " + left.ToString("F1")
+                          + (left > 0f ? " (" + (100f * candLeft[fi] / left).ToString("F1") + "%)" : ""));
+                Vector3 mean = sumN.sqrMagnitude > 1e-6f ? sumN.normalized : Vector3.zero;
+                Vector3 meanB = sumBlack.sqrMagnitude > 1e-6f ? sumBlack.normalized : Vector3.zero;
+                Debug.Log("[L7it] shellprobe " + plate + " mean normal area-weighted=" + mean.ToString("F2")
+                          + " dominant=" + AxisName(mean));
+                Debug.Log("[L7it] shellprobe " + plate + " black albedo<0.12: " + blackArea.ToString("F1")
+                          + " m2 of " + area.ToString("F1")
+                          + (area > 0f ? " (" + (100f * blackArea / area).ToString("F1") + "%)" : "")
+                          + ", mean facing=" + meanB.ToString("F2") + " dominant=" + AxisName(meanB));
+                foreach (var kv in names) areas.Add(new KeyValuePair<float, string>(kv.Value, kv.Key));
+                areas.Sort((x, y2) => y2.Key.CompareTo(x.Key));
+                string top = "";
+                for (int i = 0; i < areas.Count && i < 8; i++)
+                    top += (i > 0 ? ", " : "") + areas[i].Value + " " + areas[i].Key.ToString("F1") + " m2";
+                Debug.Log("[L7it] shellprobe " + plate + " colliders=" + names.Count + " top: " + top);
+            }
+            catch (Exception e)
+            {
+                // A probe must never be able to take a plate down with it.
+                Debug.LogError("[L7it] shellprobe " + plate + " threw: " + e);
+            }
+        }
+
+        // The world is one static batch by the time any probe can run: World.Build ends with
+        // StaticBatchingUtility.Combine(Root), and after that every MeshFilter under the street hands
+        // back no mesh at all. A renderer walk therefore measures the cast and the shop signs and calls
+        // the result "the street" - on 31 Dec, 14.7 m2 of "right-hand surface" that was one coat, one
+        // shirt, a body mesh and two decals. So the geometry is photographed on the way past: mesh,
+        // world matrix and materials for every MeshFilter under the street root, taken one line before
+        // the combine, and the probe walks that list instead of the scene graph.
+        public struct MeshSnap
+        {
+            public Mesh mesh;
+            public Matrix4x4 mtx;
+            public Material[] mats;
+            public string name;
+        }
+        public static readonly List<MeshSnap> SnapMeshes = new List<MeshSnap>();
+
+        public static void SnapshotWorld(Transform root)
+        {
+            SnapMeshes.Clear();
+            if (root == null)
+            {
+                Debug.LogWarning("[L7it] mesh snapshot: no street root to photograph");
+                return;
+            }
+            var mfs = root.GetComponentsInChildren<MeshFilter>(true);
+            int noMesh = 0;
+            long verts = 0;
+            for (int i = 0; i < mfs.Length; i++)
+            {
+                var mf = mfs[i];
+                if (mf == null || mf.sharedMesh == null) { noMesh++; continue; }
+                var r = mf.GetComponent<Renderer>();
+                var sn = new MeshSnap();
+                sn.mesh = mf.sharedMesh;
+                sn.mtx = mf.transform.localToWorldMatrix;
+                sn.mats = r != null ? r.sharedMaterials : null;
+                sn.name = mf.gameObject.name;
+                SnapMeshes.Add(sn);
+                verts += mf.sharedMesh.vertexCount;
+            }
+            Debug.Log("[L7it] mesh snapshot before the batch: " + SnapMeshes.Count + " meshes, " + verts
+                      + " vertices, " + noMesh + " MeshFilters with no mesh, root=" + root.name);
+        }
+
+        // What is in the street in the window a plate looks at, measured as AREA.
+        //
+        // Rewritten twice on 31 Dec. The first version counted renderers, and one wall is one renderer
+        // while one pebble is one, so its counts said nothing about how much of the frame was affected;
+        // it also dotted every surface with Vector3.left, the guess that the shopfronts face -X, so its
+        // "turned away from the sun" number was the same number for every surface in the band.
+        //
+        // The second version measured area, and its numbers were void for a reason nobody could see
+        // from the output: World.Build ends with StaticBatchingUtility.Combine(Root), and after that
+        // every MeshFilter under the street hands back no mesh. So the walk measured the cast - 14.7 m2
+        // of "right-hand surface" that was one coat, one shirt, a body mesh and two decals - and called
+        // it the street. The fix is a snapshot taken one line before the combine, in SnapshotWorld.
+        //
+        // Everything below is triangle area in square metres, world space, weighted by the true face
+        // normal taken from the mesh: area x face normal, accumulated. Vertex normals are smooth-shaded
+        // and average a box corner to nothing, so they are not used. Both sides of the lane are
+        // measured. Two sources are reported separately and neither is a total: the snapshot (the built
+        // world) and the live renderers (the cast, props and signs created outside the batch).
         static void VoidProbe(string tag, float zMin, float zMax, float minY = 0.2f)
         {
             float t0 = Time.realtimeSinceStartup;
@@ -355,10 +599,6 @@ namespace L7it
                     if (lights[i] != null && lights[i].type == LightType.Directional && lights[i].enabled)
                         if (dir == null || lights[i].intensity > dir.intensity) dir = lights[i];
 
-                // The candidates the spec names, each written as the direction FROM the surface TOWARD
-                // the light, so dot > 0.5 means "faces within 60 degrees of it" for every one of them.
-                // The fill yaws are built exactly the way CinematicLook builds the facade light -
-                // Euler(4, yaw, 0), forward pointing into the street - so the numbers match the build.
                 var candName = new List<string>();
                 var candDir = new List<Vector3>();
                 if (dir != null) { candName.Add("sun"); candDir.Add(-dir.transform.forward); }
@@ -368,8 +608,6 @@ namespace L7it
                     candName.Add("fill" + yaws[i].ToString("F0"));
                     candDir.Add(-(Quaternion.Euler(4f, yaws[i], 0f) * Vector3.forward));
                 }
-                // The fill as it actually is in the build, if it is there, so the headline number is
-                // about the light that is in the scene and not about a yaw on a grid.
                 int facadeCand = -1;
                 Light facLight = null;
                 for (int i = 0; i < lights.Length; i++)
@@ -399,8 +637,105 @@ namespace L7it
                 Bounds bounds = new Bounds();
                 var rows = new List<KeyValuePair<float, string>>();
                 int meshes = 0, noMesh = 0, skinned = 0, tris = 0, offCount = 0;
+                int snapUsed = 0, liveUsed = 0;
                 const int triBudget = 3000000;
 
+                // One mesh, one world matrix, one material set. Shared by the snapshot walk and the live
+                // renderer walk so the two sources are measured by the same arithmetic.
+                Action<Mesh, Matrix4x4, Material[], string, Bounds, string> Accumulate =
+                    (mesh, mtx, mats, nm, b, src) =>
+                    {
+                        if (mesh == null || tris > triBudget) return;
+                        var verts = mesh.vertices;
+                        if (verts == null || verts.Length < 3) { noMesh++; return; }
+                        int sub = mesh.subMeshCount;
+                        if (sub < 1) { noMesh++; return; }
+                        meshes++;
+                        if (!haveBounds) { bounds = b; haveBounds = true; }
+                        else bounds.Encapsulate(b);
+
+                        float meshArea = 0f;
+                        Vector3 meshSum = Vector3.zero;
+                        float meshLum = 1f;
+                        bool meshBlack = false;
+                        for (int s = 0; s < sub; s++)
+                        {
+                            var mat = (mats != null && mats.Length > 0) ? mats[Mathf.Min(s, mats.Length - 1)] : null;
+                            float lum = AlbedoLuma(mat);
+                            if (s == 0) meshLum = lum;
+                            bool black = lum < 0.12f;
+                            if (black) meshBlack = true;
+                            var t = mesh.GetTriangles(s);
+                            for (int i = 0; i + 2 < t.Length; i += 3)
+                            {
+                                Vector3 a = mtx.MultiplyPoint3x4(verts[t[i]]);
+                                Vector3 b2 = mtx.MultiplyPoint3x4(verts[t[i + 1]]);
+                                Vector3 c = mtx.MultiplyPoint3x4(verts[t[i + 2]]);
+                                Vector3 cr = Vector3.Cross(b2 - a, c - a);
+                                float ar = 0.5f * cr.magnitude;
+                                if (ar <= 1e-6f) continue;
+                                Vector3 n = cr.normalized;
+                                tris++;
+                                areaAll += ar;
+                                sumAll += n * ar;
+                                float horiz = Mathf.Sqrt(n.x * n.x + n.z * n.z);
+                                float cx = (a.x + b2.x + c.x) / 3f;
+                                if (horiz >= 0.70f)
+                                {
+                                    areaStreet += ar;
+                                    sumStreet += n * ar;
+                                    int sec = SectorOf(n);
+                                    if (cx >= 0f) { areaRight += ar; sectorRight[sec] += ar; }
+                                    else { areaLeft += ar; sectorLeft[sec] += ar; }
+                                    if (black)
+                                    {
+                                        areaBlackStreet += ar;
+                                        sumBlack += n * ar;
+                                        if (cx >= 0f) blackRight[sec] += ar; else blackLeft[sec] += ar;
+                                    }
+                                }
+                                else if (n.y > 0.7f) areaUp += ar;
+                                else if (n.y < -0.7f) areaDown += ar;
+                                else areaSlant += ar;
+                                if (black) areaBlack += ar;
+                                for (int k = 0; k < nc; k++)
+                                    if (Vector3.Dot(n, candDir[k]) > 0.5f)
+                                    {
+                                        candArea[k] += ar;
+                                        if (cx >= 0f) candRight[k] += ar; else candLeft[k] += ar;
+                                    }
+                                meshArea += ar;
+                                meshSum += n * ar;
+                            }
+                        }
+                        Vector3 mn = meshSum.sqrMagnitude > 1e-6f ? meshSum.normalized : Vector3.zero;
+                        string matName = (mats != null && mats.Length > 0 && mats[0] != null) ? mats[0].name : "null";
+                        rows.Add(new KeyValuePair<float, string>(meshArea,
+                            "[L7it] voidprobe " + tag + " surf " + src + " " + nm
+                            + " mat=" + matName + " lum=" + meshLum.ToString("F2")
+                            + (meshBlack ? " BLACK" : "")
+                            + " subs=" + sub
+                            + " centre=" + b.center.ToString("F1")
+                            + " size=" + b.size.ToString("F1")
+                            + " area=" + meshArea.ToString("F1") + " m2"
+                            + " normal=" + mn.ToString("F2")));
+                    };
+
+                // Source one: the built world, photographed before the batch swallowed it.
+                for (int si = 0; si < SnapMeshes.Count; si++)
+                {
+                    var sn = SnapMeshes[si];
+                    if (sn.mesh == null) continue;
+                    Bounds sb = sn.mesh.bounds;
+                    sb = new Bounds(sn.mtx.MultiplyPoint3x4(sb.center), Vector3.Scale(sb.size, sn.mtx.lossyScale));
+                    if (sb.max.z < zMin || sb.min.z > zMax) continue;
+                    if (sb.max.y < minY || sb.min.y > 12f) continue;
+                    Accumulate(sn.mesh, sn.mtx, sn.mats, sn.name, sb, "snap");
+                    snapUsed++;
+                }
+
+                // Source two: the live scene graph, which is the cast, the props and the signs - they
+                // are parented outside the batch on purpose, so they still have meshes.
                 var rends = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
                 for (int ri = 0; ri < rends.Length; ri++)
                 {
@@ -421,90 +756,15 @@ namespace L7it
                         if (sk != null) { mesh = sk.sharedMesh; skinned++; }
                     }
                     if (mesh == null) { noMesh++; continue; }
-                    var verts = mesh.vertices;
-                    if (verts == null || verts.Length < 3) { noMesh++; continue; }
-
-                    if (mesh.subMeshCount < 1) { noMesh++; continue; }
-                    var mtx = r.transform.localToWorldMatrix;
-                    var mats = r.sharedMaterials;
-                    int sub = mesh.subMeshCount;
-                    meshes++;
-                    if (!haveBounds) { bounds = b; haveBounds = true; }
-                    else bounds.Encapsulate(b);
-
-                    float meshArea = 0f;
-                    Vector3 meshSum = Vector3.zero;
-                    float meshLum = 1f;
-                    bool meshBlack = false;
-                    for (int s = 0; s < sub; s++)
-                    {
-                        var mat = (mats != null && mats.Length > 0) ? mats[Mathf.Min(s, mats.Length - 1)] : r.sharedMaterial;
-                        float lum = AlbedoLuma(mat);
-                        if (s == 0) meshLum = lum;
-                        bool black = lum < 0.12f;
-                        if (black) meshBlack = true;
-                        var t = mesh.GetTriangles(s);
-                        for (int i = 0; i + 2 < t.Length; i += 3)
-                        {
-                            Vector3 a = mtx.MultiplyPoint3x4(verts[t[i]]);
-                            Vector3 b2 = mtx.MultiplyPoint3x4(verts[t[i + 1]]);
-                            Vector3 c = mtx.MultiplyPoint3x4(verts[t[i + 2]]);
-                            Vector3 cr = Vector3.Cross(b2 - a, c - a);
-                            float ar = 0.5f * cr.magnitude;
-                            if (ar <= 1e-6f) continue;
-                            Vector3 n = cr.normalized;
-                            tris++;
-                            areaAll += ar;
-                            sumAll += n * ar;
-                            float horiz = Mathf.Sqrt(n.x * n.x + n.z * n.z);
-                            float cx = (a.x + b2.x + c.x) / 3f;
-                            if (horiz >= 0.70f)
-                            {
-                                areaStreet += ar;
-                                sumStreet += n * ar;
-                                int sec = SectorOf(n);
-                                if (cx >= 0f) { areaRight += ar; sectorRight[sec] += ar; }
-                                else { areaLeft += ar; sectorLeft[sec] += ar; }
-                                if (black)
-                                {
-                                    areaBlackStreet += ar;
-                                    sumBlack += n * ar;
-                                    if (cx >= 0f) blackRight[sec] += ar; else blackLeft[sec] += ar;
-                                }
-                            }
-                            else if (n.y > 0.7f) areaUp += ar;
-                            else if (n.y < -0.7f) areaDown += ar;
-                            else areaSlant += ar;
-                            if (black) areaBlack += ar;
-                            for (int k = 0; k < nc; k++)
-                                if (Vector3.Dot(n, candDir[k]) > 0.5f)
-                                {
-                                    candArea[k] += ar;
-                                    if (cx >= 0f) candRight[k] += ar; else candLeft[k] += ar;
-                                }
-                            meshArea += ar;
-                            meshSum += n * ar;
-                        }
-                    }
-                    Vector3 mn = meshSum.sqrMagnitude > 1e-6f ? meshSum.normalized : Vector3.zero;
-                    string matName = (mats != null && mats.Length > 0 && mats[0] != null) ? mats[0].name
-                                   : (r.sharedMaterial != null ? r.sharedMaterial.name : "null");
-                    rows.Add(new KeyValuePair<float, string>(meshArea,
-                        "[L7it] voidprobe " + tag + " surf " + r.name
-                        + " mat=" + matName + " lum=" + meshLum.ToString("F2")
-                        + (meshBlack ? " BLACK" : "")
-                        + " subs=" + sub
-                        + " shadow=" + r.shadowCastingMode
-                        + " centre=" + b.center.ToString("F1")
-                        + " size=" + b.size.ToString("F1")
-                        + " area=" + meshArea.ToString("F1") + " m2"
-                        + " normal=" + mn.ToString("F2")));
+                    Accumulate(mesh, r.transform.localToWorldMatrix, r.sharedMaterials, r.name, b, "live");
+                    liveUsed++;
                 }
 
                 float ms = (Time.realtimeSinceStartup - t0) * 1000f;
                 Debug.Log("[L7it] voidprobe " + tag + " window z " + zMin.ToString("F0") + ".." + zMax.ToString("F0")
-                          + " y>=" + minY.ToString("F1") + " both sides: " + meshes + " meshes, " + tris + " triangles, "
-                          + noMesh + " with no mesh, " + offCount + " switched off and not counted, " + skinned + " skinned (bind pose)"
+                          + " y>=" + minY.ToString("F1") + " both sides: snapshot " + SnapMeshes.Count + " meshes ("
+                          + snapUsed + " in the window), live " + liveUsed + " renderers, " + tris + " triangles, "
+                          + noMesh + " with no mesh, " + offCount + " switched off, " + skinned + " skinned (bind pose)"
                           + " | total " + areaAll.ToString("F1") + " m2"
                           + ", street-facing " + areaStreet.ToString("F1") + " m2"
                           + " (right " + areaRight.ToString("F1") + ", left " + areaLeft.ToString("F1") + ")"
@@ -543,15 +803,13 @@ namespace L7it
                     ? ("yaw=" + facLight.transform.eulerAngles.y.ToString("F1")
                        + " intensity=" + facLight.intensity.ToString("F2") + " on=" + facLight.enabled)
                     : "yaw=90 (no FacadeLight found, using the candidate)";
-                float facRightArea = candRight[fi], facLeftArea = candLeft[fi], facArea = candArea[fi];
-                Vector3 facToward = candDir[fi];
-                Debug.Log("[L7it] voidprobe " + tag + " FACADE FILL " + facDesc + " toward=" + facToward.ToString("F2")
+                Debug.Log("[L7it] voidprobe " + tag + " FACADE FILL " + facDesc + " toward=" + candDir[fi].ToString("F2")
                           + ": of " + areaRight.ToString("F1") + " m2 of right-hand surface, "
-                          + facRightArea.ToString("F1") + " m2 faces within 60 degrees of the facade fill"
-                          + (areaRight > 0f ? " (" + (100f * facRightArea / areaRight).ToString("F1") + "%)" : "")
-                          + "; left-hand " + facLeftArea.ToString("F1") + " m2 of " + areaLeft.ToString("F1")
-                          + (areaLeft > 0f ? " (" + (100f * facLeftArea / areaLeft).ToString("F1") + "%)" : "")
-                          + "; whole street " + facArea.ToString("F1") + " m2 of " + areaStreet.ToString("F1"));
+                          + candRight[fi].ToString("F1") + " m2 faces within 60 degrees of the facade fill"
+                          + (areaRight > 0f ? " (" + (100f * candRight[fi] / areaRight).ToString("F1") + "%)" : "")
+                          + "; left-hand " + candLeft[fi].ToString("F1") + " m2 of " + areaLeft.ToString("F1")
+                          + (areaLeft > 0f ? " (" + (100f * candLeft[fi] / areaLeft).ToString("F1") + "%)" : "")
+                          + "; whole street " + candArea[fi].ToString("F1") + " m2 of " + areaStreet.ToString("F1"));
 
                 Vector3 meanStreet = sumStreet.sqrMagnitude > 1e-6f ? sumStreet.normalized : Vector3.zero;
                 Vector3 meanAll = sumAll.sqrMagnitude > 1e-6f ? sumAll.normalized : Vector3.zero;
@@ -575,8 +833,8 @@ namespace L7it
                 }
 
                 rows.Sort((x, y2) => y2.Key.CompareTo(x.Key));
-                for (int i = 0; i < rows.Count; i++) Debug.Log(rows[i].Value);
-                Debug.Log("[L7it] voidprobe " + tag + " done, " + rows.Count + " surfaces listed, "
+                for (int i = 0; i < rows.Count && i < 40; i++) Debug.Log(rows[i].Value);
+                Debug.Log("[L7it] voidprobe " + tag + " done, " + rows.Count + " surfaces, top 40 listed, "
                           + (Time.realtimeSinceStartup - t0).ToString("F2") + " s");
             }
             catch (Exception e)
@@ -586,10 +844,6 @@ namespace L7it
             }
         }
 
-        // What the player's feet are actually resting on, and whether that is the pavement. The
-        // framing line prints the root height, which is not the same number: on run 52732432922 the
-        // root read 0.000 against a ground of 0.160 and there was no way to tell from the log
-        // whether he was standing on the pavement, sunk into it, or mid-bob.
         static float GroundUnder(PlayerRig rig)
         {
             if (rig == null) return float.NaN;
@@ -1028,6 +1282,10 @@ namespace L7it
             // after the render and the first plate would come back with no buffer beside it.
             var aoPost = cam.GetComponent<CinePostEffect>();
             if (aoPost != null) aoPost.KeepAO = true;
+            // The frame's own measurement, on the plate's camera, before the render: the collision
+            // shell in square metres by facing, which is the number the renderer walk cannot give
+            // because the street is one static batch.
+            SurfaceProbe(plate, cam);
 
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 1;
