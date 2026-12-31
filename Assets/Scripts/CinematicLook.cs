@@ -281,13 +281,14 @@ namespace L7it
         }
 
         // Post settings that do not change with the hour.
-        // 0.080, not 0.050. The shader applies this as max(c, film) after the contrast, and then the
-        // vignette multiplies the result by as little as 0.72 at the frame edge, so the floor a pixel
-        // can actually reach is 0.050 x 0.72 = 0.036 - and with grain it measured p05 0.027 and 9.9%
-        // of the crop under 0.05 on build 42's 05-ground-centre, against the reference photograph's
-        // p05 0.219 and 0.0%. At 0.080 the vignetted corner floor is 0.058, the smallest lift that
-        // clears 0.05 there; the reference's own p1 of 0.131 is a later part, not this one.
-        public float Lift = 0.080f;
+        // 0.050, down from 0.080. 0.080 was chosen because the vignette multiplies the floor by as
+        // little as 0.72 at the frame edge, so 0.080 gave a corner floor of 0.058 that cleared 0.05;
+        // at 0.050 that corner reads 0.036 and the darkest values go under 0.05 again, as they did on
+        // build 42 (p05 0.027, 9.9% under 0.05). Taken anyway: the floor is max(c, film) after the
+        // contrast, so everything under 0.1441 pre-contrast becomes one flat value, and a third of
+        // the shopfront shade was pinned there with no detail to give back. Gradient in the shade is
+        // bought with the black point. If the corners go to mud, raise the lift; do not re-clamp.
+        public float Lift = 0.050f;
         public Color MidWarm = new Color(1.06f, 1.00f, 0.93f);
         public float MidWarmAmount = 0.35f;
         // The user's Color Adjustments: contrast 18, saturation 12, on a -100..100 scale, expressed as
