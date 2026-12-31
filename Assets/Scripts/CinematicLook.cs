@@ -310,12 +310,17 @@ namespace L7it
         // conversion is weight x 0.29: his 0.12 became 0.035, and the revised 0.1 becomes 0.029.
         public float Grain = 0.029f;
         public float Shoulder = 1.0f;
-        // Filament's AmbientOcclusionOptions defaults: radius 0.3 m, intensity 1.0, half resolution.
+        // Contact occlusion at shoe scale. The sample ring has to be about the size of the thing that
+        // meets the ground, or the samples land past it and the crease stays clean. Bias moves with the
+        // radius: the plane test divides by bias, so a tight ring with a wide bias returns nothing.
+        // At 0.30 the ring was 0.56 m wide and 0.31 m tall, which in a lane this narrow found geometry
+        // behind almost every pixel and laid a 1.7-3.4% veil over 95% of the frame (measured mean
+        // 0.959). A veil is not contact: it takes contrast out of everything evenly and seats nothing.
         public float AOAmount = 1.0f;
-        public float AORadius = 0.30f;
-        public float AOBias = 0.03f;
-        public float AOContactRadius = 0.10f;
-        public float AOContact = 0.85f;
+        public float AORadius = 0.12f;
+        public float AOBias = 0.010f;
+        public float AOContactRadius = 0.035f;
+        public float AOContact = 1.0f;
         public float BloomAmount = 0.25f;         // the user's spec
         public float BloomThreshold = 0.9f;
         public float ShaftStrength = 0.55f;
