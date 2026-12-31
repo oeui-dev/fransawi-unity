@@ -265,6 +265,13 @@ namespace L7it
         // The world is built from B.Box, which strips the primitive's collider. That left the whole
         // street without a surface to hit: FootIK's rays found nothing, so both feet planted at a
         // fixed height and every clip floated one foot and buried the other on a slope.
+        //
+        // The facade layer is the exception and it is now Solid: every wall panel drawn on the visible
+        // plane at fx carries a collider the size of the panel it drew, so the street's edge is where
+        // the picture says it is. Before this the only left-side wall collider was the Dar's at
+        // x -9.10, six metres behind a facade with no collider at all, and the shell probe fired 2,304
+        // rays from the lane and 555 of them hit nothing. Openings stay open because the colliders are
+        // per panel: a doorway is a gap in the panels, not a hole cut in one.
         GameObject Solid(Transform parent, Material mat, Vector3 pos, Vector3 size)
         {
             var go = B.Box(parent, mat, pos, size);
@@ -359,7 +366,7 @@ namespace L7it
                     float bw = bayW - pier;
                     BuildGroundFloor(side, bz0, bw, groundH, wall);
                     if (b < bays - 1)
-                        B.Box(Root, wall, new Vector3(fx, groundH * 0.5f, z0 + (b + 1) * bayW),
+                        Solid(Root, wall, new Vector3(fx, groundH * 0.5f, z0 + (b + 1) * bayW),
                             new Vector3(reveal, groundH, pier));
                 }
                 Debug.Log("[L7it] bays side=" + side + " z=" + z0.ToString("F1") + " w=" + w.ToString("F1")
@@ -380,9 +387,9 @@ namespace L7it
                 float y1 = y0 + floorH;
 
                 // spandrel under the windows and lintel above them
-                B.Box(Root, wall, new Vector3(fx, (y0 + wy0) * 0.5f, z0 + w * 0.5f),
+                Solid(Root, wall, new Vector3(fx, (y0 + wy0) * 0.5f, z0 + w * 0.5f),
                     new Vector3(reveal, wy0 - y0, w));
-                B.Box(Root, wall, new Vector3(fx, (wy1 + y1) * 0.5f, z0 + w * 0.5f),
+                Solid(Root, wall, new Vector3(fx, (wy1 + y1) * 0.5f, z0 + w * 0.5f),
                     new Vector3(reveal, y1 - wy1, w));
 
                 // piers between the openings
@@ -393,7 +400,7 @@ namespace L7it
                     float a = zc - winW * 0.5f;
                     float b = zc + winW * 0.5f;
                     if (a > cursor + 0.001f)
-                        B.Box(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + a) * 0.5f),
+                        Solid(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + a) * 0.5f),
                             new Vector3(reveal, winH, a - cursor));
                     cursor = b;
 
@@ -405,12 +412,12 @@ namespace L7it
                     const float revD = 0.30f;                      // 30 cm deep, in the 40 cm the spec allows
                     float revX = side * (FacadeX + reveal + revD * 0.5f);
                     // two jambs, each catching a different amount of sky - this is the point
-                    B.Box(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc - winW * 0.5f - 0.04f),
+                    Solid(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc - winW * 0.5f - 0.04f),
                         new Vector3(revD, winH, 0.08f));
-                    B.Box(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc + winW * 0.5f + 0.04f),
+                    Solid(Root, wall, new Vector3(revX, wy0 + winH * 0.5f, zc + winW * 0.5f + 0.04f),
                         new Vector3(revD, winH, 0.08f));
                     // the head, in shadow all day
-                    B.Box(Root, wall, new Vector3(revX, wy1 + 0.04f, zc), new Vector3(revD, 0.08f, winW + 0.16f));
+                    Solid(Root, wall, new Vector3(revX, wy1 + 0.04f, zc), new Vector3(revD, 0.08f, winW + 0.16f));
                     // the sill, catching the sky and throwing it back up at the head
                     B.Box(Root, _concrete, new Vector3(revX, wy0 - 0.03f, zc), new Vector3(revD, 0.07f, winW + 0.16f));
 
@@ -459,7 +466,7 @@ namespace L7it
                     }
                 }
                 if (cursor < z0 + w - 0.001f)
-                    B.Box(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + z0 + w) * 0.5f),
+                    Solid(Root, wall, new Vector3(fx, (wy0 + wy1) * 0.5f, (cursor + z0 + w) * 0.5f),
                         new Vector3(reveal, winH, z0 + w - cursor));
 
                 // floor band
@@ -468,7 +475,7 @@ namespace L7it
             }
 
             // parapet
-            B.Box(Root, wall, new Vector3(fx, h - 0.35f, z0 + w * 0.5f), new Vector3(reveal, 0.7f, w));
+            Solid(Root, wall, new Vector3(fx, h - 0.35f, z0 + w * 0.5f), new Vector3(reveal, 0.7f, w));
             B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.08f), h - 0.02f, z0 + w * 0.5f),
                 new Vector3(0.22f, 0.1f, w));
 
@@ -506,17 +513,17 @@ namespace L7it
                 var shut = Mats.Get(Pick(ShutterMats));
                 B.Box(Root, shut, new Vector3(side * (FacadeX - 0.02f), 1.42f, z0 + w * 0.5f), new Vector3(0.07f, 2.75f, sw));
                 B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.06f), 2.85f, z0 + w * 0.5f), new Vector3(0.14f, 0.22f, sw + 0.2f));
-                B.Box(Root, wall, new Vector3(fx, (2.95f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 2.95f, w));
-                B.Box(Root, wall, new Vector3(fx, 1.45f, z0 + 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
-                B.Box(Root, wall, new Vector3(fx, 1.45f, z0 + w - 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
+                Solid(Root, wall, new Vector3(fx, (2.95f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 2.95f, w));
+                Solid(Root, wall, new Vector3(fx, 1.45f, z0 + 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
+                Solid(Root, wall, new Vector3(fx, 1.45f, z0 + w - 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
             }
             else if (kind < 7)
             {
                 // open shop: recess, counter, awning, sign
                 B.Box(Root, _dark, new Vector3(side * (FacadeX + 1.1f), 1.5f, z0 + w * 0.5f), new Vector3(1.6f, 3.0f, w - 1.4f));
-                B.Box(Root, wall, new Vector3(fx, (3.05f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.05f, w));
-                B.Box(Root, wall, new Vector3(fx, 1.52f, z0 + 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
-                B.Box(Root, wall, new Vector3(fx, 1.52f, z0 + w - 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
+                Solid(Root, wall, new Vector3(fx, (3.05f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.05f, w));
+                Solid(Root, wall, new Vector3(fx, 1.52f, z0 + 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
+                Solid(Root, wall, new Vector3(fx, 1.52f, z0 + w - 0.6f), new Vector3(0.42f, 3.05f, 1.2f));
                 B.Box(Root, Mats.Get(Pick(WoodMats)), new Vector3(side * (FacadeX - 0.45f), 0.95f, z0 + w * 0.5f), new Vector3(0.75f, 0.1f, w - 2.2f));
                 B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.45f), 0.45f, z0 + w * 0.5f), new Vector3(0.7f, 0.9f, w - 2.2f));
                 var awn = Mats.Tinted(Pick(AwningMats), Palette.Tint(Palette.Awning(_rng)));
@@ -532,9 +539,9 @@ namespace L7it
                 B.Box(Root, _dark, new Vector3(side * (FacadeX + 0.2f), 1.2f, z0 + w * 0.5f), new Vector3(0.1f, 2.4f, 1.25f));
                 B.Box(Root, Mats.Get(Pick(WoodMats)), new Vector3(side * (FacadeX - 0.03f), 1.15f, z0 + w * 0.5f), new Vector3(0.08f, 2.3f, 1.15f));
                 B.Box(Root, _concrete, new Vector3(side * (FacadeX - 0.05f), 2.45f, z0 + w * 0.5f), new Vector3(0.2f, 0.16f, 1.5f));
-                B.Box(Root, wall, new Vector3(fx, 1.5f, z0 + 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
-                B.Box(Root, wall, new Vector3(fx, 1.5f, z0 + w - 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
-                B.Box(Root, wall, new Vector3(fx, (3.0f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.0f, w));
+                Solid(Root, wall, new Vector3(fx, 1.5f, z0 + 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
+                Solid(Root, wall, new Vector3(fx, 1.5f, z0 + w - 0.7f), new Vector3(0.42f, 3.0f, 1.4f));
+                Solid(Root, wall, new Vector3(fx, (3.0f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 3.0f, w));
                 // tiled base band on the ground floor
                 var tile = Mats.Get(Pick(TileMats));
                 B.Box(Root, tile, new Vector3(side * (FacadeX - 0.03f), 0.6f, z0 + w * 0.5f), new Vector3(0.07f, 1.2f, w - 0.1f));
