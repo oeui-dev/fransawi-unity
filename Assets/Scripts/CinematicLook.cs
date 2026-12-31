@@ -36,6 +36,9 @@ namespace L7it
             public Color AmbientTint;
             public Color FillColor;
             public float FillIntensity;
+            public Color FacadeColor;      // a fill that only finds vertical surfaces
+            public float FacadeIntensity;
+            public float FacadeYaw;
             public float Exposure;
             public Color FogColor;
             public float FogDensity;
@@ -110,6 +113,14 @@ namespace L7it
             p.Lamps = 0f;
             p.SkyExposure = 0.92f;
             p.HighDesat = 0.15f;
+            // The bounce that would come off the sunlit side of the lane if the street were real.
+            // Cool, because it is sky and plaster, not sodium; near-horizontal, so it lands on the
+            // facades and misses the pavement; and its own light, so it can be tuned without moving
+            // the street floor the way the global fill does. Set last because it is an addition to
+            // the daylight model above, not part of it.
+            p.FacadeColor = new Color(0.78f, 0.85f, 1.00f);
+            p.FacadeIntensity = 0.25f;
+            p.FacadeYaw = 90f;
             return p;
         }
 
@@ -130,6 +141,7 @@ namespace L7it
             p.SkyExposure = 0.74f;
             p.FillColor = new Color(0.72f, 0.80f, 1f);
             p.FillIntensity = 0.22f;
+            p.FacadeIntensity = 0f;
             // Measured on the derb wall: exposure owns the TOP of the wall, ambient owns the bottom.
             // -1.11 EV on doree took p95 from 0.809 to 0.649 and left p05 at 0.526, which is where the
             // spread went. Base exposure, not a cut.
@@ -155,6 +167,7 @@ namespace L7it
             p.SkyExposure = 1.00f;
             p.FillColor = new Color(0.95f, 0.95f, 0.98f);
             p.FillIntensity = 0.18f;
+            p.FacadeIntensity = 0f;
             p.Exposure = 0f;
             p.FogColor = new Color(0.93f, 0.93f, 0.92f);
             p.FogDensity = 0.0032f;
@@ -187,6 +200,7 @@ namespace L7it
             p.SkyExposure = 0.80f;
             p.FillColor = new Color(0.86f, 0.66f, 0.52f);
             p.FillIntensity = 0.20f;
+            p.FacadeIntensity = 0f;
             p.Exposure = 0f;
             p.FogColor = new Color(0.80f, 0.80f, 0.84f);
             p.FogDensity = 0.0080f;
@@ -215,6 +229,7 @@ namespace L7it
             p.AmbientTint = new Color(0.20f, 0.26f, 0.42f);
             p.FillColor = new Color(0.30f, 0.36f, 0.55f);
             p.FillIntensity = 0.10f;
+            p.FacadeIntensity = 0f;
             p.Exposure = -0.45f;
             p.FogColor = new Color(0.13f, 0.15f, 0.22f);
             p.FogDensity = 0.0110f;
@@ -246,6 +261,7 @@ namespace L7it
             p.AmbientTint = new Color(0.22f, 0.19f, 0.16f);
             p.FillColor = new Color(1f, 0.78f, 0.52f);
             p.FillIntensity = 0.05f;
+            p.FacadeIntensity = 0f;
             p.Exposure = -0.70f;
             p.FogColor = new Color(0.14f, 0.12f, 0.11f);
             p.FogDensity = 0.0040f;
@@ -305,7 +321,7 @@ namespace L7it
         Preset _applied, _target;
         int _phase = -1;
         bool _showMode;
-        Light _sun, _fill;
+        Light _sun, _fill, _facade;
         readonly System.Collections.Generic.List<Light> _lamps = new System.Collections.Generic.List<Light>();
         Light _practical, _doorway;
         Material _sky;
@@ -388,6 +404,13 @@ namespace L7it
             _fill.type = LightType.Directional;
             _fill.shadows = LightShadows.None;
             _fill.renderMode = LightRenderMode.ForcePixel;
+
+            var facadeGo = new GameObject("FacadeLight");
+            facadeGo.transform.SetParent(transform, false);
+            _facade = facadeGo.AddComponent<Light>();
+            _facade.type = LightType.Directional;
+            _facade.shadows = LightShadows.None;
+            _facade.renderMode = LightRenderMode.ForcePixel;
 
             BuildLamps();
             BuildPracticals();
@@ -643,6 +666,9 @@ namespace L7it
             p.AmbientTint = Color.Lerp(a.AmbientTint, b.AmbientTint, t);
             p.FillColor = Color.Lerp(a.FillColor, b.FillColor, t);
             p.FillIntensity = Mathf.Lerp(a.FillIntensity, b.FillIntensity, t);
+            p.FacadeColor = Color.Lerp(a.FacadeColor, b.FacadeColor, t);
+            p.FacadeIntensity = Mathf.Lerp(a.FacadeIntensity, b.FacadeIntensity, t);
+            p.FacadeYaw = Mathf.Lerp(a.FacadeYaw, b.FacadeYaw, t);
             p.Exposure = Mathf.Lerp(a.Exposure, b.Exposure, t);
             p.FogColor = Color.Lerp(a.FogColor, b.FogColor, t);
             p.FogDensity = Mathf.Lerp(a.FogDensity, b.FogDensity, t);
@@ -766,6 +792,16 @@ namespace L7it
                 _fill.intensity = p.FillIntensity;
             }
 
+            if (_facade != null)
+            {
+                // 4 degrees, not 20. A facade fill that is tilted down lands on the pavement, which is
+                // the one thing it must not do: at 4 degrees a floor takes sin(4) = 0.07 of it and a
+                // wall facing it takes cos(4) = 0.997.
+                _facade.transform.rotation = Quaternion.Euler(4f, p.FacadeYaw, 0f);
+                _facade.color = p.FacadeColor;
+                _facade.intensity = p.FacadeIntensity;
+            }
+
             // A point light falls off with the square of the distance. At 6.15 m above the pavement an
             // intensity of 2.6 gives 2.6/38 = 0.07 at the ground: present, and invisible. The night
             // state needs the lamps to be the light source, so the multiplier is what carries it.
@@ -848,7 +884,8 @@ namespace L7it
             // Night or Interior branch (AmbientIntensity 0) or NoAmbient(), which nothing calls. Without
             // this line the probe cannot be told apart from a wrong preset.
             Debug.Log("[L7it] look applied state=" + name + " ambient=" + p.Ambient + " ai=" + p.AmbientIntensity
-                      + " fill=" + p.FillIntensity.ToString("0.00") + " sun=" + p.SunIntensity.ToString("0.00")
+                      + " fill=" + p.FillIntensity.ToString("0.00") + " facade=" + p.FacadeIntensity.ToString("0.00")
+                      + " sun=" + p.SunIntensity.ToString("0.00")
                       + " sunShadow=" + (_sun != null ? _sun.shadowStrength.ToString("0.00") : "na")
                       + " mode=" + RenderSettings.ambientMode);
         }
