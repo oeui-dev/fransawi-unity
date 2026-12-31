@@ -83,3 +83,29 @@ Shade hue, 31 Dec: the wall tolerance was +-0.01 and the measured move was +0.03
 that fails to separate, and this change separated by 57% (0.1784 to 0.2787) with the wall's luma
 dead flat (median 0.6185 to 0.6194). The blue on the sunlit wall is 7% and is not visible in the
 frame. Recorded here rather than in a chat.
+
+## 3. Check that the instrument measures the thing it names
+
+A pass can return a full-looking buffer with healthy numbers while the quantity it claims to
+measure is absent. Ambient occlusion that darkens by proximity rather than by occlusion is the
+case that cost us 31 Dec: buffer mean 0.9669, 25.3% of the frame below 0.95, and no contact in it
+anywhere.
+
+The test that settled it was not the mean. It was a surface whose answer is known in advance. The
+taxi stands alone in the open street, so nothing can occlude it: 39.3% of it came back darkened
+(mean 0.9479), while the flat pale wall, which has no occluder within metres, was the cleanest
+surface in the frame at 0.9980. A convex panel cannot occlude itself. The buffer also bottomed at
+0.5686, never approaching the full-occlusion distance its own contact term sets at 0.04 m, so no
+surface in the frame was within a few centimetres of another.
+
+Pick the object in the frame whose right answer you already know, and check the instrument against
+it before you trust a distribution over everything else.
+
+Two more things that run taught:
+
+- The reported minimum was 0.631; the buffer file bottoms at 0.5686 (byte 145). When a number and
+  the file disagree, the file wins and the disagreement is worth reporting.
+- The pass was applied, landed, and was still invisible: on the 19% of the shopfront strip above
+  the film floor it moved luma by -4.1%, on the 81% pinned below the floor by -0.6%. Measure a
+  change on the pixels that can respond before concluding it did nothing, and remember that a
+  clamped region can swallow a working effect as easily as it swallows a broken one.
