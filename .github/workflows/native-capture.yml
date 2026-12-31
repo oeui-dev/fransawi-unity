@@ -17,7 +17,10 @@ on:
       timeout_seconds:
         description: 'wall clock for the player, seconds'
         required: false
-        default: '3000'
+        # 5400, not 3000. A fifty-minute limit killed a run mid-plate on 31 Dec and still reported
+        # success: the plate set has grown past what 3000 s covers, and a limit that silently truncates
+        # the frame you needed is worse than no limit. The input stays for the rare run that wants less.
+        default: '5400'
 
 concurrency:
   group: native-capture
@@ -29,6 +32,18 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
+      # Dispatched from the wrong branch this workflow builds the wrong tree and reports success, which
+      # is the worst of both: forty minutes spent and a run that looks like it did something. It is
+      # dispatched by hand from a dialog whose branch selector is easy to leave at main, so it refuses
+      # instead. street3d is the only branch this capture is ever meant to build.
+      - name: Refuse any branch but street3d
+        run: |
+          echo "dispatched on ref: ${{ github.ref_name }}"
+          if [ "${{ github.ref_name }}" != "street3d" ]; then
+            echo "::error::native-capture builds street3d only; this dispatch was on ${{ github.ref_name }}"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           ref: street3d
@@ -177,7 +192,7 @@ jobs:
           # LIBGL_ALWAYS_SOFTWARE forces Mesa's llvmpipe, which is the same class of renderer as the
           # browser's SwiftShader and the honest comparison. -force-glcore because Unity 6 will look
           # for Vulkan first and there is no Vulkan driver under Xvfb.
-          timeout "${{ github.event.inputs.timeout_seconds || 3000 }}" \
+          timeout "${{ github.event.inputs.timeout_seconds || 5400 }}" \
             xvfb-run -a -s "-screen 0 1280x720x24" \
             env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
             "$exe" -l7itShoot "$PWD/native-shots" -force-glcore \
