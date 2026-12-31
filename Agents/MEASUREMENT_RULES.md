@@ -32,6 +32,26 @@ Three times, all on the same strip (x1000-1200, y200-500 of the 1280x720 anchore
 3. **Shade hue, 31 Dec.** A separation band of 0.30-0.37 was committed against the same strip.
    Measured 0.2787. The strip's hue response is diluted about 3.3:1 by pinned pixels, so the band
    could not be reached by any amount of the dial it named.
+4. **Contact occlusion, 31 Dec.** The integrator reported that the picture "did not move at all"
+   between radius 0.30 and 0.12, on the strength of the strip median (0.0667 both times) and the
+   wall (identical to four decimals). Both sit on the floor. Measured on the 19% of the strip that
+   is above it, mean luma went 0.1978 to 0.1897 - a 4.1% darkening - and another 2% of the strip
+   was pushed under the floor. The pass was landing; the median could not see it.
+
+## Never call a change absent on a median
+
+The reporting form that follows from the four cases above:
+
+- quote the above-floor subset with its size, and the pinned share beside it
+- never write "did not move", "no effect" or "identical" when the region is pinned; write what the
+  subset did and how much of the region could not respond
+- a change that is real but confined to a fifth of a region is a finding about where the effect
+  lands, not an absence
+
+The four cases share one shape: a dial moved a small share of a region, the median sat in the share
+that could not move, and the report called the change absent. Three of the four then had the change
+re-instated on the record. A number that is silent about a real effect costs a run, an experiment
+and a day of somebody's confidence in the instrument.
 
 ## 2. Compute the ceiling before committing a band
 
