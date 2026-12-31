@@ -84,7 +84,13 @@ namespace L7it
             // the only experiment that settles it: if the shadow under the player reads at 0.45 and
             // not at 1.0, the ambient was the whole cause.
             p.AmbientIntensity = 0.45f;
-            p.AmbientTint = new Color(0.478f, 0.545f, 0.659f);   // #7A8BA8, sky half
+            // #658BE5, was #7A8BA8. Rec.709 luma is 0.5390 both sides, so this changes the colour of
+            // the shade and not its brightness: unlit faces go blue against the warm sunlit ones, and
+            // the frame stops reading as one flat orange panel. Measured before the change, the
+            // shopfront shade sat at B/R 0.651 against the sunlit wall's 0.473 - a separation of
+            // 0.178, which is why lit and unlit faces read the same. The tint is the sky half of the
+            // hemisphere; the ground half stays warm so a surface facing down still gets bounce.
+            p.AmbientTint = new Color(0.396f, 0.545f, 0.900f);   // #658BE5, sky half
             p.AmbientGround = new Color(0.451f, 0.341f, 0.251f); // #735740, warm ground half
             // The bounce is aimed at Euler(20, Azimuth - 168, 0), so with the sun at azimuth -40 its
             // travel direction is about (0.47, -0.34, -0.88): it reaches surfaces that face -X and
