@@ -97,7 +97,7 @@ namespace L7it
             // grey wall with no modelling and the number comes back down. The frame decides.
             // Warmer than sodium and less orange than sunset: this is plaster bouncing off plaster.
             p.FillColor = new Color(1f, 0.88f, 0.74f);
-            p.FillIntensity = 0.10f;
+            p.FillIntensity = 0.40f;
             p.Exposure = 0f;        // his 1.15 is an absolute multiplier, applied in Apply()
             p.FogColor = new Color(0.784f, 0.831f, 0.878f);      // #C8D4E0
             p.FogDensity = 0.008f;
