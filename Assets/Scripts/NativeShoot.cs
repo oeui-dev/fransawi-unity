@@ -127,6 +127,12 @@ namespace L7it
                       + " rtSupported=" + SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32));
             InvisibleColliders();
             VoidProbe("05", -60f, -40f);
+            // The shopfront strip, probed here rather than behind the shutter plate's clock gate. That
+            // probe has never once run: it sits behind `Time.realtimeSinceStartup < 2600f`, and at 194 s
+            // a plate the run reaches that gate at 3009 s. A measurement that loses a race to a plate
+            // will keep losing it, so it runs before the slow plates instead of after them.
+            VoidProbe("08", 18f, 40f);
+            VoidProbe("08upper", 18f, 40f, 4.0f);
             yield return Shot("05-follow-walk", 3);
 
             // One more plate, and only if another frame actually arrives, at a deliberately DIFFERENT
@@ -177,8 +183,11 @@ namespace L7it
                 yield return LookShot("10-stair-approach",
                                       new Vector3(0f, 1.70f, -86f),
                                       new Vector3(-6.05f, 0.60f, -90.70f), 55f, 13);
+                // In the lane, not at the steps' own x. The first version of this pose sat at x -6.05,
+                // which is inside the left-hand building: the plate came back as the inside of wall
+                // slabs with sky under them and said nothing about the stairs.
                 yield return LookShot("10-stair-side",
-                                      new Vector3(-6.05f, 1.40f, -96.60f),
+                                      new Vector3(-2.50f, 1.40f, -94.60f),
                                       new Vector3(-6.05f, 0.60f, -90.70f), 55f, 14);
             }
             else
@@ -217,10 +226,6 @@ namespace L7it
                     Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
                 }
                 ShadowProbe("08");
-                VoidProbe("08", 18f, 40f);
-                // The black corner above the sign: upper storeys only, so the answer is about that
-                // band and not about the shopfronts underneath it.
-                VoidProbe("08upper", 18f, 40f, 4.0f);
                 yield return Shot("08-shutter-walk", 12);
             }
             else
