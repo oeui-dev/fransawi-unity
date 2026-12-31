@@ -281,14 +281,15 @@ namespace L7it
         }
 
         // Post settings that do not change with the hour.
-        // 0.050, down from 0.080. 0.080 was chosen because the vignette multiplies the floor by as
-        // little as 0.72 at the frame edge, so 0.080 gave a corner floor of 0.058 that cleared 0.05;
-        // at 0.050 that corner reads 0.036 and the darkest values go under 0.05 again, as they did on
-        // build 42 (p05 0.027, 9.9% under 0.05). Taken anyway: the floor is max(c, film) after the
-        // contrast, so everything under 0.1441 pre-contrast becomes one flat value, and a third of
-        // the shopfront shade was pinned there with no detail to give back. Gradient in the shade is
-        // bought with the black point. If the corners go to mud, raise the lift; do not re-clamp.
-        public float Lift = 0.050f;
+        // 0.080, back from 0.050. 0.050 was tried on 31 Dec and taken out again the same morning: it
+        // did not unclamp the shade, it darkened it. This number drives the toe lerp above as well as
+        // the max below, so lowering it pulls every value under 0.45 down, and pixels that had been
+        // just above the clamp fall under the new one. Measured on the anchored camera: shopfront
+        // strip clamped share 30.2% -> 38.2%, strip median 0.0627 -> 0.0314, frame p5 0.0431 ->
+        // 0.0157, under-0.05 11.0% -> 32.8%. The shade's pixels sit below both floors: the floor was
+        // never hiding detail there, it was standing in for light that is not in the scene. If the
+        // shade needs to read, give it light and hue, not a lower black point.
+        public float Lift = 0.080f;
         public Color MidWarm = new Color(1.06f, 1.00f, 0.93f);
         public float MidWarmAmount = 0.35f;
         // The user's Color Adjustments: contrast 18, saturation 12, on a -100..100 scale, expressed as
