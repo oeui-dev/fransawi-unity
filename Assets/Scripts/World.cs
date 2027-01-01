@@ -670,6 +670,10 @@ namespace L7it
                 // it catch light in horizontal bands and cast its own thin shadow. One mesh, one
                 // draw call, 14 slats.
                 ShutterPanel(Root, shut, side * (FacadeX - 0.02f), 1.42f, z0 + w * 0.5f, 2.75f, sw);
+                // Where the shutters are, so a plate can be aimed at one instead of guessing which
+                // bay drew a closed shop.
+                Debug.Log("[L7it] shutter bay side=" + side + " z=" + (z0 + w * 0.5f).ToString("F1")
+                          + " w=" + sw.ToString("F1"));
                 B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.06f), 2.85f, z0 + w * 0.5f), new Vector3(0.14f, 0.22f, sw + 0.2f));
                 Solid(Root, wall, new Vector3(fx, (2.95f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 2.95f, w));
                 Solid(Root, wall, new Vector3(fx, 1.45f, z0 + 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
@@ -988,7 +992,12 @@ namespace L7it
 
             B.Box(Root, floor, new Vector3(cx, SidewalkY - 0.05f, cz), new Vector3(depth, 0.1f, rw));
             B.Box(Root, ceil, new Vector3(cx, h, cz), new Vector3(depth, 0.12f, rw));
-            B.Box(Root, wallMat, new Vector3(xIn + side * -0.1f, h * 0.5f, cz), new Vector3(0.2f, h, rw));
+            // No back wall here. Openings.BuildRoom already lines the room I carved, and its back
+            // wall stands at xIn + side * 0.35 with a thickness of 0.35, so its face toward the room
+            // is at xIn + side * 0.525. Two walls fifteen centimetres apart meant every prop hung on
+            // "the back wall" was hung on the wrong one and buried: the board, the map, the page.
+            // One wall, one face, one number, and everything hangs off WallFace.
+            float wallFace = xIn - side * 0.525f;
             B.Box(Root, wallMat, new Vector3(cx, h * 0.5f, z0i - 0.1f), new Vector3(depth, h, 0.2f));
             B.Box(Root, wallMat, new Vector3(cx, h * 0.5f, z1i + 0.1f), new Vector3(depth, h, 0.2f));
 
@@ -998,9 +1007,9 @@ namespace L7it
             // xIn + side*-0.2. The board was at xIn + side*-0.16, four centimetres behind that face,
             // and its whole 6 cm body was inside the wall: drawn, and invisible since the room was
             // built. Every plate showed a bare wall for that reason and no other.
-            B.Box(Root, board, new Vector3(xIn + side * -0.27f, 1.75f, cz), new Vector3(0.06f, 1.5f, rw * 0.72f));
-            B.Box(Root, _frame, new Vector3(xIn + side * -0.25f, 1.75f, cz), new Vector3(0.04f, 1.6f, rw * 0.76f));
-            var os = Sign.Text(Root, "OSER", new Vector3(xIn + side * -0.31f, 1.95f, cz),
+            B.Box(Root, board, new Vector3(wallFace - side * 0.04f, 1.75f, cz), new Vector3(0.06f, 1.5f, rw * 0.72f));
+            B.Box(Root, _frame, new Vector3(wallFace - side * 0.03f, 1.75f, cz), new Vector3(0.04f, 1.6f, rw * 0.76f));
+            var os = Sign.Text(Root, "OSER", new Vector3(wallFace - side * 0.08f, 1.95f, cz),
                 Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.55f, new Color(0.92f, 0.92f, 0.88f), 2.4f);
 
             // desks and chairs
