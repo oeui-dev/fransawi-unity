@@ -1720,53 +1720,53 @@ namespace L7it
                 {
                     float cd = 1.55f + r * 1.15f;
                     float czi = cz - rw * 0.28f + c * (rw * 0.28f);
-                    BoxD(parent, wood, side, cd, y0 + 0.45f, czi, 0.42f, 0.05f, 0.42f);
-                    BoxD(parent, wood, side, cd - 0.18f, y0 + 0.72f, czi, 0.05f, 0.48f, 0.42f);
-                    BoxD(parent, metal, side, cd, y0 + 0.22f, czi, 0.34f, 0.44f, 0.34f);
+                    BoxR(parent, wood, side, cd, y0 + 0.45f, czi, 0.42f, 0.05f, 0.42f);
+                    BoxR(parent, wood, side, cd - 0.18f, y0 + 0.72f, czi, 0.05f, 0.48f, 0.42f);
+                    BoxR(parent, metal, side, cd, y0 + 0.22f, czi, 0.34f, 0.44f, 0.34f);
                     placed++;
                 }
             }
 
             // the map of France, with one corner come unstuck and hanging
             float mapD = dBack - 0.10f, mapZ = z0 + rw * 0.30f;
-            BoxD(parent, paper, side, mapD, y0 + 1.75f, mapZ, 0.03f, 0.85f, 1.15f);
-            var flap = B.Box(parent, paper, new Vector3(side * (mapD - 0.05f), y0 + 1.36f, mapZ - 0.50f),
+            BoxR(parent, paper, side, mapD, y0 + 1.75f, mapZ, 0.03f, 0.85f, 1.15f);
+            var flap = B.Box(parent, paper, new Vector3(side * (World.FacadeX + mapD - 0.05f), y0 + 1.36f, mapZ - 0.50f),
                              new Vector3(0.02f, 0.30f, 0.30f));
             flap.transform.localRotation = Quaternion.Euler(0f, 0f, side * 38f);
 
             // the nail and the paler rectangle are the artist's texture on the wall; the page is
             // geometry, because it can be pinned and it can be missing
             float pageD = dBack - 0.08f, pageZ = z0 + rw * 0.72f;
-            var nail = B.Box(parent, iron, new Vector3(side * pageD, y0 + 2.02f, pageZ), new Vector3(0.03f, 0.05f, 0.03f));
+            var nail = B.Box(parent, iron, new Vector3(side * (World.FacadeX + pageD), y0 + 2.02f, pageZ), new Vector3(0.03f, 0.05f, 0.03f));
             _pageNu = new GameObject("page-nu");
             _pageNu.transform.SetParent(parent, false);
             nail.transform.SetParent(_pageNu.transform, true);
             _pagePage = new GameObject("page-page");
             _pagePage.transform.SetParent(parent, false);
             _pageMat = Tone("EnvPageSheet", new Color(0.93f, 0.92f, 0.87f), 0.10f, 0f);
-            var sheet = B.Box(parent, _pageMat, new Vector3(side * (pageD - 0.02f), y0 + 1.80f, pageZ),
+            var sheet = B.Box(parent, _pageMat, new Vector3(side * (World.FacadeX + pageD - 0.02f), y0 + 1.80f, pageZ),
                               new Vector3(0.02f, 0.42f, 0.30f));
             sheet.transform.SetParent(_pagePage.transform, true);
-            var torn = B.Box(parent, paper, new Vector3(side * (pageD - 0.03f), y0 + 1.62f, pageZ + 0.10f),
+            var torn = B.Box(parent, paper, new Vector3(side * (World.FacadeX + pageD - 0.03f), y0 + 1.62f, pageZ + 0.10f),
                              new Vector3(0.02f, 0.14f, 0.16f));
             torn.transform.localRotation = Quaternion.Euler(0f, 0f, side * 22f);
             torn.transform.SetParent(_pagePage.transform, true);
             ApplyPageState();
 
             // a stove and its pipe, coat hooks, a shelf of books, a fan
-            BoxD(parent, Tone("EnvClassStove", new Color(0.20f, 0.19f, 0.18f), 0.35f, 0.5f), side, dBack - 0.55f, y0 + 0.42f, z0 + 0.55f, 0.50f, 0.84f, 0.55f);
-            BoxD(parent, iron, side, dBack - 0.55f, y0 + 1.55f, z0 + 0.55f, 0.14f, 2.20f, 0.14f);
-            BoxD(parent, wood, side, 1.10f, y0 + 1.72f, z1 - 0.55f, 0.06f, 0.10f, 1.10f);
+            BoxR(parent, Tone("EnvClassStove", new Color(0.20f, 0.19f, 0.18f), 0.35f, 0.5f), side, dBack - 0.55f, y0 + 0.42f, z0 + 0.55f, 0.50f, 0.84f, 0.55f);
+            BoxR(parent, iron, side, dBack - 0.55f, y0 + 1.55f, z0 + 0.55f, 0.14f, 2.20f, 0.14f);
+            BoxR(parent, wood, side, 1.10f, y0 + 1.72f, z1 - 0.55f, 0.06f, 0.10f, 1.10f);
             for (int h = 0; h < 5; h++)
-                BoxD(parent, iron, side, 1.14f, y0 + 1.66f, z1 - 0.95f + h * 0.20f, 0.10f, 0.10f, 0.03f);
-            BoxD(parent, wood, side, dBack - 0.30f, y0 + 1.35f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
-            BoxD(parent, wood, side, dBack - 0.30f, y0 + 0.95f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
+                BoxR(parent, iron, side, 1.14f, y0 + 1.66f, z1 - 0.95f + h * 0.20f, 0.10f, 0.10f, 0.03f);
+            BoxR(parent, wood, side, dBack - 0.30f, y0 + 1.35f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
+            BoxR(parent, wood, side, dBack - 0.30f, y0 + 0.95f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
             for (int b = 0; b < 7; b++)
-                BoxD(parent, ink, side, dBack - 0.30f, y0 + 1.48f, cz + rw * 0.16f - 0.36f + b * 0.10f, 0.22f, 0.22f, 0.06f);
-            BoxD(parent, metal, side, dBack * 0.5f, y0 + 3.28f, cz, 0.10f, 0.14f, 0.10f);
+                BoxR(parent, ink, side, dBack - 0.30f, y0 + 1.48f, cz + rw * 0.16f - 0.36f + b * 0.10f, 0.22f, 0.22f, 0.06f);
+            BoxR(parent, metal, side, dBack * 0.5f, y0 + 3.28f, cz, 0.10f, 0.14f, 0.10f);
             for (int f = 0; f < 3; f++)
             {
-                var bl = B.Box(parent, metal, new Vector3(side * (dBack * 0.5f), y0 + 3.18f, cz), new Vector3(0.62f, 0.02f, 0.14f));
+                var bl = B.Box(parent, metal, new Vector3(side * (World.FacadeX + dBack * 0.5f), y0 + 3.18f, cz), new Vector3(0.62f, 0.02f, 0.14f));
                 bl.transform.localRotation = Quaternion.Euler(0f, f * 60f, 0f);
             }
 
@@ -1862,6 +1862,16 @@ namespace L7it
         static void BoxD(Transform parent, Material m, int side, float d, float y, float z, float dx, float dy, float dz)
         {
             B.Box(parent, m, new Vector3(side * d, y, z), new Vector3(dx, dy, dz));
+        }
+
+        // Facade-relative: d is measured from the facade plane, not from the street centre. BoxD
+        // places at side * d, and every call site in the classroom and the cafe passes a distance
+        // from the facade, so both rooms were built 3.0 m street-side of where they belong - the
+        // classroom's first two chair rows stood on the paving in the lane. BoxD is left alone: it
+        // has 89 call sites and the ones that look absolute may well be right.
+        static void BoxR(Transform parent, Material m, int side, float d, float y, float z, float dx, float dy, float dz)
+        {
+            B.Box(parent, m, new Vector3(side * (World.FacadeX + d), y, z), new Vector3(dx, dy, dz));
         }
 
         // Switches off the plot's back mass in this window and puts the building back around the
@@ -2036,76 +2046,76 @@ namespace L7it
             var iron = Tone("EnvBandIron", new Color(0.11f, 0.12f, 0.13f), 0.42f, 0.55f);
 
             // --- shell: floor, ceiling, back wall, side walls
-            BoxD(parent, floorM, side, depth * 0.5f, y0 - 0.05f, zc, depth, 0.10f, z1i - z0i);
-            BoxD(parent, ceil, side, depth * 0.5f, y0 + roomH, zc, depth, 0.12f, z1i - z0i);
-            BoxD(parent, plaster, side, depth + 0.1f, y0 + roomH * 0.5f, zc, 0.2f, roomH, z1i - z0i);
-            BoxD(parent, plaster, side, depth * 0.5f, y0 + roomH * 0.5f, z0i - 0.1f, depth, roomH, 0.2f);
-            BoxD(parent, plaster, side, depth * 0.5f, y0 + roomH * 0.5f, z1i + 0.1f, depth, roomH, 0.2f);
+            BoxR(parent, floorM, side, depth * 0.5f, y0 - 0.05f, zc, depth, 0.10f, z1i - z0i);
+            BoxR(parent, ceil, side, depth * 0.5f, y0 + roomH, zc, depth, 0.12f, z1i - z0i);
+            BoxR(parent, plaster, side, depth + 0.1f, y0 + roomH * 0.5f, zc, 0.2f, roomH, z1i - z0i);
+            BoxR(parent, plaster, side, depth * 0.5f, y0 + roomH * 0.5f, z0i - 0.1f, depth, roomH, 0.2f);
+            BoxR(parent, plaster, side, depth * 0.5f, y0 + roomH * 0.5f, z1i + 0.1f, depth, roomH, 0.2f);
             // tiled dado up to a metre, the way a cafe is wiped down
             for (int i = 0; i < 6; i++)
-                BoxD(parent, floorM, side, depth + 0.02f, y0 + 0.5f, z0i + (i + 0.5f) * ((z1i - z0i) / 6f),
+                BoxR(parent, floorM, side, depth + 0.02f, y0 + 0.5f, z0i + (i + 0.5f) * ((z1i - z0i) / 6f),
                      0.03f, 1.0f, (z1i - z0i) / 6f - 0.02f);
 
             // --- the counter, along the back wall, with the shelf and the machine behind it
             float cw = (z1i - z0i) * 0.62f;
             float cz = zc + (z1i - z0i) * 0.14f;
-            BoxD(parent, darkw, side, depth - 0.75f, y0 + 0.52f, cz, 0.62f, 1.04f, cw);
-            BoxD(parent, formica, side, depth - 0.75f, y0 + 1.08f, cz, 0.72f, 0.07f, cw + 0.08f);
-            BoxD(parent, chrome, side, depth - 1.10f, y0 + 0.30f, cz, 0.06f, 0.60f, 0.06f);
-            BoxD(parent, iron, side, depth - 0.55f, y0 + 1.60f, cz, 0.34f, 0.05f, cw * 0.9f);
+            BoxR(parent, darkw, side, depth - 0.75f, y0 + 0.52f, cz, 0.62f, 1.04f, cw);
+            BoxR(parent, formica, side, depth - 0.75f, y0 + 1.08f, cz, 0.72f, 0.07f, cw + 0.08f);
+            BoxR(parent, chrome, side, depth - 1.10f, y0 + 0.30f, cz, 0.06f, 0.60f, 0.06f);
+            BoxR(parent, iron, side, depth - 0.55f, y0 + 1.60f, cz, 0.34f, 0.05f, cw * 0.9f);
             for (int g = 0; g < 7; g++)
-                BoxD(parent, glassM, side, depth - 0.55f, y0 + 1.70f, cz - cw * 0.40f + g * (cw * 0.13f), 0.09f, 0.14f, 0.09f);
-            BoxD(parent, chrome, side, depth - 0.55f, y0 + 1.42f, cz - cw * 0.30f, 0.30f, 0.30f, 0.28f);   // coffee machine
-            BoxD(parent, red, side, depth - 0.60f, y0 + 1.55f, cz + cw * 0.30f, 0.26f, 0.20f, 0.24f);
+                BoxR(parent, glassM, side, depth - 0.55f, y0 + 1.70f, cz - cw * 0.40f + g * (cw * 0.13f), 0.09f, 0.14f, 0.09f);
+            BoxR(parent, chrome, side, depth - 0.55f, y0 + 1.42f, cz - cw * 0.30f, 0.30f, 0.30f, 0.28f);   // coffee machine
+            BoxR(parent, red, side, depth - 0.60f, y0 + 1.55f, cz + cw * 0.30f, 0.26f, 0.20f, 0.24f);
             // a fridge, and a shelf of tea and mint
-            BoxD(parent, Tone("EnvCafeFridge", new Color(0.88f, 0.88f, 0.86f), 0.45f, 0.2f), side, depth - 0.45f, y0 + 0.90f, z1i - 0.75f, 0.65f, 1.80f, 0.70f);
-            BoxD(parent, mint, side, depth - 0.30f, y0 + 2.10f, z0i + 0.90f, 0.28f, 0.22f, 0.34f);
-            BoxD(parent, tea, side, depth - 0.30f, y0 + 2.10f, z0i + 1.30f, 0.24f, 0.26f, 0.24f);
+            BoxR(parent, Tone("EnvCafeFridge", new Color(0.88f, 0.88f, 0.86f), 0.45f, 0.2f), side, depth - 0.45f, y0 + 0.90f, z1i - 0.75f, 0.65f, 1.80f, 0.70f);
+            BoxR(parent, mint, side, depth - 0.30f, y0 + 2.10f, z0i + 0.90f, 0.28f, 0.22f, 0.34f);
+            BoxR(parent, tea, side, depth - 0.30f, y0 + 2.10f, z0i + 1.30f, 0.24f, 0.26f, 0.24f);
 
             // --- tables and chairs, turned to the street
             float[] tz = { z0i + 1.35f, z0i + 3.15f, z1i - 1.35f, z1i - 3.15f };
             for (int t = 0; t < tz.Length; t++)
             {
                 float d = 2.35f;
-                BoxD(parent, formica, side, d, y0 + 0.72f, tz[t], 0.78f, 0.06f, 0.86f);
-                BoxD(parent, chrome, side, d, y0 + 0.36f, tz[t], 0.07f, 0.72f, 0.07f);
-                BoxD(parent, chrome, side, d, y0 + 0.03f, tz[t], 0.40f, 0.05f, 0.44f);
+                BoxR(parent, formica, side, d, y0 + 0.72f, tz[t], 0.78f, 0.06f, 0.86f);
+                BoxR(parent, chrome, side, d, y0 + 0.36f, tz[t], 0.07f, 0.72f, 0.07f);
+                BoxR(parent, chrome, side, d, y0 + 0.03f, tz[t], 0.40f, 0.05f, 0.44f);
                 for (int c = 0; c < 2; c++)
                 {
                     float cd = d + (c == 0 ? -0.62f : 0.62f);
                     float czi = tz[t] + (c == 0 ? -0.12f : 0.12f);
-                    BoxD(parent, plastic, side, cd, y0 + 0.44f, czi, 0.40f, 0.05f, 0.40f);
-                    BoxD(parent, plastic, side, cd + (c == 0 ? -0.17f : 0.17f), y0 + 0.70f, czi, 0.05f, 0.52f, 0.40f);
-                    BoxD(parent, chrome, side, cd, y0 + 0.21f, czi, 0.30f, 0.42f, 0.30f);
+                    BoxR(parent, plastic, side, cd, y0 + 0.44f, czi, 0.40f, 0.05f, 0.40f);
+                    BoxR(parent, plastic, side, cd + (c == 0 ? -0.17f : 0.17f), y0 + 0.70f, czi, 0.05f, 0.52f, 0.40f);
+                    BoxR(parent, chrome, side, cd, y0 + 0.21f, czi, 0.30f, 0.42f, 0.30f);
                 }
                 // a glass of tea on two of the tables
                 if (t % 2 == 0)
                 {
-                    BoxD(parent, glassM, side, d, y0 + 0.82f, tz[t] - 0.16f, 0.06f, 0.12f, 0.06f);
-                    BoxD(parent, tea, side, d, y0 + 0.80f, tz[t] - 0.16f, 0.05f, 0.07f, 0.05f);
+                    BoxR(parent, glassM, side, d, y0 + 0.82f, tz[t] - 0.16f, 0.06f, 0.12f, 0.06f);
+                    BoxR(parent, tea, side, d, y0 + 0.80f, tz[t] - 0.16f, 0.05f, 0.07f, 0.05f);
                 }
             }
 
             // --- the television: high in the corner, over the back table, angled to that seat
             float tvD = 4.35f, tvZ = z1i - 1.55f, tvY = y0 + 2.55f;
-            BoxD(parent, iron, side, tvD + 0.10f, tvY + 0.28f, tvZ, 0.30f, 0.05f, 0.05f);
-            BoxD(parent, iron, side, tvD + 0.18f, tvY, tvZ, 0.05f, 0.62f, 0.05f);
-            BoxD(parent, Tone("EnvCafeTVBody", new Color(0.12f, 0.12f, 0.13f), 0.35f, 0.2f), side, tvD, tvY, tvZ, 0.16f, 0.62f, 1.02f);
-            BoxD(parent, screen, side, tvD - 0.09f, tvY, tvZ, 0.03f, 0.52f, 0.92f);
+            BoxR(parent, iron, side, tvD + 0.10f, tvY + 0.28f, tvZ, 0.30f, 0.05f, 0.05f);
+            BoxR(parent, iron, side, tvD + 0.18f, tvY, tvZ, 0.05f, 0.62f, 0.05f);
+            BoxR(parent, Tone("EnvCafeTVBody", new Color(0.12f, 0.12f, 0.13f), 0.35f, 0.2f), side, tvD, tvY, tvZ, 0.16f, 0.62f, 1.02f);
+            BoxR(parent, screen, side, tvD - 0.09f, tvY, tvZ, 0.03f, 0.52f, 0.92f);
             ShopLight(parent, new Vector3(side * (tvD - 0.9f), tvY - 0.15f, tvZ), 3.2f, 0.55f);
 
             // --- the room's own light, a bulb on a flex over the middle
-            BoxD(parent, iron, side, 3.0f, y0 + roomH - 0.35f, zc, 0.03f, 0.70f, 0.03f);
-            BoxD(parent, bulb, side, 3.0f, y0 + roomH - 0.80f, zc, 0.16f, 0.20f, 0.16f);
+            BoxR(parent, iron, side, 3.0f, y0 + roomH - 0.35f, zc, 0.03f, 0.70f, 0.03f);
+            BoxR(parent, bulb, side, 3.0f, y0 + roomH - 0.80f, zc, 0.16f, 0.20f, 0.16f);
             ShopLight(parent, new Vector3(side * 3.0f, y0 + roomH - 0.95f, zc), 6.0f, 1.5f);
 
             // --- the chalkboard inside, near the door: the word of the day
-            BoxD(parent, Tone("EnvBandSlate", new Color(0.13f, 0.14f, 0.14f), 0.16f, 0f), side, 1.05f, y0 + 1.55f, z0i + 0.95f, 0.06f, 0.95f, 1.30f);
-            BoxD(parent, wood, side, 1.02f, y0 + 2.08f, z0i + 0.95f, 0.05f, 0.08f, 1.40f);
+            BoxR(parent, Tone("EnvBandSlate", new Color(0.13f, 0.14f, 0.14f), 0.16f, 0f), side, 1.05f, y0 + 1.55f, z0i + 0.95f, 0.06f, 0.95f, 1.30f);
+            BoxR(parent, wood, side, 1.02f, y0 + 2.08f, z0i + 0.95f, 0.05f, 0.08f, 1.40f);
 
             // --- a back door to the passage, and the step down into the street
-            BoxD(parent, darkw, side, depth - 0.05f, y0 + 1.10f, z0i + 0.55f, 0.10f, 2.20f, 1.00f);
-            BoxD(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side, 0.10f, y0 - 0.02f, zc, 0.20f, 0.06f, rw * 0.9f);
+            BoxR(parent, darkw, side, depth - 0.05f, y0 + 1.10f, z0i + 0.55f, 0.10f, 2.20f, 1.00f);
+            BoxR(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side, 0.10f, y0 - 0.02f, zc, 0.20f, 0.06f, rw * 0.9f);
 
             // --- the sign: the painted board, then the tôle 2 cm in front of it, in four states
             float signW = Mathf.Min(rw - 1.2f, 3.9f);
@@ -2212,18 +2222,18 @@ namespace L7it
             var terra = Tone("EnvTerracotta", new Color(0.66f, 0.38f, 0.26f), 0.12f, 0f);
 
             // --- shell: floor, ceiling, back wall, side walls
-            BoxD(parent, floorM, side, depth * 0.5f, y0 - 0.05f, zc, depth, 0.10f, z1i - z0i);
-            BoxD(parent, ceil, side, depth * 0.5f, y0 + roomH, zc, depth, 0.12f, z1i - z0i);
-            BoxD(parent, plaster, side, depth + 0.1f, y0 + roomH * 0.5f, zc, 0.2f, roomH, z1i - z0i);
-            BoxD(parent, plaster2, side, depth * 0.5f, y0 + roomH * 0.5f, z0i - 0.1f, depth, roomH, 0.2f);
-            BoxD(parent, plaster2, side, depth * 0.5f, y0 + roomH * 0.5f, z1i + 0.1f, depth, roomH, 0.2f);
+            BoxR(parent, floorM, side, depth * 0.5f, y0 - 0.05f, zc, depth, 0.10f, z1i - z0i);
+            BoxR(parent, ceil, side, depth * 0.5f, y0 + roomH, zc, depth, 0.12f, z1i - z0i);
+            BoxR(parent, plaster, side, depth + 0.1f, y0 + roomH * 0.5f, zc, 0.2f, roomH, z1i - z0i);
+            BoxR(parent, plaster2, side, depth * 0.5f, y0 + roomH * 0.5f, z0i - 0.1f, depth, roomH, 0.2f);
+            BoxR(parent, plaster2, side, depth * 0.5f, y0 + roomH * 0.5f, z1i + 0.1f, depth, roomH, 0.2f);
 
             // --- the skifa: in, then a turn. A wall closes the sightline at 2.2 m so the
             // courtyard cannot be seen from the street, and the way through is to the left.
-            BoxD(parent, plaster, side, 2.35f, y0 + roomH * 0.5f, zc + 0.95f, 0.25f, roomH, 2.9f);
-            BoxD(parent, plaster, side, 1.10f, y0 + roomH * 0.5f, zc + 2.30f, 2.2f, roomH, 0.25f);
-            BoxD(parent, zellige, side, 1.10f, y0 + 0.55f, zc + 1.85f, 2.1f, 1.1f, 0.06f);
-            BoxD(parent, bulb, side, 1.55f, y0 + 2.55f, zc + 1.30f, 0.14f, 0.18f, 0.14f);
+            BoxR(parent, plaster, side, 2.35f, y0 + roomH * 0.5f, zc + 0.95f, 0.25f, roomH, 2.9f);
+            BoxR(parent, plaster, side, 1.10f, y0 + roomH * 0.5f, zc + 2.30f, 2.2f, roomH, 0.25f);
+            BoxR(parent, zellige, side, 1.10f, y0 + 0.55f, zc + 1.85f, 2.1f, 1.1f, 0.06f);
+            BoxR(parent, bulb, side, 1.55f, y0 + 2.55f, zc + 1.30f, 0.14f, 0.18f, 0.14f);
             ShopLight(parent, new Vector3(side * 1.55f, y0 + 2.35f, zc + 1.30f), 3.0f, 0.7f);
 
             // --- the courtyard: zellige dado, a fountain, a citrus tree, a lantern
@@ -2232,9 +2242,9 @@ namespace L7it
             for (int i = 0; i < 4; i++)
             {
                 float zz = cz0 + (i + 0.5f) * ((cz1 - cz0) / 4f);
-                BoxD(parent, zellige, side, depth + 0.02f, y0 + 0.62f, zz, 0.04f, 1.24f, (cz1 - cz0) / 4f - 0.02f);
+                BoxR(parent, zellige, side, depth + 0.02f, y0 + 0.62f, zz, 0.04f, 1.24f, (cz1 - cz0) / 4f - 0.02f);
             }
-            BoxD(parent, zellige, side, depth - 0.02f, y0 + 0.62f, cz0 - 0.02f, 0.04f, 1.24f, 0.04f);
+            BoxR(parent, zellige, side, depth - 0.02f, y0 + 0.62f, cz0 - 0.02f, 0.04f, 1.24f, 0.04f);
             // fountain: an octagon read as a round basin with a lip
             B.Cyl(parent, zellige, new Vector3(side * 5.4f, y0 + 0.30f, cxz), 0.72f, 0.60f);
             B.Cyl(parent, white, new Vector3(side * 5.4f, y0 + 0.62f, cxz), 0.80f, 0.08f);
@@ -2251,8 +2261,8 @@ namespace L7it
                       new Vector3(0.9f, 0.5f, 0.5f), Quaternion.Euler(0f, a, 0f));
             }
             // the lantern over the courtyard
-            BoxD(parent, iron, side, 5.4f, y0 + roomH - 0.30f, cxz, 0.03f, 0.60f, 0.03f);
-            BoxD(parent, bulb, side, 5.4f, y0 + roomH - 0.70f, cxz, 0.22f, 0.26f, 0.22f);
+            BoxR(parent, iron, side, 5.4f, y0 + roomH - 0.30f, cxz, 0.03f, 0.60f, 0.03f);
+            BoxR(parent, bulb, side, 5.4f, y0 + roomH - 0.70f, cxz, 0.22f, 0.26f, 0.22f);
             ShopLight(parent, new Vector3(side * 5.4f, y0 + roomH - 0.95f, cxz), 7.0f, 1.9f);
 
             // --- THE WALL: the clause in gold, and Ensemble in smaller chalk beneath it
@@ -2261,7 +2271,7 @@ namespace L7it
             // artist's wall texture - this is the surface for it, a shade darker than the limewash.
             // The chalk beneath is the only geometry, because it can be wiped.
             float wallD = depth - 0.16f, wallZ = zc - 0.40f;
-            BoxD(parent, Tone("EnvDarPlaque", new Color(0.84f, 0.81f, 0.74f), 0.14f, 0f), side, wallD, y0 + 1.90f, wallZ, 0.05f, 1.00f, 3.40f);
+            BoxR(parent, Tone("EnvDarPlaque", new Color(0.84f, 0.81f, 0.74f), 0.14f, 0f), side, wallD, y0 + 1.90f, wallZ, 0.05f, 1.00f, 3.40f);
             _ensembleChalk = B.Box(parent, Tone("EnvDarChalk", new Color(0.95f, 0.95f, 0.91f), 0.10f, 0f),
                                    new Vector3(side * (wallD - 0.06f), y0 + 1.30f, wallZ),
                                    new Vector3(0.02f, 0.16f, 0.62f));
@@ -2269,53 +2279,53 @@ namespace L7it
                       Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.105f, new Color(0.30f, 0.30f, 0.28f), 0.70f);
 
             // --- the slate in the courtyard, where the selling question is asked
-            BoxD(parent, slate, side, 4.30f, y0 + 0.85f, cz1 + 0.55f, 0.05f, 0.70f, 0.95f);
-            BoxD(parent, wood, side, 4.27f, y0 + 1.24f, cz1 + 0.55f, 0.04f, 0.08f, 1.05f);
-            BoxD(parent, wood, side, 4.27f, y0 + 0.48f, cz1 + 0.55f, 0.04f, 0.08f, 1.05f);
+            BoxR(parent, slate, side, 4.30f, y0 + 0.85f, cz1 + 0.55f, 0.05f, 0.70f, 0.95f);
+            BoxR(parent, wood, side, 4.27f, y0 + 1.24f, cz1 + 0.55f, 0.04f, 0.08f, 1.05f);
+            BoxR(parent, wood, side, 4.27f, y0 + 0.48f, cz1 + 0.55f, 0.04f, 0.08f, 1.05f);
 
             // --- Fatima's salon: a low bench, mattresses, her slate on the wall
             float sy = y0 + 0.30f;
-            BoxD(parent, plaster2, side, 3.6f, y0 + 1.8f, z0i + 1.35f, 2.6f, 3.6f, 0.22f);
+            BoxR(parent, plaster2, side, 3.6f, y0 + 1.8f, z0i + 1.35f, 2.6f, 3.6f, 0.22f);
             for (int b = 0; b < 3; b++)
-                BoxD(parent, Tone("EnvDarCushion", new Color(0.56f, 0.22f, 0.20f), 0.10f, 0f), side, 5.0f + b * 0.02f, sy + 0.10f + b * 0.0f, z0i + 0.55f + b * 0.55f, 0.80f, 0.20f, 0.50f);
-            BoxD(parent, wood, side, 5.05f, y0 + 0.14f, z0i + 1.10f, 0.90f, 0.28f, 1.70f);
-            BoxD(parent, slate, side, 5.02f, y0 + 1.35f, z0i + 1.10f, 0.04f, 0.60f, 0.80f);
+                BoxR(parent, Tone("EnvDarCushion", new Color(0.56f, 0.22f, 0.20f), 0.10f, 0f), side, 5.0f + b * 0.02f, sy + 0.10f + b * 0.0f, z0i + 0.55f + b * 0.55f, 0.80f, 0.20f, 0.50f);
+            BoxR(parent, wood, side, 5.05f, y0 + 0.14f, z0i + 1.10f, 0.90f, 0.28f, 1.70f);
+            BoxR(parent, slate, side, 5.02f, y0 + 1.35f, z0i + 1.10f, 0.04f, 0.60f, 0.80f);
 
             // --- Hassan's room: the desk, the papers, the acte de propriete
             float hz = z1i - 1.45f;
-            BoxD(parent, wood, side, 6.10f, y0 + 0.72f, hz, 0.90f, 0.08f, 1.60f);
-            BoxD(parent, darkw, side, 6.10f, y0 + 0.36f, hz - 0.68f, 0.82f, 0.70f, 0.10f);
-            BoxD(parent, darkw, side, 6.10f, y0 + 0.36f, hz + 0.68f, 0.82f, 0.70f, 0.10f);
-            BoxD(parent, darkw, side, 6.55f, y0 + 1.35f, hz, 0.30f, 0.90f, 1.50f);   // shelf above
+            BoxR(parent, wood, side, 6.10f, y0 + 0.72f, hz, 0.90f, 0.08f, 1.60f);
+            BoxR(parent, darkw, side, 6.10f, y0 + 0.36f, hz - 0.68f, 0.82f, 0.70f, 0.10f);
+            BoxR(parent, darkw, side, 6.10f, y0 + 0.36f, hz + 0.68f, 0.82f, 0.70f, 0.10f);
+            BoxR(parent, darkw, side, 6.55f, y0 + 1.35f, hz, 0.30f, 0.90f, 1.50f);   // shelf above
             for (int k = 0; k < 4; k++)
-                BoxD(parent, paper, side, 6.10f, y0 + 0.78f, hz - 0.45f + k * 0.30f, 0.28f, 0.02f, 0.22f);
-            BoxD(parent, paper, side, 6.02f, y0 + 0.80f, hz + 0.42f, 0.34f, 0.04f, 0.26f);  // the acte
-            BoxD(parent, Tone("EnvDarSeal", new Color(0.42f, 0.24f, 0.14f), 0.20f, 0f), side, 6.00f, y0 + 0.83f, hz + 0.42f, 0.10f, 0.02f, 0.10f);
+                BoxR(parent, paper, side, 6.10f, y0 + 0.78f, hz - 0.45f + k * 0.30f, 0.28f, 0.02f, 0.22f);
+            BoxR(parent, paper, side, 6.02f, y0 + 0.80f, hz + 0.42f, 0.34f, 0.04f, 0.26f);  // the acte
+            BoxR(parent, Tone("EnvDarSeal", new Color(0.42f, 0.24f, 0.14f), 0.20f, 0f), side, 6.00f, y0 + 0.83f, hz + 0.42f, 0.10f, 0.02f, 0.10f);
             // a chair, and the bed
-            BoxD(parent, wood, side, 5.10f, y0 + 0.45f, hz, 0.44f, 0.05f, 0.44f);
-            BoxD(parent, wood, side, 5.10f, y0 + 0.22f, hz, 0.38f, 0.44f, 0.38f);
-            BoxD(parent, white, side, 7.60f, y0 + 0.28f, z1i - 0.80f, 1.90f, 0.34f, 1.10f);
-            BoxD(parent, plaster2, side, 7.60f, y0 + 0.62f, z1i - 0.80f, 1.85f, 0.22f, 1.05f);
+            BoxR(parent, wood, side, 5.10f, y0 + 0.45f, hz, 0.44f, 0.05f, 0.44f);
+            BoxR(parent, wood, side, 5.10f, y0 + 0.22f, hz, 0.38f, 0.44f, 0.38f);
+            BoxR(parent, white, side, 7.60f, y0 + 0.28f, z1i - 0.80f, 1.90f, 0.34f, 1.10f);
+            BoxR(parent, plaster2, side, 7.60f, y0 + 0.62f, z1i - 0.80f, 1.85f, 0.22f, 1.05f);
 
             // --- the stair to the terrace, up the courtyard wall, with a rail on one side
             int steps = 9;
             float rise = 0.26f, run = 0.30f;
             for (int i = 0; i < steps; i++)
             {
-                BoxD(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side,
+                BoxR(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side,
                      4.10f + i * run, y0 + (i + 1) * rise * 0.5f, cz1 - 0.55f, 0.30f, (i + 1) * rise, 0.95f);
                 if (i % 2 == 0)
-                    BoxD(parent, iron, side, 4.10f + i * run, y0 + (i + 1) * rise + 0.48f, cz1 - 1.02f, 0.05f, 0.05f, 0.05f);
+                    BoxR(parent, iron, side, 4.10f + i * run, y0 + (i + 1) * rise + 0.48f, cz1 - 1.02f, 0.05f, 0.05f, 0.05f);
             }
-            BoxD(parent, iron, side, 5.45f, y0 + 1.55f, cz1 - 1.02f, 2.7f, 0.06f, 0.06f);
-            BoxD(parent, iron, side, 5.45f, y0 + 2.05f, cz1 - 1.02f, 2.7f, 0.06f, 0.06f);
+            BoxR(parent, iron, side, 5.45f, y0 + 1.55f, cz1 - 1.02f, 2.7f, 0.06f, 0.06f);
+            BoxR(parent, iron, side, 5.45f, y0 + 2.05f, cz1 - 1.02f, 2.7f, 0.06f, 0.06f);
             // the landing at the top of the flight
-            BoxD(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side, 7.9f, y0 + steps * rise - 0.06f, cz1 - 0.55f, 1.6f, 0.12f, 1.10f);
+            BoxR(parent, Mats.Tinted("Concrete046_v0", new Color(0.80f, 0.76f, 0.68f)), side, 7.9f, y0 + steps * rise - 0.06f, cz1 - 0.55f, 1.6f, 0.12f, 1.10f);
 
             // --- pots and the door back out
             for (int p = 0; p < 3; p++)
                 B.Cyl(parent, terra, new Vector3(side * (3.2f + p * 0.75f), y0 + 0.20f, cz0 + 0.25f), 0.18f, 0.40f);
-            BoxD(parent, darkw, side, 0.06f, y0 + 1.10f, zc + 1.30f, 0.10f, 2.20f, 1.20f);
+            BoxR(parent, darkw, side, 0.06f, y0 + 1.10f, zc + 1.30f, 0.10f, 2.20f, 1.20f);
 
             var colRoot = new GameObject("DarColliders").transform;
             colRoot.SetParent(parent, false);
