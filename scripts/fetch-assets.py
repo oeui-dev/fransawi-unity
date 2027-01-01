@@ -221,6 +221,7 @@ PROPS = os.path.join(ROOT, "Assets/Resources/Props")
 # Poly Haven props, CC0. Real scans, real scale: a chair is a chair. Fetched at 2K because
 # the camera never gets closer than a metre to these.
 PROP_IDS = [
+    "covered_car",
     "WoodenChair_01", "WoodenTable_01", "folding_wooden_stool", "brass_pot_01",
     "brass_pot_02", "ceramic_pot", "Lantern_01", "brass_diya_lantern",
     "cardboard_box_01", "CheeseBox_01", "Shelf_01", "CoffeeTable_01",
