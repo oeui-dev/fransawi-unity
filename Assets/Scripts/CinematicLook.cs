@@ -1282,7 +1282,10 @@ namespace L7it
             // gb is 1 in the game and 0 only for a measurement run. At 0 every grade term goes to its
             // neutral value and the exposure and tonemap are left alone, so the plate is the pre-grade
             // image. Nothing in the look changes when the switch is off: gb = 1 is the old line.
-            float gb = GradeBypass ? 0f : 1f;
+            // CinematicLook.GradeBypass, not GradeBypass: this is CinePostEffect, a separate class in
+            // the same file. The switch is declared on CinematicLook and this line is 1200 lines below
+            // it, past the end of that class, which is why the bare name did not compile on 1 Jan.
+            float gb = CinematicLook.GradeBypass ? 0f : 1f;
             _mat.SetFloat("_Lift", look.Lift * gb);
             _mat.SetColor("_MidWarm", look.MidWarm);
             _mat.SetFloat("_MidWarmAmount", look.MidWarmAmount * gb);
