@@ -1170,19 +1170,38 @@ namespace L7it
             // tall, which is a fit factor of 147, and a set with no usable units makes the fit step
             // mandatory rather than convenient. This prints the height each model actually has, so
             // the rule is checkable from the log instead of being a habit in someone's head.
-            int tiny = 0, sane = 0;
+            // Per object, not per band. A notebook is 2.5 cm thick and a pot is 11 cm tall because
+            // that is what a notebook and a pot are; a 0.15-4 m band called those broken. What
+            // actually matters is the height of the things this project places, so those are the
+            // ones with an expectation, and everything else is printed and left alone.
+            string[] expectId = { "dining_table", "dining_chair_02", "WoodenTable_01", "WoodenTable_02",
+                                  "WoodenTable_03", "WoodenChair_01", "SchoolChair_01", "GreenChair_01",
+                                  "cardboard_box_01", "CheeseBox_01", "Shelf_01", "drawer_cabinet" };
+            float[] expectH = { 0.75f, 0.90f, 0.75f, 0.75f, 0.75f, 0.90f, 0.85f, 0.85f, 0.35f, 0.09f, 1.80f, 0.85f };
+            int checkedN = 0, off = 0, unknown = 0;
             for (int i = 0; i < models.Count; i++)
             {
                 var rr = models[i].GetComponentsInChildren<Renderer>();
                 if (rr.Length == 0) continue;
                 Bounds bb = rr[0].bounds;
                 for (int k = 1; k < rr.Length; k++) bb.Encapsulate(rr[k].bounds);
-                bool ok = bb.size.y > 0.15f && bb.size.y < 4f;
-                if (ok) sane++; else tiny++;
-                Debug.Log("[L7it] scan units " + models[i].name + " h=" + bb.size.y.ToString("F3")
-                          + "m " + (ok ? "sane" : "NEEDS FIT"));
+                int e = System.Array.IndexOf(expectId, models[i].name);
+                if (e < 0)
+                {
+                    unknown++;
+                    Debug.Log("[L7it] scan height " + models[i].name + " h=" + bb.size.y.ToString("F3")
+                              + "m (no expectation, not placed at a fitted size)");
+                    continue;
+                }
+                float want = expectH[e];
+                bool ok = bb.size.y > want * 0.65f && bb.size.y < want * 1.35f;
+                checkedN++;
+                if (!ok) off++;
+                Debug.Log("[L7it] scan height " + models[i].name + " h=" + bb.size.y.ToString("F3")
+                          + "m expected=" + want.ToString("F2") + "m " + (ok ? "ok" : "OFF - fit before placing"));
             }
-            Debug.Log("[L7it] scan units: " + sane + " sane, " + tiny + " need a fit");
+            Debug.Log("[L7it] scan heights: " + checkedN + " checked, " + off + " off, "
+                      + unknown + " with no expectation");
             if (models.Count == 0) return;
 
             var rng = new System.Random(1207);
@@ -1903,7 +1922,7 @@ namespace L7it
             // the nail, the sheet and the torn corner were all in there. Same arithmetic as the
             // board. Everything hung on this wall now sits 2 to 6 cm proud of the face, and the
             // numbers below are the face minus the thickness, not a guess.
-            float faceD = dBack - 0.22f;      // the wall's inner face, less a centimetre of clearance
+            float faceD = dBack - 0.525f;     // the lining wall's face; see BuildClassroom, one wall one face
 
             // the map of France, with one corner come unstuck and hanging
             float mapD = faceD - 0.02f, mapZ = z0 + rw * 0.30f;
@@ -1937,10 +1956,10 @@ namespace L7it
             BoxR(parent, wood, side, 1.10f, y0 + 1.72f, z1 - 0.55f, 0.06f, 0.10f, 1.10f);
             for (int h = 0; h < 5; h++)
                 BoxR(parent, iron, side, 1.14f, y0 + 1.66f, z1 - 0.95f + h * 0.20f, 0.10f, 0.10f, 0.03f);
-            BoxR(parent, wood, side, dBack - 0.30f, y0 + 1.35f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
-            BoxR(parent, wood, side, dBack - 0.30f, y0 + 0.95f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
+            BoxR(parent, wood, side, faceD - 0.02f, y0 + 1.35f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
+            BoxR(parent, wood, side, faceD - 0.02f, y0 + 0.95f, cz + rw * 0.16f, 0.30f, 0.05f, 0.90f);
             for (int b = 0; b < 7; b++)
-                BoxR(parent, ink, side, dBack - 0.30f, y0 + 1.48f, cz + rw * 0.16f - 0.36f + b * 0.10f, 0.22f, 0.22f, 0.06f);
+                BoxR(parent, ink, side, faceD - 0.02f, y0 + 1.48f, cz + rw * 0.16f - 0.36f + b * 0.10f, 0.22f, 0.22f, 0.06f);
             BoxR(parent, metal, side, dBack * 0.5f, y0 + 3.28f, cz, 0.10f, 0.14f, 0.10f);
             for (int f = 0; f < 3; f++)
             {
