@@ -42,6 +42,11 @@ namespace L7it
         public static Vector3 BeatMatin, BeatApresMidi, BeatSoir;
         public static float BeatMatinYaw = 90f;
         public static bool RoomBuilt;
+        // The classroom doorway: declared as an opening so the mass behind the facade is built around
+        // it, and reused by the facade collider so the gap and the door are the same hole in the same
+        // place. NaN means no doorway was declared and the facade wall stays continuous.
+        public static float ClassDoorZ = float.NaN;
+        public const float ClassDoorW = 1.70f;
         public Transform Root;
 
         static readonly string[] WallMats =
@@ -295,14 +300,12 @@ namespace L7it
         void BuildFacadeColliders()
         {
             float h = 6.0f;
-            // No door gap. A 2.2 m hole was cut here at the classroom's centre on 1 Jan, on the
-            // assumption that the room's doorway sits there. The 11-classroom-door plate on run 50
-            // showed the drawn facade solid at that z and, from the camera that looks straight at it,
-            // 259 of 2,304 rays passing into an unlit interior: the hole was invisible in the render
-            // and the player would have walked through a wall that looks like a wall, into a room
-            // that has no door cut for it. Closed until there is a real doorway behind it - the wall
-            // is built between the declared openings and nothing else, which is the whole of the
-            // original design before the gap was invented.
+            // The wall is built between the declared openings and nothing else, so the only hole in it
+            // is a hole that is also a hole in the render. The classroom doorway is declared in
+            // BuildPlot (Openings.Declare) before the mass is built, so the mass has a door through it
+            // and the collider gap here is the same door: geometry and collision agree, and the player
+            // walks into a room rather than through a wall. The 1 Jan version cut this gap without
+            // declaring anything, which put a hole in the collider in front of a solid drawn wall.
             for (int side = -1; side <= 1; side += 2)
             {
                 var mine = new List<PlotOpening>();
@@ -385,6 +388,17 @@ namespace L7it
             float depth = 14f;
             string wallId = Pick(WallMats);
             var wall = Mats.Tinted(wallId, Palette.Tint(Palette.WallFor(ZoneAt(z0 + w * 0.5f), _rng)));
+
+            // The classroom doorway is declared here, before the mass, because the mass is what has to
+            // be built around it: a door cut into a solid box after the box exists is a hole into the
+            // box, which is what the 1 Jan gap was. Same mechanism as the derb mouth, door-sized.
+            if (side < 0 && landmark == "centre")
+            {
+                float dz = z0 + w * 0.5f;
+                Openings.Declare(side, dz - ClassDoorW * 0.5f, dz + ClassDoorW * 0.5f, 2.35f, 6.4f,
+                                 "classroom-door", false);
+                ClassDoorZ = dz;
+            }
 
             // Back mass behind the facade layer (the facade itself is built with real window openings).
             const float reveal = 0.42f;
@@ -802,8 +816,15 @@ namespace L7it
             var door = Mats.Get("Wood099_v2");
             var board = Mats.Flat("SignCentre", new Color(0.86f, 0.84f, 0.76f), 0.3f, 0f);
 
-            B.Box(Root, door, new Vector3(side * (FacadeX - 0.04f), 1.3f, z0 + w * 0.5f), new Vector3(0.1f, 2.6f, 1.6f));
-            B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.05f), 2.68f, z0 + w * 0.5f), new Vector3(0.18f, 0.18f, 2.1f));
+            // The door stands open, against the reveal, so the doorway is a doorway and not a closed
+            // panel: the room behind it is furnished and there is no other way to see that it exists.
+            // Leaf 1.55 wide, hinged at the jamb, swung 78 degrees into the room.
+            float dzDoor = z0 + w * 0.5f;
+            float hingeZ = dzDoor - ClassDoorW * 0.5f;
+            var leaf = B.Box(Root, door, new Vector3(side * (FacadeX + 0.10f), 1.24f, hingeZ + 0.80f),
+                             new Vector3(0.06f, 2.48f, 1.55f));
+            leaf.transform.localRotation = Quaternion.Euler(0f, side * 78f, 0f);
+            B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.05f), 2.68f, dzDoor), new Vector3(0.18f, 0.18f, 2.1f));
             B.Box(Root, _glass, new Vector3(side * (FacadeX + 0.34f), 1.6f, z0 + 1.6f), new Vector3(0.04f, 1.6f, 1.6f));
             B.Box(Root, _glass, new Vector3(side * (FacadeX + 0.34f), 1.6f, z0 + w - 1.6f), new Vector3(0.04f, 1.6f, 1.6f));
 
