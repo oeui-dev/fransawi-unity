@@ -205,6 +205,43 @@ namespace L7it
                           + Time.realtimeSinceStartup.ToString("F2") + " s");
             }
 
+            // One fill strength on the shutter camera, read back off the light immediately before the
+            // shot because a preset applied on a later frame would silently undo it and the log would
+            // be describing a number the picture never had. 0.20 was cut on 1 Jan to buy frames: at
+            // 215.6 s a frame it is 648 s, and the fill A/B is a look question a later run can carry.
+            //
+            // Shot here, straight after the shutter plate, because the rig is already standing at the
+            // shutter pose 08 set. On 1 Jan it sat after the ground block and came back photographed
+            // from (0.000, 1.100, -18.000) - the ground camera - because that block leaves
+            // GroundShot = 1 and nothing set it back. Moving it up removes the need for four reset
+            // frames and the bug with them.
+            if (rig != null && Time.realtimeSinceStartup < 3600f)
+            {
+                var bounceGo = GameObject.Find("BounceLight");
+                var bl = bounceGo != null ? bounceGo.GetComponent<Light>() : null;
+                if (bl == null)
+                {
+                    Debug.LogWarning("[L7it] fill test: no BounceLight in the scene, the fill plates are impossible");
+                }
+                else
+                {
+                    float[] fills = new float[] { 0.28f };
+                    for (int i = 0; i < fills.Length; i++)
+                    {
+                        bl.intensity = fills[i];
+                        for (int k = 0; k < 2; k++) yield return new WaitForEndOfFrame();
+                        Debug.Log("[L7it] fill test: BounceLight set " + fills[i].ToString("0.00")
+                                  + " reads " + bl.intensity.ToString("0.00") + " at the shutter"
+                                  + " cam=" + Camera.main.transform.position.ToString("F2"));
+                        yield return Shot("09-shutter-fill" + Mathf.RoundToInt(fills[i] * 100f), 15 + i * 3);
+                    }
+                }
+            }
+            else
+            {
+                Debug.Log("[L7it] fill test skipped at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+            }
+
             // The ground pose, as a third plate and only if the clock allows: it is the one view of the
             // derb with no figure in it, which is what the street itself should be judged on. It also
             // needs the three-frame wait that plate 05 never had, because its pose is applied in
@@ -216,7 +253,7 @@ namespace L7it
             // frame - run 47 measured fifteen frames between 515 s and 3749 s - so the block needs
             // roughly 1100 s and lands between 2400 s and 3500 s after the shutter plate. 3800 leaves
             // it room to finish and still gives up cleanly on a run that is genuinely slow.
-            if (rig != null && Time.realtimeSinceStartup < 3800f)
+            if (rig != null && Time.realtimeSinceStartup < 4000f)
             {
                 rig.GroundShot = 1;
                 Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
@@ -228,10 +265,19 @@ namespace L7it
                 // fov=55.0 - under two names. At 215.6 s a frame that duplicate cost 216 s of a
                 // 5400 s clock, so it is gone. 07-ground-street is that frame.
                 // The frame the lighting agent asked for, on the transform the original 05 came from.
-                // Option 1: same height, yaw and pitch as the original 05, pulled back until the sole
-                // is 5.1 m away. The world-space fixed shot from the last run put the lens 27 cm behind
-                // his head, because that transform is the follow rig's position at a moment when he was
-                // five metres out, not a camera position that exists.
+                // Same height, yaw and pitch as the original 05, pulled back until the sole is 5.1 m
+                // away. AnchorShot anchors on the player, so the player has to be standing where he
+                // stood when the bands were written: z -45.0, which with camY 2.268 and a 5.107 m
+                // stand-off puts the lens at z -49.652 exactly. On 1 Jan this shot followed the
+                // shutter plate, which walks him to z 24, and came back at z 19.348 - a different
+                // street, and the bands were not scorable off it. Two frames for the teleport to
+                // reach the render.
+                rig.GroundShot = 0;
+                rig.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+                rig.transform.position = new Vector3(0f, World.SidewalkY, -45f);
+                Debug.Log("[L7it] native anchor pose z=-45 (the 05 transform) at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+                for (int i = 0; i < 2; i++) yield return new WaitForEndOfFrame();
                 yield return AnchorShot("05-ground-centre-fixed", 2.268f, 5.107f, 18f, 55f, 11);
 
                 // The 10-stair-approach and 10-stair-side plates are gone. They were shot to explain
@@ -239,14 +285,15 @@ namespace L7it
                 // at x -5.20 to -6.90 behind the left facade, climbing 0.19 to 1.14 m. Two plates and
                 // their settle were costing about 650 s to re-photograph a settled finding.
 
-                // The classroom door gap, and the plate that verifies it rather than assuming it. The
-                // facade collider wall is cut around a 2.2 m gap at the classroom's centre so the
-                // player can walk in through the door; if the door sits somewhere else in that block
-                // the gap is in the wrong place and the player walks into a doorframe. Four metres
-                // out in the lane, looking straight at the gap, so the frame holds the wall either
-                // side of it and the ground at its foot. The gap's z is printed from the same
-                // expression the wall uses, on the same line as the plate's name, so a later change
-                // to the gap is findable from the log alone.
+                // The classroom wall, and the plate that verifies it rather than assuming it. The
+                // 2.2 m gap cut here on 1 Jan is closed: run 50's plate showed the drawn facade solid
+                // at that z with an unlit interior behind it, so the hole was invisible and would
+                // have walked a player through a wall into a room with no doorway cut for it. This
+                // plate now exists to prove the wall is continuous - four metres out in the lane,
+                // looking straight at z 22.6, so the frame holds the wall either side of that point
+                // and the ground at its foot. The z is printed from the same expression the wall
+                // used, on the same line as the plate's name, so a later change is findable from the
+                // log alone.
                 {
                     // The fallback is the value the gap was cut at when it was observed on 1 Jan, so a
                     // run where the room was never built still points the camera at the right place
@@ -267,39 +314,6 @@ namespace L7it
             }
 
 
-            // One fill strength on the shutter camera, read back off the light immediately before the
-            // shot because a preset applied on a later frame would silently undo it and the log would
-            // be describing a number the picture never had. 0.20 was cut on 1 Jan to buy the frames
-            // the door plate needs: at 215.6 s a frame it is 648 s, and the fill A/B is a look
-            // question a later run can carry while the door gap is a player walking into a doorframe.
-            // 4900, not 2900: the fills now come after the ground block and the door plate, and a gate
-            // that races the plates ahead of it is how the ground block and the shutter plate were
-            // each silently lost.
-            if (rig != null && Time.realtimeSinceStartup < 4900f)
-            {
-                var bounceGo = GameObject.Find("BounceLight");
-                var bl = bounceGo != null ? bounceGo.GetComponent<Light>() : null;
-                if (bl == null)
-                {
-                    Debug.LogWarning("[L7it] fill test: no BounceLight in the scene, the fill plates are impossible");
-                }
-                else
-                {
-                    float[] fills = new float[] { 0.28f };
-                    for (int i = 0; i < fills.Length; i++)
-                    {
-                        bl.intensity = fills[i];
-                        for (int k = 0; k < 2; k++) yield return new WaitForEndOfFrame();
-                        Debug.Log("[L7it] fill test: BounceLight set " + fills[i].ToString("0.00")
-                                  + " reads " + bl.intensity.ToString("0.00") + " at the shutter");
-                        yield return Shot("09-shutter-fill" + Mathf.RoundToInt(fills[i] * 100f), 15 + i * 3);
-                    }
-                }
-            }
-            else
-            {
-                Debug.Log("[L7it] fill test skipped at " + Time.realtimeSinceStartup.ToString("F2") + " s");
-            }
 
             Debug.Log("[L7it] native shoot done at " + Time.realtimeSinceStartup.ToString("F2") + " s");
             yield return null;
