@@ -271,8 +271,11 @@ namespace L7it
                 // (1.22, 0.52, -64.00) stands between that camera and the crate, which the plate's own
                 // nearRenderer lines named. The crate logs at (3.50, 0.47, -64.00), so the camera goes
                 // on the crate's side of the fridge.
+                // Second attempt, from the open lane instead of the pavement: the first put the lens
+                // inside the stall at that corner and came back with a dark mass. LookShot only steps
+                // back when the lens is inside a collider, and a stall built from renderers has none.
                 yield return LookShot("13-crate-arm",
-                                      new Vector3(2.35f, 1.50f, -62.30f),
+                                      new Vector3(1.60f, 1.60f, -61.60f),
                                       new Vector3(3.50f, 0.45f, -64.00f), 55f, 21);
 
                 // A roller shutter at arm's length. The bays log their z, and this one is on the west
