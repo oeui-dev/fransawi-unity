@@ -295,7 +295,11 @@ namespace L7it
         // 0.0157, under-0.05 11.0% -> 32.8%. The shade's pixels sit below both floors: the floor was
         // never hiding detail there, it was standing in for light that is not in the scene. If the
         // shade needs to read, give it light and hue, not a lower black point.
-        public float Lift = 0.080f;
+        // 0.092, 1 Jan: the lift maps black to this value and the vignette multiplies it afterwards,
+        // so the shopfront strip's real black measured 0.043 rather than 0.080. 0.092 is the smallest
+        // step that raises the shade's floor; it takes the vignetted corner from 0.0235 to about 0.027,
+        // against the 0.080 that moving the lift after the vignette would have cost.
+        public float Lift = 0.092f;
         public Color MidWarm = new Color(1.06f, 1.00f, 0.93f);
         public float MidWarmAmount = 0.35f;
         // The user's Color Adjustments: contrast 18, saturation 12, on a -100..100 scale, expressed as
