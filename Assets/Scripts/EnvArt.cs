@@ -1344,16 +1344,17 @@ namespace L7it
                   new Vector3(World.FacadeX - 0.3f, 2.2f, zc - 2.2f), new Vector3(0.3f, 0.08f, 2.6f));
             ShopLight(parent, new Vector3(World.FacadeX - 0.7f, 2.3f, zc), 7f, 1.9f);
 
-            // terrace furniture: three round tables, two chairs each, turned to the street
+            // terrace furniture: three tables, two chairs each, turned to the street.
+            // Real scans, not composed boxes: a cafe chair is the object the camera passes at arm's
+            // length in every plate of this street, and a 72-triangle chair reads as a box because
+            // it is one. Fitted heights: table 0.72 m (a cafe table top), chair 0.85 m overall.
             for (int t = 0; t < 3; t++)
             {
                 float z = zc - 3.4f + t * 3.4f;
                 float x = World.FacadeX - 1.55f;
-                B.Cyl(parent, rattan, new Vector3(x, 0.72f, z), 0.36f, 0.05f);
-                B.Cyl(parent, iron, new Vector3(x, 0.36f, z), 0.045f, 0.72f);
-                B.Cyl(parent, iron, new Vector3(x, 0.03f, z), 0.22f, 0.05f);
-                Chair(parent, rattan, iron, new Vector3(x - 0.62f, 0f, z), 90f);
-                Chair(parent, rattan, iron, new Vector3(x + 0.62f, 0f, z), 270f);
+                PlaceScan(parent, "dining_table", new Vector3(x, World.SidewalkY, z), 90f, 0.72f, "cafe table " + t);
+                PlaceScan(parent, "dining_chair_02", new Vector3(x - 0.62f, World.SidewalkY, z), 90f, 0.85f, "cafe chair " + t + " a");
+                PlaceScan(parent, "dining_chair_02", new Vector3(x + 0.62f, World.SidewalkY, z), 270f, 0.85f, "cafe chair " + t + " b");
             }
 
             // the chalkboard on the pavement
@@ -1405,6 +1406,60 @@ namespace L7it
                 }
             }
             Debug.Log("[L7it] EnvArt terrace + boulangerie + " + pz.Length + " pots");
+        }
+
+        // ---------------------------------------------------------------- scanned props, placed
+        // The street is full of composed boxes and the frame reads as composed boxes. The project
+        // already owns real CC0 scans (Poly Haven, see scripts/fetch-assets.py) and this places
+        // them at real size. A scan at the wrong scale is worse than a box, because it looks real
+        // and is the wrong size, so every placement is fitted to a target height in metres and
+        // logs the factor it used: the fit is the record, and a prop that fits at 0.03 or at 40
+        // is a bug the log shows before a plate does.
+        static GameObject PlaceScan(Transform parent, string id, Vector3 pos, float yaw, float targetH, string what)
+        {
+            var src = Resources.Load<GameObject>("Props/" + id + "/" + id);
+            if (src == null)
+            {
+                Debug.Log("[L7it] scan missing " + id + " for " + what);
+                return null;
+            }
+            var go = Object.Instantiate(src, parent);
+            go.name = id;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+
+            var rends = go.GetComponentsInChildren<Renderer>();
+            if (rends.Length == 0) return null;
+            Bounds b = rends[0].bounds;
+            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            float fit = targetH > 0.001f && b.size.y > 0.0001f ? targetH / b.size.y : 1f;
+            go.transform.localScale = Vector3.one * fit;
+
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            b = rends[0].bounds;
+            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            Vector3 shift = new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
+            go.transform.position = go.transform.position + shift;
+
+            int tris = 0;
+            var mfs = go.GetComponentsInChildren<MeshFilter>();
+            for (int i = 0; i < mfs.Length; i++)
+                if (mfs[i].sharedMesh != null) tris += mfs[i].sharedMesh.triangles.Length / 3;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                var mr = rends[i] as MeshRenderer;
+                if (mr != null)
+                {
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    mr.receiveShadows = true;
+                }
+            }
+            PropTex.Apply(go, id);
+            Debug.Log("[L7it] scan placed " + id + " as " + what + " fit=" + fit.ToString("F3")
+                      + " height=" + targetH.ToString("F2") + "m tris=" + tris
+                      + " renderers=" + rends.Length);
+            return go;
         }
 
         static void Chair(Transform parent, Material seatMat, Material frameMat, Vector3 pos, float yaw)
