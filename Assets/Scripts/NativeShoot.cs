@@ -151,6 +151,60 @@ namespace L7it
                 yield return Shot("06-ground-derb", 6);
             }
 
+            // A plate that actually contains a replaced shutter. The sixteen real shutters are on the
+            // left facade at z 28 to 62; every plate before this one looked at z -45, which is why the
+            // rollershutter run's frame was identical to the one before it and proved nothing. This
+            // walks the player to z 24 facing down the street, waits for the follow camera to settle
+            // on him there, and shoots the same camera contract as 05.
+            //
+            // Shot third, not last. It used to sit behind `Time.realtimeSinceStartup < 2600f`, and it
+            // was skipped in every single run - 3390 s in one, 2927 s in the next - because a frame
+            // under llvmpipe costs about 144 s and the plates ahead of it spent the budget first. A
+            // gate that loses a race to the plates will keep losing it, so the plate moved up instead
+            // of the ceiling moving up: at this point in the sequence it costs four frames of settle
+            // and lands around 1450 s, four times clear of anything observed. The guard stays, well
+            // above the longest run on record (3390 s), purely so an abnormally slow run still gives
+            // up instead of dying mid-plate with no file. Its label stays 12 so the artifact name is
+            // the same one across runs and the plates can be compared by name.
+            //
+            // What it captures is unchanged by the move: it sets its own rig pose, GroundShot and
+            // rotation, the street's lighting is static for the whole run, and the only state the
+            // earlier plates leave behind is a pose this block overwrites. The shutter swap has run by
+            // frame 5 (PropSwapWait waits four Update frames), so the replaced shutters are in place.
+            if (rig != null && Time.realtimeSinceStartup < 4200f)
+            {
+                rig.GroundShot = 0;
+                rig.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+                rig.transform.position = new Vector3(0.70f, World.SidewalkY, 24.0f);
+                for (int i = 0; i < 4; i++) yield return new WaitForEndOfFrame();
+                var camNow = Camera.main;
+                if (camNow != null && PropSwap.Placed.Count > 0)
+                {
+                    float best = float.MaxValue;
+                    Vector3 at = Vector3.zero;
+                    for (int i = 0; i < PropSwap.Placed.Count; i++)
+                    {
+                        float d = Vector3.Distance(camNow.transform.position, PropSwap.Placed[i]);
+                        if (d < best) { best = d; at = PropSwap.Placed[i]; }
+                    }
+                    Debug.Log("[L7it] native shutter plate: cam=" + camNow.transform.position.ToString("F2")
+                              + " nearest shutter " + best.ToString("F2") + " m at " + at.ToString("F2")
+                              + " of " + PropSwap.Placed.Count
+                              + " at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+                }
+                else
+                {
+                    Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
+                }
+                ShadowProbe("08");
+                yield return Shot("08-shutter-walk", 12);
+            }
+            else
+            {
+                Debug.Log("[L7it] native shutter plate skipped at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+            }
+
             // The ground pose, as a third plate and only if the clock allows: it is the one view of the
             // derb with no figure in it, which is what the street itself should be judged on. It also
             // needs the three-frame wait that plate 05 never had, because its pose is applied in
@@ -196,43 +250,6 @@ namespace L7it
                           + Time.realtimeSinceStartup.ToString("F2") + " s");
             }
 
-            // A plate that actually contains a replaced shutter. The sixteen real shutters are on the
-            // left facade at z 28 to 62; every plate before this one looked at z -45, which is why the
-            // rollershutter run's frame was identical to the one before it and proved nothing. This
-            // walks the player to z 24 facing down the street, waits for the follow camera to settle
-            // on him there, and shoots the same camera contract as 05.
-            if (rig != null && Time.realtimeSinceStartup < 2600f)
-            {
-                rig.GroundShot = 0;
-                rig.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-                rig.transform.position = new Vector3(0.70f, World.SidewalkY, 24.0f);
-                for (int i = 0; i < 4; i++) yield return new WaitForEndOfFrame();
-                var camNow = Camera.main;
-                if (camNow != null && PropSwap.Placed.Count > 0)
-                {
-                    float best = float.MaxValue;
-                    Vector3 at = Vector3.zero;
-                    for (int i = 0; i < PropSwap.Placed.Count; i++)
-                    {
-                        float d = Vector3.Distance(camNow.transform.position, PropSwap.Placed[i]);
-                        if (d < best) { best = d; at = PropSwap.Placed[i]; }
-                    }
-                    Debug.Log("[L7it] native shutter plate: cam=" + camNow.transform.position.ToString("F2")
-                              + " nearest shutter " + best.ToString("F2") + " m at " + at.ToString("F2")
-                              + " of " + PropSwap.Placed.Count);
-                }
-                else
-                {
-                    Debug.LogWarning("[L7it] native shutter plate: no replaced shutter to point at");
-                }
-                ShadowProbe("08");
-                yield return Shot("08-shutter-walk", 12);
-            }
-            else
-            {
-                Debug.Log("[L7it] native shutter plate skipped at "
-                          + Time.realtimeSinceStartup.ToString("F2") + " s");
-            }
 
             // Three fill strengths on one camera, so the plate that gets judged is chosen from frames
             // that differ in exactly one number. Main asked for 0.40 first, then 0.28, then 0.20 if
