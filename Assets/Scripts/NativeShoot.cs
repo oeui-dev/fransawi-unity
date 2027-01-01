@@ -210,7 +210,13 @@ namespace L7it
             // needs the three-frame wait that plate 05 never had, because its pose is applied in
             // LateUpdate. If the run is already past half the player's budget, this is the plate that
             // goes, not the two with people in them.
-            if (rig != null && Time.realtimeSinceStartup < 1800f)
+            // 3800, not 1800. Moving the shutter plate to third cost this block its window: it was
+            // skipped at 2803.70 s in run 47, and the anchored camera the lighting predictions are
+            // written on (05-ground-centre-fixed) never got shot. This build renders at about 216 s a
+            // frame - run 47 measured fifteen frames between 515 s and 3749 s - so the block needs
+            // roughly 1100 s and lands between 2400 s and 3500 s after the shutter plate. 3800 leaves
+            // it room to finish and still gives up cleanly on a run that is genuinely slow.
+            if (rig != null && Time.realtimeSinceStartup < 3800f)
             {
                 rig.GroundShot = 1;
                 Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
