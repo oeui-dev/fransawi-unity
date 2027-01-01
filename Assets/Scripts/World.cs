@@ -959,8 +959,11 @@ namespace L7it
             float frontD = 2.10f;      // front row 2.10 m in from the facade, x -5.10
 
             // Salma in the front row, nearest the door
+            // One seat off the door line, not on it: the inside plate looks down the door's own z and
+            // a body standing exactly there fills the lens. The camera moved too; both, so neither
+            // can put a head in the frame again.
             var salma = Cast3D.Spawn("salma", new Vector3(xIn - side * (depth - frontD), SidewalkY,
-                Mathf.Clamp(ClassDoorZ, z0i + 0.45f, z1i - 0.45f)), side > 0 ? 270f : 90f);
+                Mathf.Clamp(ClassDoorZ + seatStep, z0i + 0.45f, z1i - 0.45f)), side > 0 ? 270f : 90f);
             if (salma != null) salma.transform.SetParent(transform, true);
 
             // two other students: one in the front row on the left, one in the second row on the right
