@@ -1489,6 +1489,12 @@ namespace L7it
                 PlaceScan(parent, "dining_chair_02", new Vector3(x + 0.62f, World.SidewalkY, z), 270f, 0.85f, "cafe chair " + t + " b");
             }
 
+            // A car under a tarp at the kerb. The only vehicle scan Poly Haven has is this one, and
+            // a covered car on a derb is not a compromise - it is what the street looks like. The
+            // taxi stays as it is until a real vehicle scan turns up.
+            PlaceScan(parent, "covered_car", new Vector3(World.RoadHalf + 0.95f, World.SidewalkY, -11.5f),
+                      8f, 1.55f, "covered car at the kerb");
+
             // the chalkboard on the pavement
             var board = Tone("EnvChalkBoard", new Color(0.10f, 0.13f, 0.11f), 0.1f, 0f);
             B.Box(parent, wood, new Vector3(World.FacadeX - 2.05f, 0.85f, zc - 4.6f), new Vector3(0.06f, 0.9f, 0.66f), Quaternion.Euler(0f, 0f, -7f));
