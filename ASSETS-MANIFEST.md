@@ -11,7 +11,7 @@ is not required, this manifest is kept so the provenance is never a mystery.
 Fetched by `scripts/fetch-assets.py`, which now short-circuits on a vendored tree.
 Regenerate this manifest with `python3 scripts/make-assets-manifest.py`.
 
-Total: 109 files, 118352040 bytes (112.9 MB)
+Total: 154 files, 134259154 bytes (128.0 MB)
 
 | file | bytes | sha256 | source | licence |
 | --- | ---: | --- | --- | --- |
@@ -56,29 +56,74 @@ Total: 109 files, 118352040 bytes (112.9 MB)
 | `Assets/Art/Materials/Wood099/Wood099_1K-JPG_NormalGL.jpg` | 215632 | `1e1d67f88e4a0cb08b54927f8784e07d62e35af40dd06a73f4237d5ea226405f` | https://ambientcg.com/get?file=Wood099_1K-JPG.zip | CC0 1.0 Universal (ambientCG) |
 | `Assets/Art/Sky/sky.hdr` | 20674857 | `3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88` | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 (Poly Haven) |
 | `Assets/Resources/Props/CheeseBox_01/CheeseBox_01.fbx` | 53132 | `2d3205948efb18c4f9c9f9d9340ce2d5761b31e4eab4ea75dd67f00f473597d9` | https://polyhaven.com/a/CheeseBox_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/CheeseBox_01/CheeseBox_01_diff_1k.jpg` | 179902 | `716ebe4968254942aff4d60390ea405f0ea1d427bf43564745371739cbd6556c` | https://polyhaven.com/a/CheeseBox_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/CheeseBox_01/CheeseBox_01_nor_1k.jpg` | 112602 | `43a940349f2008c0b86aa081fa4c88ed039029731da78789d0f3529cc1389d47` | https://polyhaven.com/a/CheeseBox_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/CoffeeTable_01/CoffeeTable_01.fbx` | 340476 | `54802312b8f92e330a9a3f781c9b00c7accc50d59ef024661125da756b2837a1` | https://polyhaven.com/a/CoffeeTable_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/CoffeeTable_01/CoffeeTable_01_diff_1k.jpg` | 196775 | `170967df5c50342bb5f0273d1fb99f22cef80a0e7f50264e16dec75d1b2830ba` | https://polyhaven.com/a/CoffeeTable_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/CoffeeTable_01/CoffeeTable_01_nor_1k.jpg` | 168414 | `0aa55f510be698c7c0e2c0c2deff2a4e892a9343da98bb901daa84e104883de7` | https://polyhaven.com/a/CoffeeTable_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/GreenChair_01/GreenChair_01.fbx` | 226428 | `a50ff3713ebae693a085664c603ff0747ac8b8b11ec526f1b01a25697863a94e` | https://polyhaven.com/a/GreenChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/GreenChair_01/GreenChair_01_diff_1k.jpg` | 131727 | `fb7ec456b37dc95fb73d0b08bfa2802c304a40263517d05e674657ad356cfac4` | https://polyhaven.com/a/GreenChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/GreenChair_01/GreenChair_01_nor_1k.jpg` | 213507 | `008b49786f8395301b15b398856f56bd04357096ce542da76f1a3dcad8c28fc8` | https://polyhaven.com/a/GreenChair_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/Lantern_01/Lantern_01.fbx` | 974236 | `cce4a19392af16cd28bc8d3a3cfc285f50133c4b0c6c77403d5d4c96c1290eee` | https://polyhaven.com/a/Lantern_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/SchoolChair_01/SchoolChair_01.fbx` | 177500 | `43bcec7aefe35d26df6640f1b7efa31af55c8d15eddb85b873aece0cf0c840d8` | https://polyhaven.com/a/SchoolChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/SchoolChair_01/SchoolChair_01_diff_1k.jpg` | 52590 | `f10ae4dbddfb056ef716770ebd96e0eff0aa6f0b5ad0f263ff51c5cade6e1d8f` | https://polyhaven.com/a/SchoolChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/SchoolChair_01/SchoolChair_01_nor_1k.jpg` | 189532 | `4ee930562ad26e8c98af75e8aa6577d01cb56f6d22628f4e95c385e5364f0623` | https://polyhaven.com/a/SchoolChair_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/Shelf_01/Shelf_01.fbx` | 26588 | `0594160486d43045c60b52808e3d0c0f0fa6ab09daa71e04182311d96a2a56a0` | https://polyhaven.com/a/Shelf_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/Shelf_01/Shelf_01_diff_1k.jpg` | 153220 | `875bb8110dec4f409d9127cba95f7c0ead02bdfeef6dd47232df939e4de35a5c` | https://polyhaven.com/a/Shelf_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/Shelf_01/Shelf_01_nor_1k.jpg` | 231393 | `c817d7966974be2da13e4b0a57918e8e142edc50eb41d438229c3bad70df0f91` | https://polyhaven.com/a/Shelf_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/WoodenChair_01/WoodenChair_01.fbx` | 744092 | `e38fd245aecfe62703edfc93e4f9c4d621d99da9bfbe0981da90d9cb9bd7f867` | https://polyhaven.com/a/WoodenChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenChair_01/WoodenChair_01_diff_1k.jpg` | 147990 | `4deb2125ad6e7dc17597db40be4f01c09a4d7c3b991ea0c269836f864aa67301` | https://polyhaven.com/a/WoodenChair_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenChair_01/WoodenChair_01_nor_1k.jpg` | 213336 | `ddf8d239f1381a8c9407b1af5508b8b9b178b72228ff39f8dcc2feae5cb47e66` | https://polyhaven.com/a/WoodenChair_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/WoodenTable_01/WoodenTable_01.fbx` | 53372 | `62113d39714094c9e66104477bcb26476c599cd20db8afb8f6361b73d8f50e04` | https://polyhaven.com/a/WoodenTable_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_01/WoodenTable_01_diff_1k.jpg` | 160147 | `9535de577ad6b64deb68457af14240dd9b6d82143da0b6d2bf337660ebd855f3` | https://polyhaven.com/a/WoodenTable_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_01/WoodenTable_01_nor_1k.jpg` | 151350 | `330655534ea1fc7c7387b5d2ba5ca3231711a9fa680b980933a3a9c82cdb1c67` | https://polyhaven.com/a/WoodenTable_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/WoodenTable_02/WoodenTable_02.fbx` | 76956 | `5a726dd8bacc93c6355059f31c8669e70aea7440c73bcd8dc5ef01599da52393` | https://polyhaven.com/a/WoodenTable_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_02/WoodenTable_02_diff_1k.jpg` | 144218 | `559a27ea7d127010c5557213020b7d4e43d57289ca041291665dfe1213f5fe6c` | https://polyhaven.com/a/WoodenTable_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_02/WoodenTable_02_nor_1k.jpg` | 149799 | `9ceabc356fb177af63e118c1ea24245fcec627a027c0e5503fb5d2165e0f5aa3` | https://polyhaven.com/a/WoodenTable_02 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/WoodenTable_03/WoodenTable_03.fbx` | 101532 | `104cc30566b8050f74b3874f655680e0e91c019600c7fa8f12f8bf190a47ae9a` | https://polyhaven.com/a/WoodenTable_03 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_03/WoodenTable_03_diff_1k.jpg` | 154264 | `88647e80098da0c70e395e105bf9652602c8688999e0b4c23ff2886854f59e46` | https://polyhaven.com/a/WoodenTable_03 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/WoodenTable_03/WoodenTable_03_nor_1k.jpg` | 127455 | `354496d5b0f5f41d6b658944b5ac3b759fb11c27231eee1a68f4e6e7d82f2eb3` | https://polyhaven.com/a/WoodenTable_03 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/binder_notebook/binder_notebook.fbx` | 572188 | `a07b9ce6eb254b21fe1bffa0bc8fb61f289b6ec1276be86a871c2f74e9d93664` | https://polyhaven.com/a/binder_notebook | CC0 (Poly Haven) |
+| `Assets/Resources/Props/binder_notebook/binder_notebook_diff_1k.jpg` | 533256 | `8591cce815138bd737c252dc12a4d9bf41bceb499ace7dbfef0725e64dadda2d` | https://polyhaven.com/a/binder_notebook | CC0 (Poly Haven) |
+| `Assets/Resources/Props/binder_notebook/binder_notebook_nor_1k.jpg` | 319694 | `24b18d9792c3816337d7d09b30aed400a887747ea6beb04b23612b6e1210a29e` | https://polyhaven.com/a/binder_notebook | CC0 (Poly Haven) |
 | `Assets/Resources/Props/bleach_bottle/bleach_bottle.fbx` | 141132 | `858304174bca120de781356e09ff79ebed6fb6fedb14da585eb44c2c3bea72dd` | https://polyhaven.com/a/bleach_bottle | CC0 (Poly Haven) |
 | `Assets/Resources/Props/boombox/boombox.fbx` | 368796 | `cdd532497c991bbeea3a05f3fa7a33f6846e60a0703aea0f997486f5b2277e1b` | https://polyhaven.com/a/boombox | CC0 (Poly Haven) |
+| `Assets/Resources/Props/boombox/boombox_diff_1k.jpg` | 471435 | `8ad03125524ecc218810f2b100dc047958184b3e98c6c2d89854fd7ec88be981` | https://polyhaven.com/a/boombox | CC0 (Poly Haven) |
+| `Assets/Resources/Props/boombox/boombox_nor_1k.jpg` | 491377 | `684211254308ea8c8235852dc93b5c22dc80f62f2acfa83f71cf083076ab00cd` | https://polyhaven.com/a/boombox | CC0 (Poly Haven) |
 | `Assets/Resources/Props/brass_diya_lantern/brass_diya_lantern.fbx` | 405596 | `2e20ab86482e18d88b97c67b008dfe5499e2659aeacd6252dffe18c6556b783e` | https://polyhaven.com/a/brass_diya_lantern | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_diya_lantern/brass_diya_lantern_diff_1k.jpg` | 536573 | `b7d308d1950640e5d0160df5c948e44b3367f7f916922c27715b2a3fb2d19a54` | https://polyhaven.com/a/brass_diya_lantern | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_diya_lantern/brass_diya_lantern_nor_1k.jpg` | 263044 | `a618606a35c73adc13bee3b807502063ba7319517c5616b4728db3729ba65437` | https://polyhaven.com/a/brass_diya_lantern | CC0 (Poly Haven) |
 | `Assets/Resources/Props/brass_pot_01/brass_pot_01.fbx` | 180540 | `993ea8044b35e30f016c297aac3ac8473b71aefdc8591273f180d06d3c320c6a` | https://polyhaven.com/a/brass_pot_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_pot_01/brass_pot_01_diff_1k.jpg` | 648842 | `6694da42ed8df023265a8245e125fb5048ea6ff998fdc8fc0ece6d61ca359780` | https://polyhaven.com/a/brass_pot_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_pot_01/brass_pot_01_nor_1k.jpg` | 313819 | `1de8554794d82812bd35b68655c38d81bea1554736d3cba4b1b28bdd911c6c5f` | https://polyhaven.com/a/brass_pot_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/brass_pot_02/brass_pot_02.fbx` | 166428 | `012ef3ccf45d68c6031cdace5220c7dcbef0edf01731d5b9028058eff1378134` | https://polyhaven.com/a/brass_pot_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_pot_02/brass_pot_02_diff_1k.jpg` | 548206 | `723ec51238cc800cf18bb85a91c406600ea5e9a91ec4a2af2bc1d7ba73bd2634` | https://polyhaven.com/a/brass_pot_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/brass_pot_02/brass_pot_02_nor_1k.jpg` | 329928 | `8eb46dc1588ffbe0a2d535aa15a33f8dc366a1006a7401120af1f510eb14e5b1` | https://polyhaven.com/a/brass_pot_02 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/cardboard_box_01/cardboard_box_01.fbx` | 546572 | `c25f74f80cdfc5289bc018ea2276d0541cb505d0a0c59639126177d1a0922707` | https://polyhaven.com/a/cardboard_box_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/cardboard_box_01/cardboard_box_01_diff_1k.jpg` | 567741 | `122c7ba8c5935e289804a730b480677a4bffdf74a45c91970cba682df92e171c` | https://polyhaven.com/a/cardboard_box_01 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/cardboard_box_01/cardboard_box_01_nor_1k.jpg` | 817424 | `d2d1f529a851966b65411b5094510dd9eba03cd5c0a89921f79325c377a8e8eb` | https://polyhaven.com/a/cardboard_box_01 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/carved_wooden_plate/carved_wooden_plate.fbx` | 87340 | `c9d4beef8089f393c8bd885f88cb45992f84b9369cfdb1d9ac4a52683f891990` | https://polyhaven.com/a/carved_wooden_plate | CC0 (Poly Haven) |
+| `Assets/Resources/Props/carved_wooden_plate/carved_wooden_plate_diff_1k.jpg` | 476516 | `ae95d5de9e1dc18e5102d648b589f2043b1c712ac4103f624e1a9c5c5f05a7da` | https://polyhaven.com/a/carved_wooden_plate | CC0 (Poly Haven) |
+| `Assets/Resources/Props/carved_wooden_plate/carved_wooden_plate_nor_1k.jpg` | 582309 | `3a6c6dc2f9a7def9e6a02847743f448bd855d47dbbc36cc0b80a557faf633b61` | https://polyhaven.com/a/carved_wooden_plate | CC0 (Poly Haven) |
 | `Assets/Resources/Props/ceramic_pot/ceramic_pot.fbx` | 120092 | `13b804e444a1b359e6bfe1c06ddc2be84254f125c8bc8d387d82706713549628` | https://polyhaven.com/a/ceramic_pot | CC0 (Poly Haven) |
+| `Assets/Resources/Props/ceramic_pot/ceramic_pot_diff_1k.jpg` | 664480 | `583e49e8be2ba460700f2dcd6466ab347f5285ccc651dd9054b59ef6a78d812b` | https://polyhaven.com/a/ceramic_pot | CC0 (Poly Haven) |
+| `Assets/Resources/Props/ceramic_pot/ceramic_pot_nor_1k.jpg` | 252874 | `2102b4345882c9648de7ee3b3e547bf7a2a3c9fd35db0ded322df60df16a5c57` | https://polyhaven.com/a/ceramic_pot | CC0 (Poly Haven) |
+| `Assets/Resources/Props/covered_car/covered_car.fbx` | 422636 | `d877dbfa66a17c25bf908d2e613cfc52b9db8b6f44357669cf31992859b30659` | https://polyhaven.com/a/covered_car | CC0 (Poly Haven) |
 | `Assets/Resources/Props/crystalline_iceplant/crystalline_iceplant.fbx` | 930268 | `4345a28c7e80f976bc3a23c925f08201a9f21c819fba556c83e3d2778014eda8` | https://polyhaven.com/a/crystalline_iceplant | CC0 (Poly Haven) |
+| `Assets/Resources/Props/crystalline_iceplant/crystalline_iceplant_diff_1k.jpg` | 510658 | `bf191d9f2f903961c45b16d9bee0efa4cf8a64dc66f98159d91ba9699f61db8f` | https://polyhaven.com/a/crystalline_iceplant | CC0 (Poly Haven) |
+| `Assets/Resources/Props/crystalline_iceplant/crystalline_iceplant_nor_1k.jpg` | 907570 | `860252c828abd312600ab0daff531dfa4573b1a3ee6293bdbc5b53093f082cec` | https://polyhaven.com/a/crystalline_iceplant | CC0 (Poly Haven) |
 | `Assets/Resources/Props/dining_chair_02/dining_chair_02.fbx` | 1032780 | `402fc2f0eb5e77eaf04131e80a52819072946959174fa26fddfba56dc22ef55c` | https://polyhaven.com/a/dining_chair_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/dining_chair_02/dining_chair_02_diff_1k.jpg` | 91518 | `343990f764790da1149485a422dee2bc6797945a6af06a37d02d7a7de041acf5` | https://polyhaven.com/a/dining_chair_02 | CC0 (Poly Haven) |
+| `Assets/Resources/Props/dining_chair_02/dining_chair_02_nor_1k.jpg` | 119612 | `348703512ca1215f8389e9108419c2d1a46537663db25f423c3ef900d20cfe61` | https://polyhaven.com/a/dining_chair_02 | CC0 (Poly Haven) |
 | `Assets/Resources/Props/dining_table/dining_table.fbx` | 59212 | `a674c99709140c490af5f84adb2dfef118655d1b84713ec4a5687db7d24dcb6d` | https://polyhaven.com/a/dining_table | CC0 (Poly Haven) |
+| `Assets/Resources/Props/dining_table/dining_table_diff_1k.jpg` | 852259 | `af239dc33b8444c5d9ca653d502ee1a1f0bac1845a7a522a00eae6c3a0d62b97` | https://polyhaven.com/a/dining_table | CC0 (Poly Haven) |
+| `Assets/Resources/Props/dining_table/dining_table_nor_1k.jpg` | 707020 | `156d4bd665864b806973290c1c702dda3fc80736c91623311992f2ca2e773d84` | https://polyhaven.com/a/dining_table | CC0 (Poly Haven) |
 | `Assets/Resources/Props/drawer_cabinet/drawer_cabinet.fbx` | 757244 | `212abb5ac7e1fddf14b09aa813c9f97194a049a1b6531e3d1d0cd08a471fae39` | https://polyhaven.com/a/drawer_cabinet | CC0 (Poly Haven) |
+| `Assets/Resources/Props/drawer_cabinet/drawer_cabinet_diff_1k.jpg` | 150011 | `0fe270409b54a5609662dda14afaa94af4bd3267dcd83dd824e05fa880d96efb` | https://polyhaven.com/a/drawer_cabinet | CC0 (Poly Haven) |
+| `Assets/Resources/Props/drawer_cabinet/drawer_cabinet_nor_1k.jpg` | 61593 | `26d0904ad341353e095ef619d157a5f416be014500475976f1144827cc849faa` | https://polyhaven.com/a/drawer_cabinet | CC0 (Poly Haven) |
 | `Assets/Resources/Props/folding_wooden_stool/folding_wooden_stool.fbx` | 209148 | `6627225d360cc48409e952a4b4935186dad76e606aaf2b3b5b6d549535109a9a` | https://polyhaven.com/a/folding_wooden_stool | CC0 (Poly Haven) |
+| `Assets/Resources/Props/folding_wooden_stool/folding_wooden_stool_diff_1k.jpg` | 661939 | `e5927deb2ce44e6204cfd39a05960f4811cf752bacb2b687d96e04af12a4d3ad` | https://polyhaven.com/a/folding_wooden_stool | CC0 (Poly Haven) |
+| `Assets/Resources/Props/folding_wooden_stool/folding_wooden_stool_nor_1k.jpg` | 726559 | `f1c2220760d244a846cf2f0281597f18052b2d96ebb84b5eef473a72c7fd4586` | https://polyhaven.com/a/folding_wooden_stool | CC0 (Poly Haven) |
 | `Assets/Resources/Textures/Slots/awning_cloth.jpg` | 1479727 | `e8d2fc74a7a7e8710986e35fc723771783745fc37a91ff1bd995465c0fe61690` | https://ambientcg.com/get?file=Fabric066_1K-JPG.zip | CC0 1.0 Universal (ambientCG) |
 | `Assets/Resources/Textures/Slots/awning_cloth_n.jpg` | 2166022 | `cf7ca545edea1dd12e148be40eb2941fe0a45ae18758ae6270e50143971a01a5` | https://ambientcg.com/get?file=Fabric066_1K-JPG.zip | CC0 1.0 Universal (ambientCG) |
 | `Assets/Resources/Textures/Slots/cobble.jpg` | 1804238 | `98644aad83a6d570c1b66e48ecad9211a73c320f5a53021a46d98bf453f041db` | https://ambientcg.com/get?file=PavingStones131_1K-JPG.zip | CC0 1.0 Universal (ambientCG) |
