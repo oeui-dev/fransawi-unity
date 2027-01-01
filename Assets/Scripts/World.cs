@@ -588,6 +588,73 @@ namespace L7it
             if (opening != null) Openings.BuildRoom(Root, wall, side, opening, depth, reveal);
         }
 
+        // A roller shutter as geometry: fourteen slats with a step between them, built into one
+        // mesh so it stays a single draw call. Thickness along x, height along y, width along z,
+        // centred on the origin, so the caller positions it exactly where the flat box used to be.
+        static void ShutterPanel(Transform parent, Material m, float x, float y, float z, float height, float width)
+        {
+            const int slats = 14;
+            var v = new List<Vector3>();
+            var nrm = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tri = new List<int>();
+            float pitch = height / slats;
+
+            for (int i = 0; i < slats; i++)
+            {
+                float cy = -height * 0.5f + pitch * (i + 0.5f);
+                float th = (i % 2 == 0) ? 0.075f : 0.055f;
+                float sh = pitch * 1.08f;
+                float x0 = -th * 0.5f, x1 = th * 0.5f;
+                float y0 = cy - sh * 0.5f, y1 = cy + sh * 0.5f;
+                float z0 = -width * 0.5f, z1 = width * 0.5f;
+                Vector3[] p8 =
+                {
+                    new Vector3(x0,y0,z0), new Vector3(x1,y0,z0), new Vector3(x1,y1,z0), new Vector3(x0,y1,z0),
+                    new Vector3(x0,y0,z1), new Vector3(x1,y0,z1), new Vector3(x1,y1,z1), new Vector3(x0,y1,z1),
+                };
+                int[][] faces =
+                {
+                    new[] { 0, 3, 2, 1 }, new[] { 4, 5, 6, 7 }, new[] { 0, 1, 5, 4 },
+                    new[] { 3, 7, 6, 2 }, new[] { 0, 4, 7, 3 }, new[] { 1, 2, 6, 5 },
+                };
+                Vector3[] fn =
+                {
+                    new Vector3(0,0,-1), new Vector3(0,0,1), new Vector3(0,-1,0),
+                    new Vector3(0,1,0), new Vector3(-1,0,0), new Vector3(1,0,0),
+                };
+                for (int f = 0; f < 6; f++)
+                {
+                    int b = v.Count;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        v.Add(p8[faces[f][k]]);
+                        nrm.Add(fn[f]);
+                        uv.Add(new Vector2(k == 1 || k == 2 ? 1f : 0f, k >= 2 ? 1f : 0f));
+                    }
+                    tri.Add(b); tri.Add(b + 1); tri.Add(b + 2);
+                    tri.Add(b); tri.Add(b + 2); tri.Add(b + 3);
+                }
+            }
+
+            var mesh = new Mesh();
+            mesh.name = "shutter-slats";
+            mesh.SetVertices(v);
+            mesh.SetNormals(nrm);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("shutter-slats");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(x, y, z);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = m;
+            mr.shadowCastingMode = ShadowCastingMode.On;
+            mr.receiveShadows = true;
+        }
+
         void BuildGroundFloor(int side, float z0, float w, float groundH, Material wall)
         {
             int kind = _rng.Next(0, 10);
@@ -599,7 +666,10 @@ namespace L7it
                 float sw = w - 1.1f;
                 B.Box(Root, _dark, new Vector3(side * (FacadeX + 0.3f), 1.35f, z0 + w * 0.5f), new Vector3(0.1f, 2.7f, sw));
                 var shut = Mats.Get(Pick(ShutterMats));
-                B.Box(Root, shut, new Vector3(side * (FacadeX - 0.02f), 1.42f, z0 + w * 0.5f), new Vector3(0.07f, 2.75f, sw));
+                // A roller shutter is a stack of slats, not a flat panel: the profile is what makes
+                // it catch light in horizontal bands and cast its own thin shadow. One mesh, one
+                // draw call, 14 slats.
+                ShutterPanel(Root, shut, side * (FacadeX - 0.02f), 1.42f, z0 + w * 0.5f, 2.75f, sw);
                 B.Box(Root, _frame, new Vector3(side * (FacadeX - 0.06f), 2.85f, z0 + w * 0.5f), new Vector3(0.14f, 0.22f, sw + 0.2f));
                 Solid(Root, wall, new Vector3(fx, (2.95f + groundH) * 0.5f, z0 + w * 0.5f), new Vector3(0.42f, groundH - 2.95f, w));
                 Solid(Root, wall, new Vector3(fx, 1.45f, z0 + 0.5f), new Vector3(0.42f, 2.9f, 1.0f));
@@ -924,9 +994,13 @@ namespace L7it
 
             // blackboard
             var board = Mats.Flat("Board", new Color(0.10f, 0.16f, 0.13f), 0.35f, 0f);
-            B.Box(Root, board, new Vector3(xIn + side * -0.16f, 1.75f, cz), new Vector3(0.06f, 1.5f, rw * 0.72f));
-            B.Box(Root, _frame, new Vector3(xIn + side * -0.14f, 1.75f, cz), new Vector3(0.04f, 1.6f, rw * 0.76f));
-            var os = Sign.Text(Root, "OSER", new Vector3(xIn + side * -0.20f, 1.95f, cz),
+            // The back wall is at xIn + side*-0.1 with a thickness of 0.2, so its inner face is at
+            // xIn + side*-0.2. The board was at xIn + side*-0.16, four centimetres behind that face,
+            // and its whole 6 cm body was inside the wall: drawn, and invisible since the room was
+            // built. Every plate showed a bare wall for that reason and no other.
+            B.Box(Root, board, new Vector3(xIn + side * -0.27f, 1.75f, cz), new Vector3(0.06f, 1.5f, rw * 0.72f));
+            B.Box(Root, _frame, new Vector3(xIn + side * -0.25f, 1.75f, cz), new Vector3(0.04f, 1.6f, rw * 0.76f));
+            var os = Sign.Text(Root, "OSER", new Vector3(xIn + side * -0.31f, 1.95f, cz),
                 Quaternion.Euler(0f, side > 0 ? 90f : 270f, 0f), 0.55f, new Color(0.92f, 0.92f, 0.88f), 2.4f);
 
             // desks and chairs
