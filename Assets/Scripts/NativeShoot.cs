@@ -266,9 +266,22 @@ namespace L7it
                 // the gaps between them are the subject rather than part of a shopfront.
                 Debug.Log("[L7it] native crate plate 13-crate-arm at "
                           + Time.realtimeSinceStartup.ToString("F2") + " s");
+                // Aimed at the crate itself, not at where I assumed it was. The first attempt looked
+                // at x 2.80 from x 0.60 and came back with two pale slabs: a cafe fridge box at
+                // (1.22, 0.52, -64.00) stands between that camera and the crate, which the plate's own
+                // nearRenderer lines named. The crate logs at (3.50, 0.47, -64.00), so the camera goes
+                // on the crate's side of the fridge.
                 yield return LookShot("13-crate-arm",
-                                      new Vector3(0.60f, 1.55f, -62.10f),
-                                      new Vector3(World.RoadHalf + 1.30f, 0.55f, -64.00f), 55f, 21);
+                                      new Vector3(2.35f, 1.50f, -62.30f),
+                                      new Vector3(3.50f, 0.45f, -64.00f), 55f, 21);
+
+                // A roller shutter at arm's length. The bays log their z, and this one is on the west
+                // facade at z -51.7, 1.3 m wide: close enough that the slat profile is the subject.
+                Debug.Log("[L7it] native shutter plate 14-shutter-arm at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+                yield return LookShot("14-shutter-arm",
+                                      new Vector3(-1.30f, 1.60f, -51.70f),
+                                      new Vector3(-3.00f, 1.40f, -51.70f), 55f, 22);
                 // 05-ground-centre used to be shot here, one frame after this one, on the identical
                 // camera - run 44's log has both at pos=(0.000, 1.100, -18.000) rot=(3.0, 0.0, 0.0)
                 // fov=55.0 - under two names. At 215.6 s a frame that duplicate cost 216 s of a
