@@ -253,7 +253,7 @@ namespace L7it
             // frame - run 47 measured fifteen frames between 515 s and 3749 s - so the block needs
             // roughly 1100 s and lands between 2400 s and 3500 s after the shutter plate. 3800 leaves
             // it room to finish and still gives up cleanly on a run that is genuinely slow.
-            if (rig != null && Time.realtimeSinceStartup < 4000f)
+            if (rig != null && Time.realtimeSinceStartup < 4400f)   // observed block entry 3,924 s; the two classroom plates are inside it, so a slow run must not lose them
             {
                 rig.GroundShot = 1;
                 Debug.Log("[L7it] native pose 07-ground-street ground=" + rig.GroundShot);
@@ -305,6 +305,23 @@ namespace L7it
                     yield return LookShot("11-classroom-door",
                                           new Vector3(0.60f, 1.60f, 26.50f),
                                           new Vector3(-3.00f, 1.30f, gapZ), 55f, 19);
+
+                    // The plate that answers the question the door plate cannot: two metres inside
+                    // the doorway, at eye height, aimed at the board. A hole in the facade and a room
+                    // behind it look the same from the street; only this frame can tell them apart,
+                    // and if it comes back showing a corridor or a flat surface, that is the answer.
+                    float inZ = World.RoomBuilt
+                        ? Mathf.Clamp(World.ClassDoorZ, World.RoomZ0 + 0.45f, World.RoomZ1 - 0.45f) : gapZ;
+                    float inX = -(World.FacadeX + 2.0f);
+                    float boardX = World.RoomBuilt ? World.RoomX : -(World.FacadeX + 6.4f);
+                    float boardZ = World.RoomBuilt ? (World.RoomZ0 + World.RoomZ1) * 0.5f : inZ;
+                    Debug.Log("[L7it] native inside plate 12-classroom-inside doorZ=" + inZ.ToString("F1")
+                              + " room=" + World.RoomZ0.ToString("F1") + ".." + World.RoomZ1.ToString("F1")
+                              + " roomBuilt=" + World.RoomBuilt
+                              + " at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+                    yield return LookShot("12-classroom-inside",
+                                          new Vector3(inX, 1.60f, inZ),
+                                          new Vector3(boardX, 1.75f, boardZ), 55f, 20);
                 }
             }
             else
