@@ -18,6 +18,16 @@ namespace L7it
     {
         public static CinematicLook Instance;
 
+        // Measurement switch, off unless the build asks for it. With L7IT_GRADE_BYPASS=1 the pass
+        // writes the tonemapped, gamma-encoded image with no grade on it, so a captured plate IS the
+        // value every grade question starts from: the contrast and its pivot, the lift and the
+        // vignette can then be simulated offline against the real pixels instead of inferred from a
+        // graded frame. On 1 Jan a cost prediction was out by 3x because the only thing available was
+        // the graded result, and this is the cheapest way to stop that happening again: one run, then
+        // every candidate grade can be priced exactly without another.
+        public static readonly bool GradeBypass =
+            System.Environment.GetEnvironmentVariable("L7IT_GRADE_BYPASS") == "1";
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
@@ -1269,18 +1279,22 @@ namespace L7it
             _mat.SetFloat("_FocusRange", range);
 
             _mat.SetFloat("_Exposure", look.Exposure);
-            _mat.SetFloat("_Lift", look.Lift);
+            // gb is 1 in the game and 0 only for a measurement run. At 0 every grade term goes to its
+            // neutral value and the exposure and tonemap are left alone, so the plate is the pre-grade
+            // image. Nothing in the look changes when the switch is off: gb = 1 is the old line.
+            float gb = GradeBypass ? 0f : 1f;
+            _mat.SetFloat("_Lift", look.Lift * gb);
             _mat.SetColor("_MidWarm", look.MidWarm);
-            _mat.SetFloat("_MidWarmAmount", look.MidWarmAmount);
+            _mat.SetFloat("_MidWarmAmount", look.MidWarmAmount * gb);
             _mat.SetFloat("_Shoulder", look.Shoulder);
-            _mat.SetFloat("_Contrast", look.Contrast * Settings.contrast);
-            _mat.SetFloat("_Saturation", look.Saturation);
-            _mat.SetFloat("_HighDesat", look.HighDesat);
-            _mat.SetFloat("_Vignette", look.Vignette);
-            _mat.SetFloat("_Grain", look.Grain);
+            _mat.SetFloat("_Contrast", Mathf.Lerp(1f, look.Contrast * Settings.contrast, gb));
+            _mat.SetFloat("_Saturation", Mathf.Lerp(1f, look.Saturation, gb));
+            _mat.SetFloat("_HighDesat", look.HighDesat * gb);
+            _mat.SetFloat("_Vignette", look.Vignette * gb);
+            _mat.SetFloat("_Grain", look.Grain * gb);
             _mat.SetFloat("_Fade", 1f);
-            _mat.SetColor("_ShadowTint", look.ShadowTint);
-            _mat.SetColor("_HighTint", look.HighTint);
+            _mat.SetColor("_ShadowTint", Color.Lerp(Color.white, look.ShadowTint, gb));
+            _mat.SetColor("_HighTint", Color.Lerp(Color.white, look.HighTint, gb));
 
             Graphics.Blit(src, dst, _mat);
 
