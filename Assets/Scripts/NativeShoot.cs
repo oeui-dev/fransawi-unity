@@ -310,8 +310,11 @@ namespace L7it
                     // the doorway, at eye height, aimed at the board. A hole in the facade and a room
                     // behind it look the same from the street; only this frame can tell them apart,
                     // and if it comes back showing a corridor or a flat surface, that is the answer.
+                    // 0.9 m off the door's z: the first version aimed straight down the door line and
+                    // came back with the back of Salma's head at ten centimetres. The room was there
+                    // and the frame could not show it, which is exactly what a plate is for.
                     float inZ = World.RoomBuilt
-                        ? Mathf.Clamp(World.ClassDoorZ, World.RoomZ0 + 0.45f, World.RoomZ1 - 0.45f) : gapZ;
+                        ? Mathf.Clamp(World.ClassDoorZ - 0.9f, World.RoomZ0 + 0.45f, World.RoomZ1 - 0.45f) : gapZ;
                     float inX = -(World.FacadeX + 2.0f);
                     float boardX = World.RoomBuilt ? World.RoomX : -(World.FacadeX + 6.4f);
                     float boardZ = World.RoomBuilt ? (World.RoomZ0 + World.RoomZ1) * 0.5f : inZ;
