@@ -260,6 +260,15 @@ namespace L7it
                 for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
                 GroundCamProbe();
                 yield return Shot("07-ground-street", 9);
+
+                // Arm's length on the two props no plate has yet covered: the slatted crates at the
+                // derb mouth. Two metres out, at eye height, looking down at them, so the slats and
+                // the gaps between them are the subject rather than part of a shopfront.
+                Debug.Log("[L7it] native crate plate 13-crate-arm at "
+                          + Time.realtimeSinceStartup.ToString("F2") + " s");
+                yield return LookShot("13-crate-arm",
+                                      new Vector3(0.60f, 1.55f, -62.10f),
+                                      new Vector3(World.RoadHalf + 1.30f, 0.55f, -64.00f), 55f, 21);
                 // 05-ground-centre used to be shot here, one frame after this one, on the identical
                 // camera - run 44's log has both at pos=(0.000, 1.100, -18.000) rot=(3.0, 0.0, 0.0)
                 // fov=55.0 - under two names. At 215.6 s a frame that duplicate cost 216 s of a
@@ -1337,8 +1346,36 @@ namespace L7it
                       + " aoShader=" + (Resources.Load<Shader>("Shaders/CineAO") != null));
         }
 
+        // What a plate actually costs to draw. The shoot went from 2,965 s to 5,321 s for the same
+        // eight plates when the scans and the slatted meshes arrived, and a number that size has to
+        // be attributed before another prop goes in. Vertex count is available on every imported
+        // mesh; triangles only where the asset is readable, so both are printed and the readable
+        // count is printed too rather than letting a zero look like an empty scene.
+        static void MeshStats(string plate)
+        {
+            var rends = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            int enabled = 0, verts = 0, tris = 0, readable = 0;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                var r = rends[i];
+                if (r == null || !r.enabled) continue;
+                enabled++;
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                verts += mf.sharedMesh.vertexCount;
+                if (mf.sharedMesh.isReadable)
+                {
+                    readable++;
+                    tris += mf.sharedMesh.triangles.Length / 3;
+                }
+            }
+            Debug.Log("[L7it] meshstats " + plate + " meshRenderers=" + enabled
+                      + " vertices=" + verts + " triangles=" + tris + " readableMeshes=" + readable);
+        }
+
         IEnumerator Shot(string plate, int frame)
         {
+            MeshStats(plate);
             var cam = Camera.main;
             if (cam == null)
             {
