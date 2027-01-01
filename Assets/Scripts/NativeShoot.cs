@@ -223,12 +223,10 @@ namespace L7it
                 for (int i = 0; i < 3; i++) yield return new WaitForEndOfFrame();
                 GroundCamProbe();
                 yield return Shot("07-ground-street", 9);
-                // The same camera under the name the lighting prediction was made on. GroundShot = 1
-                // is the ground-centre camera - (0, 1.10, -18), rot (3, 0, 0), fov 55 - so this is a
-                // second frame of it, not a second definition. Main asked for a plate called
-                // 05-ground-centre from that camera so the fill 0.40 change can be scored against the
-                // frame it was predicted on; the earlier 05 carried the follow camera's name by mistake.
-                yield return Shot("05-ground-centre", 10);
+                // 05-ground-centre used to be shot here, one frame after this one, on the identical
+                // camera - run 44's log has both at pos=(0.000, 1.100, -18.000) rot=(3.0, 0.0, 0.0)
+                // fov=55.0 - under two names. At 215.6 s a frame that duplicate cost 216 s of a
+                // 5400 s clock, so it is gone. 07-ground-street is that frame.
                 // The frame the lighting agent asked for, on the transform the original 05 came from.
                 // Option 1: same height, yaw and pitch as the original 05, pulled back until the sole
                 // is 5.1 m away. The world-space fixed shot from the last run put the lens 27 cm behind
@@ -236,19 +234,31 @@ namespace L7it
                 // five metres out, not a camera position that exists.
                 yield return AnchorShot("05-ground-centre-fixed", 2.268f, 5.107f, 18f, 55f, 11);
 
-                // The six colliders at z -90.70 that nothing visible explains: six boxes of
-                // 0.34 x 1.00 x 3.30 with centres climbing 0.2 m each, from y -0.26 to +0.80. A stair
-                // built out of collision, or a stair whose renderer is batched and was missed. Two
-                // frames: the player's approach along the lane, and the same steps in profile.
-                yield return LookShot("10-stair-approach",
-                                      new Vector3(0f, 1.70f, -86f),
-                                      new Vector3(-6.05f, 0.60f, -90.70f), 55f, 13);
-                // In the lane, not at the steps' own x. The first version of this pose sat at x -6.05,
-                // which is inside the left-hand building: the plate came back as the inside of wall
-                // slabs with sky under them and said nothing about the stairs.
-                yield return LookShot("10-stair-side",
-                                      new Vector3(-2.50f, 1.40f, -94.60f),
-                                      new Vector3(-6.05f, 0.60f, -90.70f), 55f, 14);
+                // The 10-stair-approach and 10-stair-side plates are gone. They were shot to explain
+                // the six colliders at z -90.70, and that question is answered: five Concrete046 boxes
+                // at x -5.20 to -6.90 behind the left facade, climbing 0.19 to 1.14 m. Two plates and
+                // their settle were costing about 650 s to re-photograph a settled finding.
+
+                // The classroom door gap, and the plate that verifies it rather than assuming it. The
+                // facade collider wall is cut around a 2.2 m gap at the classroom's centre so the
+                // player can walk in through the door; if the door sits somewhere else in that block
+                // the gap is in the wrong place and the player walks into a doorframe. Four metres
+                // out in the lane, looking straight at the gap, so the frame holds the wall either
+                // side of it and the ground at its foot. The gap's z is printed from the same
+                // expression the wall uses, on the same line as the plate's name, so a later change
+                // to the gap is findable from the log alone.
+                {
+                    // The fallback is the value the gap was cut at when it was observed on 1 Jan, so a
+                    // run where the room was never built still points the camera at the right place
+                    // and the log says roomBuilt=False rather than aiming at NaN.
+                    float gapZ = World.RoomBuilt ? (World.RoomZ0 + World.RoomZ1) * 0.5f : 22.6f;
+                    Debug.Log("[L7it] native door plate 11-classroom-door gapZ=" + gapZ.ToString("F1")
+                              + " roomBuilt=" + World.RoomBuilt
+                              + " at " + Time.realtimeSinceStartup.ToString("F2") + " s");
+                    yield return LookShot("11-classroom-door",
+                                          new Vector3(0.60f, 1.60f, 26.50f),
+                                          new Vector3(-3.00f, 1.30f, gapZ), 55f, 19);
+                }
             }
             else
             {
@@ -257,13 +267,15 @@ namespace L7it
             }
 
 
-            // Three fill strengths on one camera, so the plate that gets judged is chosen from frames
-            // that differ in exactly one number. Main asked for 0.40 first, then 0.28, then 0.20 if
-            // 0.40 flattens the wall; shooting all three in one run turns that into a comparison
-            // instead of three separate nights. The value is read back off the light immediately
-            // before each shot, because a preset applied on a later frame would silently undo it and
-            // the log would be describing a number the picture never had.
-            if (rig != null && Time.realtimeSinceStartup < 2900f)
+            // One fill strength on the shutter camera, read back off the light immediately before the
+            // shot because a preset applied on a later frame would silently undo it and the log would
+            // be describing a number the picture never had. 0.20 was cut on 1 Jan to buy the frames
+            // the door plate needs: at 215.6 s a frame it is 648 s, and the fill A/B is a look
+            // question a later run can carry while the door gap is a player walking into a doorframe.
+            // 4900, not 2900: the fills now come after the ground block and the door plate, and a gate
+            // that races the plates ahead of it is how the ground block and the shutter plate were
+            // each silently lost.
+            if (rig != null && Time.realtimeSinceStartup < 4900f)
             {
                 var bounceGo = GameObject.Find("BounceLight");
                 var bl = bounceGo != null ? bounceGo.GetComponent<Light>() : null;
@@ -273,7 +285,7 @@ namespace L7it
                 }
                 else
                 {
-                    float[] fills = new float[] { 0.28f, 0.20f };
+                    float[] fills = new float[] { 0.28f };
                     for (int i = 0; i < fills.Length; i++)
                     {
                         bl.intensity = fills[i];
