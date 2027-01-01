@@ -339,6 +339,103 @@ namespace L7it
             light.shadows = LightShadows.None;
         }
 
+        // ---------------------------------------------------------------- a crate that is a crate
+        // A produce crate is not a box. It is slats with gaps between them, four corner posts, a rim
+        // and a floor, and the gaps are what make it read: light passes through, the slats cast their
+        // own thin shadows, and the silhouette is broken. Built as one mesh per crate so a crate is
+        // one draw call rather than forty, which matters more on his phone than the triangles do.
+        static Mesh SlatCrateMesh(float w, float h, float d, int slats)
+        {
+            var v = new List<Vector3>();
+            var nrm = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tri = new List<int>();
+
+            System.Action<Vector3, Vector3> box = (c, sz) =>
+            {
+                float x0 = c.x - sz.x * 0.5f, x1 = c.x + sz.x * 0.5f;
+                float y0 = c.y - sz.y * 0.5f, y1 = c.y + sz.y * 0.5f;
+                float z0 = c.z - sz.z * 0.5f, z1 = c.z + sz.z * 0.5f;
+                Vector3[] p8 =
+                {
+                    new Vector3(x0,y0,z0), new Vector3(x1,y0,z0), new Vector3(x1,y1,z0), new Vector3(x0,y1,z0),
+                    new Vector3(x0,y0,z1), new Vector3(x1,y0,z1), new Vector3(x1,y1,z1), new Vector3(x0,y1,z1),
+                };
+                int[][] faces =
+                {
+                    new[] { 0, 3, 2, 1 }, new[] { 4, 5, 6, 7 },
+                    new[] { 0, 1, 5, 4 }, new[] { 3, 7, 6, 2 },
+                    new[] { 0, 4, 7, 3 }, new[] { 1, 2, 6, 5 },
+                };
+                Vector3[] fn =
+                {
+                    new Vector3(0,0,-1), new Vector3(0,0,1), new Vector3(0,-1,0),
+                    new Vector3(0,1,0), new Vector3(-1,0,0), new Vector3(1,0,0),
+                };
+                for (int f = 0; f < 6; f++)
+                {
+                    int b = v.Count;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        v.Add(p8[faces[f][k]]);
+                        nrm.Add(fn[f]);
+                        uv.Add(new Vector2(k == 1 || k == 2 ? 1f : 0f, k >= 2 ? 1f : 0f));
+                    }
+                    tri.Add(b); tri.Add(b + 1); tri.Add(b + 2);
+                    tri.Add(b); tri.Add(b + 2); tri.Add(b + 3);
+                }
+            };
+
+            const float post = 0.035f, slatT = 0.012f, rimH = 0.045f;
+            // four corner posts
+            box(new Vector3(-w * 0.5f + post * 0.5f, h * 0.5f, -d * 0.5f + post * 0.5f), new Vector3(post, h, post));
+            box(new Vector3(w * 0.5f - post * 0.5f, h * 0.5f, -d * 0.5f + post * 0.5f), new Vector3(post, h, post));
+            box(new Vector3(-w * 0.5f + post * 0.5f, h * 0.5f, d * 0.5f - post * 0.5f), new Vector3(post, h, post));
+            box(new Vector3(w * 0.5f - post * 0.5f, h * 0.5f, d * 0.5f - post * 0.5f), new Vector3(post, h, post));
+
+            // floor and rim
+            box(new Vector3(0f, 0.012f, 0f), new Vector3(w - post, 0.024f, d - post));
+            box(new Vector3(0f, h - rimH * 0.5f, -d * 0.5f + slatT * 0.5f), new Vector3(w, rimH, slatT * 1.4f));
+            box(new Vector3(0f, h - rimH * 0.5f, d * 0.5f - slatT * 0.5f), new Vector3(w, rimH, slatT * 1.4f));
+            box(new Vector3(-w * 0.5f + slatT * 0.5f, h - rimH * 0.5f, 0f), new Vector3(slatT * 1.4f, rimH, d));
+            box(new Vector3(w * 0.5f - slatT * 0.5f, h - rimH * 0.5f, 0f), new Vector3(slatT * 1.4f, rimH, d));
+
+            // slats, evenly spaced with a real gap between them
+            float usable = h - rimH - 0.04f;
+            float pitch = usable / slats;
+            float slatH = pitch * 0.66f;
+            for (int i = 0; i < slats; i++)
+            {
+                float y = 0.04f + pitch * (i + 0.5f);
+                box(new Vector3(0f, y, -d * 0.5f + slatT * 0.5f), new Vector3(w, slatH, slatT));
+                box(new Vector3(0f, y, d * 0.5f - slatT * 0.5f), new Vector3(w, slatH, slatT));
+                box(new Vector3(-w * 0.5f + slatT * 0.5f, y, 0f), new Vector3(slatT, slatH, d));
+                box(new Vector3(w * 0.5f - slatT * 0.5f, y, 0f), new Vector3(slatT, slatH, d));
+            }
+
+            var mesh = new Mesh();
+            mesh.name = "slat-crate";
+            mesh.SetVertices(v);
+            mesh.SetNormals(nrm);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static void SlatCrate(Transform parent, Vector3 p, Material m, float yaw, float w, float h, float d)
+        {
+            var go = new GameObject("crate-slat");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = p;
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = SlatCrateMesh(w, h, d, 4);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = m;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
+        }
+
         static void Crates(Transform parent, Vector3 p)
         {
             var red = Tone("EnvCrateRed", new Color(0.62f, 0.16f, 0.14f), 0.35f, 0f);
@@ -346,8 +443,7 @@ namespace L7it
             for (int i = 0; i < 3; i++)
             {
                 var m = i == 1 ? blue : red;
-                B.Box(parent, m, p + new Vector3(0f, 0.16f + i * 0.32f, 0f), new Vector3(0.5f, 0.31f, 0.34f),
-                      Quaternion.Euler(0f, i * 4f - 4f, 0f));
+                SlatCrate(parent, p + new Vector3(0f, 0.155f + i * 0.315f, 0f), m, i * 4f - 4f, 0.50f, 0.31f, 0.34f);
             }
         }
 
@@ -1070,6 +1166,23 @@ namespace L7it
                 }
             }
             Debug.Log("[L7it] EnvArt props: " + models.Count + "/" + PropIds.Length + " models");
+            // Which scans import at a real size and which do not. dining_chair_02 arrives 5.8 mm
+            // tall, which is a fit factor of 147, and a set with no usable units makes the fit step
+            // mandatory rather than convenient. This prints the height each model actually has, so
+            // the rule is checkable from the log instead of being a habit in someone's head.
+            int tiny = 0, sane = 0;
+            for (int i = 0; i < models.Count; i++)
+            {
+                var rr = models[i].GetComponentsInChildren<Renderer>();
+                if (rr.Length == 0) continue;
+                Bounds bb = rr[0].bounds;
+                for (int k = 1; k < rr.Length; k++) bb.Encapsulate(rr[k].bounds);
+                bool ok = bb.size.y > 0.15f && bb.size.y < 4f;
+                if (ok) sane++; else tiny++;
+                Debug.Log("[L7it] scan units " + models[i].name + " h=" + bb.size.y.ToString("F3")
+                          + "m " + (ok ? "sane" : "NEEDS FIT"));
+            }
+            Debug.Log("[L7it] scan units: " + sane + " sane, " + tiny + " need a fit");
             if (models.Count == 0) return;
 
             var rng = new System.Random(1207);
@@ -1785,8 +1898,15 @@ namespace L7it
                 }
             }
 
+            // The back wall's inner face is at dBack - 0.20, so anything hung at dBack - 0.10 or
+            // dBack - 0.08 was drawn inside the wall and has never been visible: the map, the page,
+            // the nail, the sheet and the torn corner were all in there. Same arithmetic as the
+            // board. Everything hung on this wall now sits 2 to 6 cm proud of the face, and the
+            // numbers below are the face minus the thickness, not a guess.
+            float faceD = dBack - 0.22f;      // the wall's inner face, less a centimetre of clearance
+
             // the map of France, with one corner come unstuck and hanging
-            float mapD = dBack - 0.10f, mapZ = z0 + rw * 0.30f;
+            float mapD = faceD - 0.02f, mapZ = z0 + rw * 0.30f;
             BoxR(parent, paper, side, mapD, y0 + 1.75f, mapZ, 0.03f, 0.85f, 1.15f);
             var flap = B.Box(parent, paper, new Vector3(side * (World.FacadeX + mapD - 0.05f), y0 + 1.36f, mapZ - 0.50f),
                              new Vector3(0.02f, 0.30f, 0.30f));
@@ -1794,7 +1914,7 @@ namespace L7it
 
             // the nail and the paler rectangle are the artist's texture on the wall; the page is
             // geometry, because it can be pinned and it can be missing
-            float pageD = dBack - 0.08f, pageZ = z0 + rw * 0.72f;
+            float pageD = faceD - 0.01f, pageZ = z0 + rw * 0.72f;
             var nail = B.Box(parent, iron, new Vector3(side * (World.FacadeX + pageD), y0 + 2.02f, pageZ), new Vector3(0.03f, 0.05f, 0.03f));
             _pageNu = new GameObject("page-nu");
             _pageNu.transform.SetParent(parent, false);
