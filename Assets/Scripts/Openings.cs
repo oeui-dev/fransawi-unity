@@ -100,7 +100,6 @@ namespace L7it
             float vz1 = o.hasRoom ? o.roomZ1 : b;
             float vh = o.hasRoom ? o.roomH : o.height;
             float vDepth = o.hasRoom ? o.roomDepth : depth;
-            float vx1 = side * (World.FacadeX + vDepth);       // inside face of the room's back wall
 
             if (vz0 > z0 + 0.01f)
                 B.Box(root, wall, new Vector3(cx, h * 0.5f, (z0 + vz0) * 0.5f), new Vector3(massDepth, h, vz0 - z0));
@@ -122,13 +121,13 @@ namespace L7it
             }
 
             // Over the door itself: from the door head up to the room's ceiling, in the room's span.
-            float head = vh - o.height;
-            if (head > 0.01f && b > a + 0.01f)
+            float doorHead = vh - o.height;
+            if (doorHead > 0.01f && b > a + 0.01f)
             {
-                float hd = Mathf.Abs(World.FacadeX + vDepth - (World.FacadeX + reveal)) ;
-                float hcx = side * (World.FacadeX + reveal + hd * 0.5f);
-                B.Box(root, wall, new Vector3(hcx, o.height + head * 0.5f, (a + b) * 0.5f),
-                    new Vector3(hd, head, b - a));
+                float doorSpan = Mathf.Abs(vDepth - reveal);
+                float doorCx = side * (World.FacadeX + reveal + doorSpan * 0.5f);
+                B.Box(root, wall, new Vector3(doorCx, o.height + doorHead * 0.5f, (a + b) * 0.5f),
+                    new Vector3(doorSpan, doorHead, b - a));
             }
 
             // The facade layer around the same hole: two piers and a head, in the same 0.42 m band.
