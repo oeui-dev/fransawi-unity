@@ -1,0 +1,48 @@
+name: fetch one asset
+
+# Adds a single CC0 asset to the vendored tree and commits it, because the asset set is committed
+# rather than fetched: the build short-circuits on ASSETS-MANIFEST.md so a runner never waits on
+# ambientCG again. A new asset therefore has to arrive as a commit, and a workflow is the only
+# thing in this project that can commit a binary. Run it by hand, once per asset.
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: "Poly Haven model id to fetch, e.g. covered_car"
+        required: true
+        default: "covered_car"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+      - name: Fetch the asset set with the network on
+        run: L7IT_FETCH_ASSETS=1 python3 scripts/fetch-assets.py
+      # A workflow that commits an unchanged manifest and exits green is worse than one that fails:
+      # the next build looks offline-clean while the prop is missing. Check the file arrived, check
+      # it is the size of a model, and only then touch the manifest.
+      - name: Fail loudly if the asset did not arrive
+        run: |
+          f="Assets/Resources/Props/${{ inputs.asset }}/${{ inputs.asset }}.fbx"
+          if [ ! -f "$f" ]; then echo "::error::$f was not downloaded"; exit 1; fi
+          bytes=$(stat -c%s "$f")
+          echo "$f is $bytes bytes"
+          if [ "$bytes" -lt 20000 ]; then
+            echo "::error::$f is only $bytes bytes, which is not a model"; exit 1
+          fi
+      - name: Regenerate the manifest
+        run: python3 scripts/make-assets-manifest.py
+      - name: Commit what arrived
+        run: |
+          git config user.name "l7it assets"
+          git config user.email "assets@l7it.local"
+          git add -A Assets/Resources/Props Assets/Art/CREDITS.txt ASSETS-MANIFEST.md
+          if git diff --cached --quiet; then echo "nothing arrived"; exit 0; fi
+          git commit -m "[skip ci] assets: ${{ inputs.asset }} from Poly Haven (CC0)"
+          git push origin HEAD:street3d
