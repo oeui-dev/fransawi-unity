@@ -295,7 +295,14 @@ namespace L7it
         void BuildFacadeColliders()
         {
             float h = 6.0f;
-            float doorZ = RoomBuilt ? (RoomZ0 + RoomZ1) * 0.5f : float.NaN;
+            // No door gap. A 2.2 m hole was cut here at the classroom's centre on 1 Jan, on the
+            // assumption that the room's doorway sits there. The 11-classroom-door plate on run 50
+            // showed the drawn facade solid at that z and, from the camera that looks straight at it,
+            // 259 of 2,304 rays passing into an unlit interior: the hole was invisible in the render
+            // and the player would have walked through a wall that looks like a wall, into a room
+            // that has no door cut for it. Closed until there is a real doorway behind it - the wall
+            // is built between the declared openings and nothing else, which is the whole of the
+            // original design before the gap was invented.
             for (int side = -1; side <= 1; side += 2)
             {
                 var mine = new List<PlotOpening>();
@@ -308,21 +315,10 @@ namespace L7it
                 for (int i = 0; i <= mine.Count; i++)
                 {
                     float segEnd = i < mine.Count ? mine[i].z0 : ZMax;
-                    if (side < 0 && !float.IsNaN(doorZ))
-                    {
-                        // the classroom door: a gap 2.2 m wide, because the player walks in through it
-                        float a = doorZ - 1.1f, b = doorZ + 1.1f;
-                        if (b > cursor && a < segEnd)
-                        {
-                            if (a > cursor + 0.05f) FacadeWall(side, cursor, Mathf.Min(a, segEnd), h, seg++);
-                            cursor = Mathf.Max(cursor, b);
-                        }
-                    }
                     if (segEnd > cursor + 0.05f) FacadeWall(side, cursor, segEnd, h, seg++);
                     if (i < mine.Count) cursor = Mathf.Max(cursor, mine[i].z1);
                 }
-                Debug.Log("[L7it] facade colliders side=" + side + " segments=" + seg
-                          + (side < 0 && !float.IsNaN(doorZ) ? " classroom door gap at z=" + doorZ.ToString("F1") : ""));
+                Debug.Log("[L7it] facade colliders side=" + side + " segments=" + seg + " (continuous, no door gap)");
             }
         }
 
