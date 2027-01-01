@@ -104,6 +104,8 @@ namespace L7it
             BuildCorniche();
             if (false) BuildTram();          // a tram is a Casablanca object: kept, not deleted
             BuildReflectionProbe();
+            // The street's edge, on the street's own plane: after the blocks, before the snapshot.
+            BuildFacadeColliders();
 
             // The geometry is photographed one line before the batch swallows it. After Combine every
             // MeshFilter under Root hands back no mesh, so a probe that walks the scene graph measures
@@ -277,6 +279,60 @@ namespace L7it
             var go = B.Box(parent, mat, pos, size);
             go.AddComponent<BoxCollider>();   // local size 1 x scale = the box that was drawn
             return go;
+        }
+
+        // The facade's collider, on the facade's own plane, cut around the openings that are declared
+        // and around the classroom door.
+        //
+        // The facade layer is drawn with B.Box, which strips the primitive's collider, and the mass
+        // behind it is one box at x +-10.2 whose street face is the pale wall in every plate. So the
+        // street's edge had no collision at all: the shell probe fired 2,304 rays from the lane on
+        // 31 Dec and 555 of them hit nothing, and a player could walk through the wall that fills half
+        // the frame. Converting the drawn facade panels to Solid was not enough - those are the thin
+        // window bands at +-3.2, not the wall - so the wall is built here, as collider-only objects on
+        // the facade plane, in the segments between openings rather than as one slab with holes cut in
+        // it. Invisible, so it changes no pixel, and with no MeshFilter it never enters the snapshot.
+        void BuildFacadeColliders()
+        {
+            float h = 6.0f;
+            float doorZ = RoomBuilt ? (RoomZ0 + RoomZ1) * 0.5f : float.NaN;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var mine = new List<PlotOpening>();
+                for (int i = 0; i < Openings.All.Count; i++)
+                    if (Openings.All[i].side == side) mine.Add(Openings.All[i]);
+                mine.Sort((a, b) => a.z0.CompareTo(b.z0));
+
+                float cursor = ZMin;
+                int seg = 0;
+                for (int i = 0; i <= mine.Count; i++)
+                {
+                    float segEnd = i < mine.Count ? mine[i].z0 : ZMax;
+                    if (side < 0 && !float.IsNaN(doorZ))
+                    {
+                        // the classroom door: a gap 2.2 m wide, because the player walks in through it
+                        float a = doorZ - 1.1f, b = doorZ + 1.1f;
+                        if (b > cursor && a < segEnd)
+                        {
+                            if (a > cursor + 0.05f) FacadeWall(side, cursor, Mathf.Min(a, segEnd), h, seg++);
+                            cursor = Mathf.Max(cursor, b);
+                        }
+                    }
+                    if (segEnd > cursor + 0.05f) FacadeWall(side, cursor, segEnd, h, seg++);
+                    if (i < mine.Count) cursor = Mathf.Max(cursor, mine[i].z1);
+                }
+                Debug.Log("[L7it] facade colliders side=" + side + " segments=" + seg
+                          + (side < 0 && !float.IsNaN(doorZ) ? " classroom door gap at z=" + doorZ.ToString("F1") : ""));
+            }
+        }
+
+        void FacadeWall(int side, float z0, float z1, float h, int idx)
+        {
+            var go = new GameObject("FacadeCollider" + side + "_" + idx);
+            go.transform.SetParent(Root, false);
+            go.transform.localPosition = new Vector3(side * (FacadeX - 0.02f), h * 0.5f, (z0 + z1) * 0.5f);
+            var bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.08f, h, Mathf.Max(0.1f, z1 - z0));
         }
 
         void BuildGround()
