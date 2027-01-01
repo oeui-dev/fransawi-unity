@@ -47,6 +47,9 @@ namespace L7it
         // place. NaN means no doorway was declared and the facade wall stays continuous.
         public static float ClassDoorZ = float.NaN;
         public const float ClassDoorW = 1.70f;
+        public static float ClassRoomZ0 = float.NaN, ClassRoomZ1 = float.NaN;
+        public const float ClassRoomH = 3.4f;
+        public const float ClassRoomD = 6.4f;
         public Transform Root;
 
         static readonly string[] WallMats =
@@ -92,6 +95,7 @@ namespace L7it
             // Openings are declared by position and size before the street is built: BuildPlot
             // then builds the mass around the hole and leaves a room volume behind it.
             Openings.Reset();
+            _centreClaimed = false;
             // The derb mouth: a covered passage into the lane, on the left, clear of the landmarks.
             Openings.Declare(-1, DerbZ0, DerbZ1, 3.6f, 13f, "derb", true);
 
@@ -321,7 +325,10 @@ namespace L7it
                     if (segEnd > cursor + 0.05f) FacadeWall(side, cursor, segEnd, h, seg++);
                     if (i < mine.Count) cursor = Mathf.Max(cursor, mine[i].z1);
                 }
-                Debug.Log("[L7it] facade colliders side=" + side + " segments=" + seg + " (continuous, no door gap)");
+                string gaps = mine.Count == 0 ? " (continuous wall, no declared opening)"
+                    : " gaps=" + mine.Count + " at " + string.Join(", ",
+                        mine.ConvertAll(o => o.id + " " + o.z0.ToString("F1") + ".." + o.z1.ToString("F1")).ToArray());
+                Debug.Log("[L7it] facade colliders side=" + side + " segments=" + seg + gaps);
             }
         }
 
@@ -370,12 +377,21 @@ namespace L7it
         }
 
         // The three places the first chapter needs, on fixed stretches of the street.
+        static bool _centreClaimed;
+
         static string LandmarkAt(int side, float zc)
         {
             if (side < 0 && zc > -46f && zc < -37f) return "dar";
             if (side < 0 && zc > -36f && zc < -24f) return "boulangerie";
             if (side > 0 && zc > -17f && zc < -5f) return "cafe";
-            if (side < 0 && zc > 11f && zc < 24f) return "centre";
+            // The centre is one building, not a stretch: the first plot whose centre falls in the band
+            // claims it. Two plots used to answer to "centre", which is how one classroom got two
+            // doorways and one door leaf.
+            if (side < 0 && zc > 11f && zc < 24f && !_centreClaimed)
+            {
+                _centreClaimed = true;
+                return "centre";
+            }
             return null;
         }
 
@@ -395,8 +411,14 @@ namespace L7it
             if (side < 0 && landmark == "centre")
             {
                 float dz = z0 + w * 0.5f;
-                Openings.Declare(side, dz - ClassDoorW * 0.5f, dz + ClassDoorW * 0.5f, 2.35f, 6.4f,
-                                 "classroom-door", false);
+                // The door is the hole; the room is the volume behind it. Declaring the room here,
+                // before the mass, is what makes the mass be carved at the room's size instead of
+                // leaving a door-width slot through the block with the classroom buried beside it.
+                ClassRoomZ0 = z0 + 1.6f;
+                ClassRoomZ1 = z0 + w - 1.2f;
+                Openings.DeclareRoom(side, dz - ClassDoorW * 0.5f, dz + ClassDoorW * 0.5f, 2.35f,
+                                     "classroom-door", false,
+                                     ClassRoomZ0, ClassRoomZ1, ClassRoomH, ClassRoomD);
                 ClassDoorZ = dz;
             }
 
@@ -875,9 +897,11 @@ namespace L7it
         void BuildClassroom(int side, float z0, float w)
         {
             if (side > 0) return;
-            float depth = 6.4f;
+            float depth = ClassRoomD;
             float xIn = side * (FacadeX + depth);      // back wall
-            float z0i = z0 + 1.6f, z1i = z0 + w - 1.2f;
+            // The room's rect is the one that was declared to the mass, so the walls the street sees
+            // cut and the walls the room draws are the same walls.
+            float z0i = ClassRoomZ0, z1i = ClassRoomZ1;
             float cx = side * (FacadeX + depth * 0.5f);
             float cz = (z0i + z1i) * 0.5f;
             float rw = z1i - z0i;
@@ -920,8 +944,8 @@ namespace L7it
                 }
             }
 
-            // Bennis at the board
-            var bennis = Cast3D.Spawn("bennis", new Vector3(xIn - side * 0.95f, SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
+            // Bennis at the board, 0.65 m off the back wall (x -8.75)
+            var bennis = Cast3D.Spawn("bennis", new Vector3(xIn - side * 0.65f, SidewalkY, cz + 0.4f), side > 0 ? 270f : 90f);
             if (bennis != null)
             {
                 bennis.transform.SetParent(transform, true);
@@ -929,15 +953,22 @@ namespace L7it
                 if (an != null) an.SetFloat("speed", 0.15f);
             }
 
-            // Salma at the front desk
-            var salma = Cast3D.Spawn("salma", new Vector3(xIn - side * 4.0f, SidewalkY, cz - rw * 0.26f), side > 0 ? 270f : 90f);
+            // Seat positions are the chairs' positions, not separate numbers: the same clamp the
+            // dressing uses, so a body and its chair cannot drift apart on a narrow room.
+            float seatStep = Mathf.Min(rw * 0.26f, 1.20f);
+            float frontD = 2.10f;      // front row 2.10 m in from the facade, x -5.10
+
+            // Salma in the front row, nearest the door
+            var salma = Cast3D.Spawn("salma", new Vector3(xIn - side * (depth - frontD), SidewalkY,
+                Mathf.Clamp(ClassDoorZ, z0i + 0.45f, z1i - 0.45f)), side > 0 ? 270f : 90f);
             if (salma != null) salma.transform.SetParent(transform, true);
 
-            // two other students
+            // two other students: one in the front row on the left, one in the second row on the right
             for (int i = 0; i < 2; i++)
             {
                 var st = Cast3D.Spawn(i == 0 ? "mehdi" : "karim",
-                    new Vector3(xIn - side * (4.5f - i * 1.5f), SidewalkY, cz + (i == 0 ? rw * 0.26f : -rw * 0.26f)), side > 0 ? 270f : 90f);
+                    new Vector3(xIn - side * (depth - frontD - i * 1.15f), SidewalkY,
+                        cz + (i == 0 ? -seatStep : seatStep)), side > 0 ? 270f : 90f);
                 if (st != null) st.transform.SetParent(transform, true);
             }
 
