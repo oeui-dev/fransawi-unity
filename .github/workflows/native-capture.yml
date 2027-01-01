@@ -29,6 +29,13 @@ on:
         # success: the plate set has grown past what 3000 s covers, and a limit that silently truncates
         # the frame you needed is worse than no limit. The input stays for the rare run that wants less.
         default: '5400'
+      grade_bypass:
+        description: '1 writes the ungraded plate: L7IT_GRADE_BYPASS=1, every grade term neutral'
+        required: false
+        # Empty means 0, the game as it ships. This input exists because a dispatch form can only pass
+        # inputs the workflow declares, so an environment variable with no input here never reaches the
+        # player: the run would come back graded and nothing in the log would say the switch was ignored.
+        default: ''
 
 concurrency:
   group: native-capture
@@ -196,6 +203,11 @@ jobs:
           chmod +x "$exe"
           mkdir -p native-shots
           echo "player: $exe"
+          # The switch is echoed before the player starts and the player's env line carries it, so the
+          # log says what the process was given rather than what the dispatch form was set to.
+          GB="${{ github.event.inputs.grade_bypass }}"
+          [ -z "$GB" ] && GB=0
+          echo "grade bypass: L7IT_GRADE_BYPASS=$GB (1 = ungraded plate, 0 = the game's own grade)"
           echo "--- run ---"
           # LIBGL_ALWAYS_SOFTWARE forces Mesa's llvmpipe, which is the same class of renderer as the
           # browser's SwiftShader and the honest comparison. -force-glcore because Unity 6 will look
@@ -203,6 +215,7 @@ jobs:
           timeout "${{ github.event.inputs.timeout_seconds || 5400 }}" \
             xvfb-run -a -s "-screen 0 1280x720x24" \
             env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
+                L7IT_GRADE_BYPASS="$GB" \
             "$exe" -l7itShoot "$PWD/native-shots" -force-glcore \
               -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
               -logFile /dev/stdout 2>&1 | tee "$PWD/player-stdout.log"
