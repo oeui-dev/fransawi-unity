@@ -32,6 +32,10 @@ on:
       grade_bypass:
         description: '1 writes the ungraded plate: L7IT_GRADE_BYPASS=1, every grade term neutral'
         required: false
+      playtest:
+        description: '1 = do not shoot plates; press the real keys and read the play log instead'
+        required: false
+        default: ''
         # Empty means 0, the game as it ships. This input exists because a dispatch form can only pass
         # inputs the workflow declares, so an environment variable with no input here never reaches the
         # player: the run would come back graded and nothing in the log would say the switch was ignored.
@@ -188,10 +192,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             xvfb libgl1-mesa-dri libglu1-mesa libxcursor1 libxrandr2 libxi6 libxinerama1 \
-            libgl1 libegl1 mesa-utils
+            libgl1 libegl1 mesa-utils xdotool x11-utils imagemagick
           glxinfo -B 2>/dev/null | head -20 || true
 
       - name: Run the player and let it shoot
+        if: github.event.inputs.playtest != '1'
         run: |
           # pipefail, because the first attempt piped the player through tail and then read $? -
           # which is tail's status, not the player's. The job reported "player exited 0" while the
@@ -236,6 +241,103 @@ jobs:
           fi
           for f in native-shots/*.png; do echo "$f $(stat -c%s "$f") bytes $(md5sum "$f" | cut -d' ' -f1)"; done
 
+      # Does the game play? A plate proves a frame. It cannot prove that a person can walk up to a
+      # conversation, open it, choose, and come out with the game further along. This step presses the
+      # real keys on the real player and reads the game's own state log back, so the answer is a
+      # position delta and a state delta rather than an opinion about a screenshot.
+      #
+      # One frame under llvmpipe costs about 144 s on this project, so every key is HELD for longer
+      # than one frame: a key pressed and released between two frames is never seen, and a silent
+      # miss would read as "the game does not respond" when it means "the harness was too fast".
+      - name: Play it
+        if: github.event.inputs.playtest == '1'
+        run: |
+          set +e
+          exe=$(ls build/StandaloneLinux64/*.x86_64 2>/dev/null | head -1)
+          if [ -z "$exe" ]; then echo "::error::no Linux player in build/StandaloneLinux64"; ls -la build; exit 1; fi
+          chmod +x "$exe"
+          mkdir -p play
+          HOLD=170
+          BOOT=2400
+          echo "player: $exe"
+          Xvfb :99 -screen 0 1280x720x24 > play/xvfb.log 2>&1 &
+          sleep 3
+          export DISPLAY=:99
+          xdpyinfo >/dev/null 2>&1 && echo "X is up on :99"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
+          L7IT_PLAY=1 \
+            "$exe" -force-glcore -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
+              -logFile /dev/stdout > play/player.log 2>&1 &
+          PID=$!
+          echo "player pid $PID"
+          shot() {
+            echo "=== shot $1 at $(date -u +%H:%M:%S)" | tee -a play/timeline.txt
+            import -window root "play/$1.png" 2>/dev/null || xwd -root -silent 2>/dev/null | convert xwd:- "play/$1.png" 2>/dev/null
+            ls -l "play/$1.png" 2>/dev/null || echo "no screenshot $1"
+          }
+          key() {
+            echo "=== key $1 held ${2}s at $(date -u +%H:%M:%S)" | tee -a play/timeline.txt
+            xdotool keydown "$1"
+            sleep "$2"
+            xdotool keyup "$1"
+            sleep 8
+          }
+          waited=0
+          while [ "$waited" -lt "$BOOT" ]; do
+            if grep -q "EnvArt dressing done" play/player.log; then echo "world dressed after ${waited}s"; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then echo "::error::the player exited before the world was dressed"; break; fi
+            sleep 10; waited=$((waited+10))
+          done
+          grep -q "EnvArt dressing done" play/player.log || echo "::warning::world never reported dressing done; playing anyway"
+          # Without a window manager nothing sets input focus, and XTEST keys go wherever focus is,
+          # which is nowhere. Focus the player window explicitly before the first key.
+          WID=""
+          for i in $(seq 1 30); do
+            WID=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | tail -1)
+            [ -n "$WID" ] && break
+            sleep 3
+          done
+          echo "window id: ${WID:-none}"
+          [ -n "$WID" ] && { xdotool windowfocus "$WID" 2>&1 | tee -a play/timeline.txt; xdotool windowraise "$WID" 2>/dev/null; }
+          sleep 5
+          shot 01-spawn
+          key e "$HOLD"
+          shot 02-after-e
+          key 1 "$HOLD"
+          shot 03-after-choice
+          # With no dialogue open, 1 is the debug warp to BeatMatin, the centre door. This is a
+          # shortcut, not a walk, and the report says so.
+          key 1 "$HOLD"
+          shot 04-centre-door
+          key e "$HOLD"
+          shot 05-centre-dialogue
+          key 1 "$HOLD"
+          shot 06-centre-choice
+          # Walking, held for two frames: the position lines either side of it are the proof that the
+          # player moves under his own input rather than being moved by the harness.
+          xdotool keydown w
+          sleep $((HOLD * 2))
+          xdotool keyup w
+          sleep 8
+          shot 07-after-walk
+          kill "$PID" 2>/dev/null
+          sleep 2
+          echo "--- the lines that answer the question ---"
+          grep -E "\[L7it\] (play|posekey|trace|word|flag|day|quest|dialogue|interact)" play/player.log | tail -120 || true
+          echo "--- shots ---"
+          ls -l play/*.png 2>/dev/null || true
+          echo "--- tail of the player log ---"
+          tail -40 play/player.log || true
+
+      - name: Keep the playtest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest
+          path: play/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload the frames and the log
         if: always()
         uses: actions/upload-artifact@v4
@@ -245,5 +347,5 @@ jobs:
             native-shots/
             player-stdout.log
             native-run.log
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
