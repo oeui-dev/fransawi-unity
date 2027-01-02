@@ -1,0 +1,167 @@
+name: v2
+
+# The rebuilt game: one continuous grey-box street and the ten-word loop, proved by a bot on every
+# build. Dispatch only, and it always builds the v2 branch - a dispatch dialog that silently builds
+# the wrong tree is how forty minutes turn into nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      run_bot:
+        description: '1 = build the Linux player and make the bot finish the loop'
+        required: false
+        default: '1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Android APK (URP, IL2CPP, ARM64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: v2-android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: v2-android-
+      - name: Build APK
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: L7it2.EditorTools.BuildV2.Build
+          buildName: l7it2
+          versioning: None
+          customParameters: -logFile /github/workspace/build/unity-build.log
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          for p in "$GITHUB_WORKSPACE/build/unity-build.log" /github/workspace/build/unity-build.log; do
+            if [ -f "$p" ]; then
+              grep -m3 -E 'error CS[0-9]+|error: ' "$p" | cut -c1-400 || true
+              first=$(grep -m1 -E 'error CS[0-9]+' "$p" | cut -c1-400 || true)
+              [ -n "$first" ] && echo "::error::$first"
+              tail -n 40 "$p"
+              break
+            fi
+          done
+      - name: Stage the APK
+        if: success()
+        run: |
+          mkdir -p stage
+          APK=$(find build -name '*.apk' | head -1)
+          echo "apk=$APK"
+          cp "$APK" stage/l7it2.apk
+          ls -l stage
+      - name: Keep the APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l7it2-apk
+          path: stage/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  bot:
+    name: Bot plays the loop
+    if: github.event.inputs.run_bot != '0'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: v2-linux-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: v2-linux-
+      - name: Build the Linux player
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneLinux64
+          buildMethod: L7it2.EditorTools.BuildV2.BuildLinux
+          buildName: l7it2
+          versioning: None
+          customParameters: -logFile /github/workspace/build/unity-build.log
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          for p in "$GITHUB_WORKSPACE/build/unity-build.log" /github/workspace/build/unity-build.log; do
+            if [ -f "$p" ]; then
+              first=$(grep -m1 -E 'error CS[0-9]+' "$p" | cut -c1-400 || true)
+              [ -n "$first" ] && echo "::error::$first"
+              tail -n 60 "$p"
+              break
+            fi
+          done
+      - name: Install Xvfb and Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgl1-mesa-dri libglu1-mesa libxcursor1 libxrandr2 libxi6 libxinerama1 libgl1 libegl1 mesa-utils
+      - name: Play it
+        run: |
+          set +e
+          exe=$(ls build/StandaloneLinux64/*.x86_64 2>/dev/null | head -1)
+          if [ -z "$exe" ]; then echo "::error::no Linux player"; ls -la build; exit 1; fi
+          chmod +x "$exe"
+          mkdir -p play
+          timeout 900 xvfb-run -a -s "-screen 0 960x540x24" \
+            env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
+                L7IT_BOT=1 \
+            "$exe" -force-glcore -screen-width 960 -screen-height 540 -screen-fullscreen 0 \
+              -logFile /dev/stdout 2>&1 | tee play/player.log
+          echo "--- the loop ---"
+          grep -E "\[L7it2\] (ask|quiz|banked|retry|LESSON|budget|frame|lesson)" play/player.log | tail -80
+          if grep -q "LESSON COMPLETE" play/player.log; then
+            echo "=== the bot finished the loop"
+          else
+            echo "::error::the bot did not finish the loop"
+            tail -60 play/player.log
+            exit 1
+          fi
+      - name: Keep the play log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-play
+          path: play/
+          if-no-files-found: ignore
