@@ -424,65 +424,83 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Collect the builds
-        uses: actions/download-artifact@v4
-        with:
-          path: collect
-
-      - name: Publish to the l7it-pages branch
+      - name: Publish the landing page to the l7it-pages branch
         run: |
-          ls -R collect | head -40
-          # The artifacts are inputs, not output. Leaving them in the working tree is what broke
-          # this step: build 46 committed the whole of collect/ into l7it-pages, and every run
-          # after it died on "untracked working tree files would be overwritten by checkout" the
-          # moment it switched to that branch. They move aside before the switch, they are read
-          # from there, and nothing under collect/ is ever committed again - an older build put
-          # those paths in the branch, so they are removed from its index here as well.
-          rm -rf /tmp/payload
-          mv collect /tmp/payload
+          # This branch carried the WebGL build until 29 December, and every push since then was
+          # rejected: GitHub refuses any file over 100 MB and Build/WebGL.data is 148 MB. Verbatim
+          # from the pre-receive hook: "remote: error: File Build/WebGL.data is 148.00 MB; this
+          # exceeds GitHub's file size limit of 100.00 MB", then "! [remote rejected] l7it-pages ->
+          # l7it-pages (pre-receive hook declined)". It failed in the step whose whole job is to say
+          # where the build is, so the run went red and printed nothing, for three days, while the
+          # page he has the URL for kept serving the 29 December build.
+          #
+          # The web preview is a convenience, not the build. What he plays is the APK release. So
+          # the branch carries a landing page instead: the game's name, one line in Darija, and a
+          # link to the newest APK. It is rewritten on every run, so the URL he already has always
+          # points at the current build.
+          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=30" \
+                  --jq '.[] | select((.body // "") | test("run ${{ github.run_number }}[^0-9]")) | .tag_name' 2>/dev/null | head -1 || true)
+          if [ -n "$TAG" ]; then
+            APK_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/oued.apk"
+            BYTES=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '.assets[] | select(.name=="oued.apk") | .size' 2>/dev/null | head -1 || true)
+            BUILT="$TAG"
+          else
+            # No release names this run, which means the APK job failed. The page still works and
+            # still points at a build he can play - the newest one - rather than at nothing.
+            APK_URL="https://github.com/${{ github.repository }}/releases/latest/download/oued.apk"
+            BYTES=""
+            BUILT="latest"
+            echo "::warning::no release names run ${{ github.run_number }} - the page links the newest release instead"
+          fi
+          if [ -n "$BYTES" ]; then BUILT="$BUILT - $((BYTES / 1048576)) MB"; fi
           git config user.name "street3d-bot"
           git config user.email "actions@users.noreply.github.com"
           git fetch origin l7it-pages || true
           if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
             git checkout -B l7it-pages origin/l7it-pages
-            git rm -r --cached --ignore-unmatch collect -q || true
-            rm -rf collect
           else
             git checkout --orphan l7it-pages || true
             git rm -rf --cached . -q || true
-            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
           fi
-          # The APK does not go into this branch, and it never can. It is 350 MB, and GitHub refuses
-          # any file over 100 MB in a repository: build 48's push was rejected by the pre-receive
-          # hook with "File l7it.apk is 350.68 MB; this exceeds GitHub's file size limit of 100.00
-          # MB". The APK job already publishes it as a release asset - tag v0.1-<utc>, asset
-          # oued.apk - which has a 2 GB limit and a public download URL, so this branch carries the
-          # web build only and the release is named in the summary below.
-          if [ -d /tmp/payload/oued-webgl ] && [ -n "$(ls -A /tmp/payload/oued-webgl 2>/dev/null)" ]; then
-            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
-            cp -r /tmp/payload/oued-webgl/. . || true
-          fi
-          rm -f l7it.apk
+          # Everything goes, including the 36 MB build still on the branch: it is three days old and
+          # it is exactly what the URL was serving.
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + || true
+          cat > index.html <<HTML
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>L7it li Kayheder</title>
+          <style>
+          :root{color-scheme:dark}
+          body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14110e;color:#f2ece3;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+          main{max-width:34rem;padding:2.5rem 1.75rem;text-align:center}
+          h1{font-size:2.1rem;margin:0 0 .4rem;letter-spacing:.01em}
+          .latin{font-size:.95rem;color:#8c8377;margin:0 0 1.8rem;direction:ltr}
+          p{font-size:1.15rem;line-height:1.75;margin:0 0 2rem;color:#cfc5b6}
+          a{display:inline-block;padding:.95rem 1.7rem;background:#c2553a;color:#fff;text-decoration:none;border-radius:.45rem;font-size:1.1rem}
+          small{display:block;margin-top:1.6rem;color:#7a7166;font-size:.85rem}
+          </style>
+          </head>
+          <body>
+          <main>
+          <h1>الحيط لي كيهدر</h1>
+          <div class="latin">L7it li Kayheder</div>
+          <p>حمّل آخر نسخة من هنا.</p>
+          <a href="$APK_URL">حمّل اللعبة (APK)</a>
+          <small>$BUILT</small>
+          </main>
+          </body>
+          </html>
+          HTML
           touch .nojekyll
-          ls -la | head -30
           git add -A
-          git commit -m "build from run ${{ github.run_number }}" || echo "nothing to commit"
+          git commit -m "landing page from run ${{ github.run_number }}" || echo "nothing to commit"
           git push -f origin l7it-pages
-          # What was actually published, named rather than implied. The APK is the release the APK
-          # job made for this run; the web build is the commit just pushed. A step that says it
-          # published is not evidence, so both are printed with their numbers and the release is
-          # looked up by the run number in its own notes.
-          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=30" \
-                  --jq '.[] | select((.body // "") | test("run ${{ github.run_number }}[^0-9]")) | .tag_name' 2>/dev/null | head -1 || true)
-          if [ -n "$TAG" ]; then
-            URL="https://github.com/${{ github.repository }}/releases/download/$TAG/oued.apk"
-            BYTES=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '.assets[] | select(.name=="oued.apk") | .size' 2>/dev/null | head -1 || true)
-            echo "playable build apk=$URL bytes=$BYTES"
-            echo "web preview commit=$(git rev-parse HEAD)"
-            { echo "### Playable build"; echo ""; echo "- APK: $URL"; echo "- APK size: $BYTES bytes"; echo "- web preview commit: $(git rev-parse --short HEAD)"; } >> "$GITHUB_STEP_SUMMARY" || true
-          else
-            echo "::warning::no release names run ${{ github.run_number }} - the APK was not published (check the APK job)"
-          fi
+          echo "playable build apk=$APK_URL bytes=${BYTES:-unknown}"
+          echo "landing page commit=$(git rev-parse HEAD)"
+          { echo "### Playable build"; echo ""; echo "- APK: $APK_URL"; echo "- APK size: ${BYTES:-unknown} bytes"; echo "- landing page: https://${{ github.repository_owner }}.github.io/fransawi-unity/ at commit $(git rev-parse --short HEAD)"; } >> "$GITHUB_STEP_SUMMARY" || true
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -496,47 +514,21 @@ jobs:
 
       - name: Collect the web build
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: oued-webgl
           path: collect-web
 
-      - name: Add it to the l7it-pages branch
+      - name: Record the web build without publishing it
         run: |
-          mv collect-web /tmp/collect-web
-          # GitHub refuses any file over 100 MB, and the WebGL data file is now far past that, so
-          # this push cannot succeed and used to turn a green capture into a red run. The preview
-          # link is a convenience, not the build: say plainly that it is stale and carry on, so a
-          # red run always means the game broke and never that the upload was too big.
-          DATA_BYTES=$(stat -c %s /tmp/collect-web/Build/WebGL.data 2>/dev/null || echo 0)
-          echo "web data: $DATA_BYTES bytes"
-          if [ "$DATA_BYTES" -gt 95000000 ]; then
-            echo "::warning::web preview NOT published: Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit"
-            {
-              echo "### Web preview not published"
-              echo ""
-              echo "Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit, so the"
-              echo "l7it-pages push was skipped. The preview link still serves the last build that fitted:"
-              echo "https://oeui-dev.github.io/fransawi-unity/"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          ls -la /tmp/collect-web | head -20
-          git config user.name "street3d-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git fetch origin l7it-pages || true
-          if git rev-parse --verify origin/l7it-pages >/dev/null 2>&1; then
-            git checkout -B l7it-pages origin/l7it-pages
-          else
-            git checkout --orphan l7it-pages || true
-            git rm -rf --cached . -q || true
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web -exec rm -rf {} + || true
-          fi
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name collect-web ! -name l7it.apk -exec rm -rf {} + || true
-          cp -r /tmp/collect-web/. . || true
-          touch .nojekyll
-          git add -A
-          git commit -m "web preview from run ${{ github.run_number }}" || echo "nothing to commit"
-          git push -f origin l7it-pages
+          # The web build does not go to l7it-pages any more. Build/WebGL.data is 148 MB against
+          # GitHub's 100 MB file limit, so the push could never succeed, and the branch now carries
+          # the landing page the publish job writes. This job only says how big the build was and
+          # that it was not published, and it cannot turn a run red: a red run means the game broke,
+          # never that an upload was too big.
+          DATA_BYTES=$(stat -c %s collect-web/Build/WebGL.data 2>/dev/null || echo 0)
+          echo "web build: $DATA_BYTES bytes, not published"
+          { echo "### Web build not published"; echo ""; echo "Build/WebGL.data is $DATA_BYTES bytes, over GitHub's 100 MB file limit."; echo "The l7it-pages branch serves the landing page, which links the current APK release."; } >> "$GITHUB_STEP_SUMMARY" || true
 
   docs:
     name: Sync the agent docs
