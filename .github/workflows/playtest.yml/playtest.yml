@@ -1,0 +1,248 @@
+name: playtest
+
+# Does the game play? A plate proves a frame; it cannot prove that a person can install this build,
+# walk, open a conversation, choose, and come out the other side with the game further along. This
+# workflow answers that by pressing the real keys on the real player under Xvfb and reading the game's
+# own state log back.
+#
+# It exists because the answer cannot come from the source: "the systems exist" is what the code says
+# and is not the question. The question is whether the loop closes.
+#
+# The player is run with L7IT_PLAY=1, which makes PlayerRig print one line a frame with the player's
+# position and the game state (day, phase, chapter, place, words, traces). Keys are sent with xdotool
+# through XTEST to the focused window, so they arrive the way a keyboard arrives, and the game's own
+# "[L7it] posekey" line proves each one was received.
+#
+# One frame under llvmpipe costs about 144 s on this project, so every key is HELD for longer than one
+# frame: a key pressed and released between two frames is never seen, and a silent miss would read as
+# "the game does not respond" when it means "the harness was too fast".
+
+on:
+  workflow_dispatch:
+    inputs:
+      hold_seconds:
+        description: 'seconds each key is held; must exceed one frame (~144 s measured)'
+        required: false
+        default: '170'
+      boot_timeout:
+        description: 'seconds to wait for the world to finish dressing'
+        required: false
+        default: '2400'
+
+concurrency:
+  group: playtest
+  cancel-in-progress: false
+
+jobs:
+  play:
+    name: Linux player, real keys, state log
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Refuse any branch but street3d
+        run: |
+          echo "dispatched on ref: ${{ github.ref_name }}"
+          if [ "${{ github.ref_name }}" != "street3d" ]; then
+            echo "::error::playtest builds street3d only; this dispatch was on ${{ github.ref_name }}"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: street3d
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Fetch CC0 assets
+        run: |
+          for i in 1 2 3 4; do
+            if timeout 1800 python3 scripts/fetch-assets.py; then echo "assets fetched on attempt $i"; exit 0; fi
+            echo "attempt $i failed, retrying in 60s"; sleep 60
+          done
+          echo "asset fetch failed four times"; exit 1
+
+      - name: Fetch the prop meshes
+        run: |
+          set +e
+          mkdir -p Assets/Resources/Props
+          base=https://dl.polyhaven.org/file/ph-assets/Models
+          get() {
+            for i in 1 2 3; do
+              if curl -fsSL --retry 2 --max-time 300 -o "$2" "$1"; then
+                echo "got $2 $(wc -c < "$2") bytes"; return 0
+              fi
+              echo "attempt $i failed for $2"; sleep 8
+            done
+            echo "::warning::could not fetch $2 - the primitive stays"
+            return 1
+          }
+          get $base/fbx/1k/rollershutter_door/rollershutter_door_1k.fbx       Assets/Resources/Props/rollershutter_door.fbx
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_diff_1k.jpg  Assets/Resources/Props/shutter_diff.jpg
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_nor_dx_1k.jpg Assets/Resources/Props/shutter_nor.jpg
+          get $base/jpg/1k/rollershutter_door/rollershutter_door_ao_1k.jpg    Assets/Resources/Props/shutter_ao.jpg
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Lib-Linux64-v1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Lib-Linux64-v1-
+
+      - name: Prepare the log directory
+        run: mkdir -p build
+
+      - name: Build the Linux player
+        id: build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneLinux64
+          buildMethod: L7it.EditorTools.LinuxBuild.Build
+          buildName: oued
+          versioning: None
+          customParameters: -logFile /github/workspace/build/unity-build.log
+
+      - name: Report compiler errors as annotations
+        if: failure()
+        run: |
+          set +e
+          for p in "$GITHUB_WORKSPACE/build/unity-build.log" /github/workspace/build/unity-build.log; do
+            if [ -f "$p" ]; then
+              first_cs=$(grep -m1 -E 'error CS[0-9]+' "$p" | cut -c1-400 || true)
+              if [ -n "$first_cs" ]; then echo "::error::$first_cs"; fi
+              tail -n 40 "$p" || true
+              break
+            fi
+          done
+
+      - name: Upload the editor log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest-editor-log
+          path: |
+            build/unity-build.log
+            build/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Install Xvfb, Mesa, xdotool and ImageMagick
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgl1-mesa-dri libglu1-mesa libxcursor1 libxrandr2 libxi6 libxinerama1 \
+            libgl1 libegl1 mesa-utils xdotool x11-utils imagemagick
+          glxinfo -B 2>/dev/null | head -10 || true
+
+      - name: Play it
+        run: |
+          set +e
+          exe=$(ls build/StandaloneLinux64/*.x86_64 2>/dev/null | head -1)
+          if [ -z "$exe" ]; then echo "::error::no Linux player in build/StandaloneLinux64"; ls -la build; exit 1; fi
+          chmod +x "$exe"
+          mkdir -p play
+          HOLD="${{ github.event.inputs.hold_seconds }}"; [ -z "$HOLD" ] && HOLD=170
+          BOOT="${{ github.event.inputs.boot_timeout }}"; [ -z "$BOOT" ] && BOOT=2400
+          echo "player: $exe"
+          echo "hold per key: ${HOLD}s"
+
+          Xvfb :99 -screen 0 1280x720x24 > play/xvfb.log 2>&1 &
+          sleep 3
+          export DISPLAY=:99
+          xdpyinfo >/dev/null 2>&1 && echo "X is up on :99"
+
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 \
+          L7IT_PLAY=1 \
+            "$exe" -force-glcore -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
+              -logFile /dev/stdout > play/player.log 2>&1 &
+          PID=$!
+          echo "player pid $PID"
+
+          shot() {
+            echo "=== shot $1 at $(date -u +%H:%M:%S)" | tee -a play/timeline.txt
+            import -window root "play/$1.png" 2>/dev/null || xwd -root -silent 2>/dev/null | convert xwd:- "play/$1.png" 2>/dev/null
+            ls -l "play/$1.png" 2>/dev/null || echo "no screenshot $1"
+          }
+          key() {
+            echo "=== key $1 held ${2}s at $(date -u +%H:%M:%S)" | tee -a play/timeline.txt
+            xdotool keydown "$1"
+            sleep "$2"
+            xdotool keyup "$1"
+            sleep 8
+          }
+
+          # Wait for the world. Pressing a key before the street exists tests the loading screen.
+          waited=0
+          while [ "$waited" -lt "$BOOT" ]; do
+            if grep -q "EnvArt dressing done" play/player.log; then echo "world dressed after ${waited}s"; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then echo "::error::the player exited before the world was dressed"; break; fi
+            sleep 10; waited=$((waited+10))
+          done
+          grep -q "EnvArt dressing done" play/player.log || echo "::warning::world never reported dressing done; playing anyway"
+
+          # Focus the window. Without a window manager nothing sets input focus, and XTEST keys go
+          # wherever focus is, which is nowhere.
+          WID=""
+          for i in $(seq 1 30); do
+            WID=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | tail -1)
+            [ -n "$WID" ] && break
+            sleep 3
+          done
+          echo "window id: ${WID:-none}"
+          [ -n "$WID" ] && { xdotool windowfocus "$WID" 2>&1 | tee -a play/timeline.txt; xdotool windowraise "$WID" 2>/dev/null; }
+          sleep 5
+
+          shot 01-spawn
+          # 1. The first conversation. Scene 1 is the word on the wall at the spawn.
+          key e "$HOLD"
+          shot 02-after-e
+          # 2. Answer it. 1 picks the first choice while a dialogue is open.
+          key 1 "$HOLD"
+          shot 03-after-choice
+          # 3. To the centre. With no dialogue open, 1 is the debug warp to BeatMatin, which is the
+          #    centre door. This is a shortcut, not a walk, and the report says so.
+          key 1 "$HOLD"
+          shot 04-centre-door
+          # 4. Bennis in the classroom.
+          key e "$HOLD"
+          shot 05-centre-dialogue
+          key 1 "$HOLD"
+          shot 06-centre-choice
+          # 5. Walking. W held for two frames: the position line before and after is the proof that
+          #    the player moves under his own input rather than being teleported by the harness.
+          xdotool keydown w
+          sleep $((HOLD * 2))
+          xdotool keyup w
+          sleep 8
+          shot 07-after-walk
+
+          kill "$PID" 2>/dev/null
+          sleep 2
+          echo "--- the lines that answer the question ---"
+          grep -E "\[L7it\] (play|posekey|trace|word|flag|day|scan|quest|dialogue|interact)" play/player.log | tail -120 || true
+          echo "--- shots ---"
+          ls -l play/*.png 2>/dev/null || true
+          echo "--- tail of the player log ---"
+          tail -40 play/player.log || true
+
+      - name: Upload the playtest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest
+          path: |
+            play/
+          if-no-files-found: error
+          retention-days: 7
