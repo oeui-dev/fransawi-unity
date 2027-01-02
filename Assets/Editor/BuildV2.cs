@@ -44,6 +44,28 @@ namespace L7it2.EditorTools
             if (s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }
 
+        // The same project, built for the capture box so the bot can play the loop on every build.
+        // A loop that only exists on Android is a loop nobody has watched run.
+        public static void BuildLinux()
+        {
+            ConfigurePipeline();
+            EnsureScene();
+            PlayerSettings.companyName = "L7it";
+            PlayerSettings.productName = "L7it li Kayheder";
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = "build/StandaloneLinux64/l7it2.x86_64",
+                target = BuildTarget.StandaloneLinux64,
+                options = BuildOptions.None
+            });
+            var s = report.summary;
+            Debug.Log("L7IT2_LINUX result=" + s.result + " size=" + s.totalSize + " time=" + s.totalTime);
+            if (s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
         static void ConfigurePipeline()
         {
             Directory.CreateDirectory("Assets/Settings");
