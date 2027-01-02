@@ -1,0 +1,73 @@
+[L7it] native shoot dir=/home/runner/work/fransawi-unity/fransawi-unity/native-shots screen=1280x720 gfx=OpenGLCore device=llvmpipe (LLVM 15.0.7, 256 bits)
+[L7it] place bennis ground=0.160 y=0.262 worldLo=0.160 worldHi=2.076 soleOff=0.0000 aboveGround=1.916 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place salma ground=0.160 y=0.242 worldLo=0.157 worldHi=2.010 soleOff=-0.0034 aboveGround=1.850 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place mehdi ground=0.160 y=0.255 worldLo=0.153 worldHi=2.068 soleOff=-0.0071 aboveGround=1.908 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place karim ground=0.160 y=0.267 worldLo=0.165 worldHi=2.081 soleOff=0.0051 aboveGround=1.921 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place omar ground=0.160 y=0.260 worldLo=0.158 worldHi=2.074 soleOff=-0.0020 aboveGround=1.914 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place lina ground=0.160 y=0.238 worldLo=0.153 worldHi=2.007 soleOff=-0.0068 aboveGround=1.847 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place fatima ground=0.160 y=0.240 worldLo=0.155 worldHi=2.009 soleOff=-0.0051 aboveGround=1.849 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place salma ground=0.160 y=0.242 worldLo=0.157 worldHi=2.010 soleOff=-0.0034 aboveGround=1.850 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place oued ground=0.200 y=0.302 worldLo=0.200 worldHi=2.116 soleOff=0.0000 aboveGround=1.916 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place mehdi ground=0.160 y=0.255 worldLo=0.153 worldHi=2.068 soleOff=-0.0071 aboveGround=1.908 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place karim ground=0.160 y=0.267 worldLo=0.165 worldHi=2.081 soleOff=0.0051 aboveGround=1.921 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place omar ground=0.160 y=0.260 worldLo=0.158 worldHi=2.074 soleOff=-0.0020 aboveGround=1.914 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place joundy ground=0.160 y=0.261 worldLo=0.159 worldHi=2.075 soleOff=-0.0010 aboveGround=1.915 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place larbi ground=0.160 y=0.263 worldLo=0.161 worldHi=2.077 soleOff=0.0010 aboveGround=1.917 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place bennis ground=0.160 y=0.262 worldLo=0.160 worldHi=2.076 soleOff=0.0000 aboveGround=1.916 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place fatima ground=0.160 y=0.240 worldLo=0.155 worldHi=2.009 soleOff=-0.0051 aboveGround=1.849 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] native shoot waiting for three frames, preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits
+[L7it] place ped_hoodie ground=0.160 y=0.259 worldLo=0.157 worldHi=2.073 soleOff=-0.0031 aboveGround=1.913 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place ped_djellaba ground=0.160 y=0.261 worldLo=0.159 worldHi=2.075 soleOff=-0.0010 aboveGround=1.915 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place ped_kaftan ground=0.160 y=0.240 worldLo=0.155 worldHi=2.009 soleOff=-0.0051 aboveGround=1.849 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place ped_jeans ground=0.160 y=0.241 worldLo=0.156 worldHi=2.009 soleOff=-0.0043 aboveGround=1.849 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place ped_apron ground=0.160 y=0.260 worldLo=0.158 worldHi=2.074 soleOff=-0.0020 aboveGround=1.914 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place ped_coat ground=0.160 y=0.243 worldLo=0.157 worldHi=2.011 soleOff=-0.0026 aboveGround=1.851 bandH=1.854 meshLo=-0.008 meshHi=1.767 meshH=1.775
+[L7it] place ped_tee ground=0.160 y=0.256 worldLo=0.154 worldHi=2.069 soleOff=-0.0061 aboveGround=1.909 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] place ped_work ground=0.160 y=0.263 worldLo=0.161 worldHi=2.077 soleOff=0.0010 aboveGround=1.917 bandH=1.916 meshLo=-0.010 meshHi=1.810 meshH=1.820
+[L7it] native frame 0 at 143.13 s dt=0.020
+[L7it] native frame 1 at 143.20 s dt=0.020
+[L7it] native frame 2 at 249.60 s dt=0.068
+[L7it] native three frames done at 245.09 s
+[L7it] native pose 05-follow-walk ground=0 (follow camera) hud=False
+[L7it] native frames settled, camera=True rtSupported=True
+[L7it] plate framing 05-follow-walk camY=3.417 playerY=0.040 groundY=0.160 distToSole=5.117 pitch=18.0 fov=55.0 halfFov=27.5 soleAngle=25.1 soleViewportY=0.102 soleViewportX=0.381 soleDepth=4.632 playerGround=0.040 snapped=False
+[L7it] shot start 05-follow-walk frame=3 fc=3 t=0.088 rt=250.472 cam=MainCamera enabled=True targetTex=False pos=(1.022, 3.417, -48.812) rot=(18.0, 0.0, 0.0) fov=55.0
+[L7it] plate 05-follow-walk preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=3 bytes=1572532 render=0.05 s mean=0.308 file=05-follow-walk_hero_llvmpipe-LLVM-15.0.7-256-bits_f3.png
+[L7it] native waiting for one more frame before the second plate
+[L7it] native fourth frame at 456.49 s
+[L7it] native pose 06-ground-derb ground=2
+[L7it] plate framing 06-ground-derb camY=1.550 playerY=0.040 groundY=0.160 distToSole=14.830 pitch=2.0 fov=60.0 halfFov=30.0 soleAngle=61.6 soleViewportY=0.359 soleViewportX=-0.399 soleDepth=7.044 playerGround=0.040 snapped=False
+[L7it] shot start 06-ground-derb frame=6 fc=7 t=1.302 rt=719.191 cam=MainCamera enabled=True targetTex=False pos=(-7.000, 1.550, -58.000) rot=(2.0, 90.0, 0.0) fov=60.0
+[L7it] plate 06-ground-derb preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=6 bytes=1328120 render=0.02 s mean=0.248 file=06-ground-derb_hero_llvmpipe-LLVM-15.0.7-256-bits_f6.png
+[L7it] native shutter plate: cam=(0.70, 3.49, 20.05) nearest shutter 4.19 m at (-2.93, 1.42, 20.35) of 16 at 1215.85 s
+[L7it] plate framing 08-shutter-walk camY=3.492 playerY=0.160 groundY=0.160 distToSole=5.166 pitch=18.0 fov=55.0 halfFov=27.5 soleAngle=22.2 soleViewportY=0.109 soleViewportX=0.500 soleDepth=4.783 playerGround=0.160 snapped=True
+[L7it] shot start 08-shutter-walk frame=12 fc=11 t=2.322 rt=1215.868 cam=MainCamera enabled=True targetTex=False pos=(0.700, 3.492, 20.053) rot=(18.0, 0.0, 0.0) fov=55.0
+[L7it] plate 08-shutter-walk preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=12 bytes=1617703 render=0.02 s mean=0.338 file=08-shutter-walk_hero_llvmpipe-LLVM-15.0.7-256-bits_f12.png
+[L7it] plate framing 09-shutter-fill28 camY=3.492 playerY=0.160 groundY=0.160 distToSole=5.166 pitch=18.0 fov=55.0 halfFov=27.5 soleAngle=22.2 soleViewportY=0.109 soleViewportX=0.500 soleDepth=4.783 playerGround=0.160 snapped=True
+[L7it] shot start 09-shutter-fill28 frame=15 fc=13 t=2.673 rt=1545.478 cam=MainCamera enabled=True targetTex=False pos=(0.700, 3.492, 20.053) rot=(18.0, 0.0, 0.0) fov=55.0
+[L7it] plate 09-shutter-fill28 preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=15 bytes=1616650 render=0.02 s mean=0.339 file=09-shutter-fill28_hero_llvmpipe-LLVM-15.0.7-256-bits_f15.png
+[L7it] native pose 07-ground-street ground=1
+[L7it] plate framing 07-ground-street camY=1.100 playerY=0.160 groundY=0.160 distToSole=42.016 pitch=3.0 fov=55.0 halfFov=27.5 soleAngle=2.0 soleViewportY=0.529 soleViewportX=0.509 soleDepth=41.992 playerGround=0.160 snapped=True
+[L7it] shot start 07-ground-street frame=9 fc=16 t=3.357 rt=2019.668 cam=MainCamera enabled=True targetTex=False pos=(0.000, 1.100, -18.000) rot=(3.0, 0.0, 0.0) fov=55.0
+[L7it] plate 07-ground-street preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=9 bytes=1572417 render=0.02 s mean=0.362 file=07-ground-street_hero_llvmpipe-LLVM-15.0.7-256-bits_f9.png
+[L7it] native crate plate 13-crate-arm at 2273.92 s
+[L7it] plate framing 13-crate-arm camY=1.600 playerY=0.160 groundY=0.160 distToSole=85.617 pitch=20.6 fov=55.0 halfFov=27.5 soleAngle=137.2 soleViewportY=0.884 soleViewportX=0.951 soleDepth=-62.843 playerGround=0.160 snapped=True
+[L7it] shot start 13-crate-arm frame=21 fc=17 t=3.690 rt=2273.940 cam=MainCamera enabled=True targetTex=False pos=(1.600, 1.600, -61.600) rot=(20.6, 141.6, 0.0) fov=55.0
+[L7it] plate 13-crate-arm preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=21 bytes=1208046 render=0.01 s mean=0.251 file=13-crate-arm_hero_llvmpipe-LLVM-15.0.7-256-bits_f21.png
+[L7it] native shutter plate 14-shutter-arm at 2282.75 s
+[L7it] plate framing 14-shutter-arm camY=1.600 playerY=0.160 groundY=0.160 distToSole=75.740 pitch=6.7 fov=55.0 halfFov=27.5 soleAngle=91.4 soleViewportY=1.379 soleViewportX=-21.996 soleDepth=-1.818 playerGround=0.160 snapped=True
+[L7it] shot start 14-shutter-arm frame=22 fc=18 t=4.023 rt=2282.792 cam=MainCamera enabled=True targetTex=False pos=(-1.300, 1.600, -51.700) rot=(6.7, 270.0, 0.0) fov=55.0
+[L7it] plate 14-shutter-arm preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=22 bytes=1401712 render=127.64 s mean=0.329 file=14-shutter-arm_hero_llvmpipe-LLVM-15.0.7-256-bits_f22.png
+[L7it] native anchor pose z=-45 (the 05 transform) at 2446.66 s
+[L7it] plate framing 05-ground-centre-fixed camY=2.268 playerY=0.160 groundY=0.160 distToSole=5.107 pitch=18.0 fov=55.0 halfFov=27.5 soleAngle=6.4 soleViewportY=0.393 soleViewportX=0.500 soleDepth=5.075 playerGround=0.160 snapped=True
+[L7it] shot start 05-ground-centre-fixed frame=11 fc=20 t=4.690 rt=2692.634 cam=MainCamera enabled=True targetTex=False pos=(0.000, 2.268, -49.652) rot=(18.0, 0.0, 0.0) fov=55.0
+[L7it] plate 05-ground-centre-fixed preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=11 bytes=1534864 render=0.02 s mean=0.298 file=05-ground-centre-fixed_hero_llvmpipe-LLVM-15.0.7-256-bits_f11.png
+[L7it] native door plate 11-classroom-door gapZ=14.3 roomBuilt=True at 2909.46 s
+[L7it] plate framing 11-classroom-door camY=1.600 playerY=0.160 groundY=0.160 distToSole=71.517 pitch=1.4 fov=55.0 halfFov=27.5 soleAngle=16.0 soleViewportY=0.503 soleViewportX=0.345 soleDepth=68.757 playerGround=0.160 snapped=True
+[L7it] shot start 11-classroom-door frame=19 fc=21 t=5.023 rt=2909.478 cam=MainCamera enabled=True targetTex=False pos=(0.600, 1.600, 26.500) rot=(1.4, 196.5, 0.0) fov=55.0
+[L7it] plate 11-classroom-door preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=19 bytes=1597757 render=0.02 s mean=0.290 file=11-classroom-door_hero_llvmpipe-LLVM-15.0.7-256-bits_f19.png
+[L7it] native inside plate 12-classroom-inside doorZ=13.2 room=11.5..17.1 roomBuilt=True at 2968.16 s
+[L7it] plate framing 12-classroom-inside camY=1.600 playerY=0.160 groundY=0.160 distToSole=58.442 pitch=358.1 fov=55.0 halfFov=27.5 soleAngle=109.0 soleViewportY=0.541 soleViewportX=2.071 soleDepth=-19.006 playerGround=0.160 snapped=True
+[L7it] shot start 12-classroom-inside frame=20 fc=22 t=5.357 rt=2968.202 cam=MainCamera enabled=True targetTex=False pos=(-5.000, 1.600, 13.210) rot=(358.1, 284.0, 0.0) fov=55.0
+[L7it] plate 12-classroom-inside preset=hero renderer=llvmpipe-LLVM-15.0.7-256-bits frame=20 bytes=1388804 render=118.10 s mean=0.208 file=12-classroom-inside_hero_llvmpipe-LLVM-15.0.7-256-bits_f20.png
+[L7it] native shoot done at 3094.37 s
