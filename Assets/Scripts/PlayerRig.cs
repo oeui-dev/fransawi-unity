@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace L7it
@@ -19,6 +20,91 @@ namespace L7it
         int _playDbg;
         float _playLast;
         int _lastJsPose = -1;
+        #endif
+
+        #if !UNITY_WEBGL || UNITY_EDITOR
+        // The native player has no page to set a flag, so the play proof reads an environment
+        // variable instead. Same instrument, same line, one per frame: where the player is, what a
+        // frame costs, and what the game state holds. A play proof needs a position delta and a state
+        // delta, and neither can be inferred from a picture - a screenshot can show a dialogue panel
+        // and still not say whether the player walked to it or was standing there at boot.
+        static int L7itPlayGet()
+        {
+            return System.Environment.GetEnvironmentVariable("L7IT_PLAY") == "1" ? 1 : 0;
+        }
+        float _playT0 = -1f;
+        int _playDbg;
+        float _playLast;
+        float _playRt;
+        int _playFrames;
+        bool _meshCensusDone;
+
+        // What the scene costs, named. 552 M vertices over 11,890 renderers is a number nobody can
+        // act on, and it barely moves between plates, so it is not the scene growing between shots.
+        // Per mesh it is a short list of things to fix: one asset drawn thousands of times is a
+        // batching problem, and one enormous mesh is a decimation problem, and the fix is different.
+        // Run once, on the third frame, so the world has finished dressing before it is counted.
+        void MeshCensus()
+        {
+            _meshCensusDone = true;
+            var rends = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var per = new Dictionary<Mesh, int[]>();
+            var order = new List<Mesh>();
+            int enabled = 0;
+            long total = 0;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                var r = rends[i];
+                if (r == null || !r.enabled) continue;
+                enabled++;
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                var m = mf.sharedMesh;
+                total += m.vertexCount;
+                int[] row;
+                if (!per.TryGetValue(m, out row)) { row = new int[] { 0, m.vertexCount }; per[m] = row; order.Add(m); }
+                row[0]++;
+            }
+            order.Sort(delegate (Mesh a, Mesh b)
+            {
+                long ta = (long)per[a][0] * per[a][1];
+                long tb = (long)per[b][0] * per[b][1];
+                return tb.CompareTo(ta);
+            });
+            Debug.Log("[L7it] meshcensus renderers=" + enabled + " meshes=" + order.Count + " verts=" + total);
+            for (int i = 0; i < order.Count && i < 12; i++)
+            {
+                var m = order[i];
+                var row = per[m];
+                Debug.Log("[L7it] meshcost #" + (i + 1) + " " + m.name + " renderers=" + row[0]
+                          + " vertsEach=" + row[1] + " vertsTotal=" + ((long)row[0] * row[1]));
+            }
+        }
+
+        void NativePlayLog()
+        {
+            int on = L7itPlayGet();
+            if (_playDbg < 5) { _playDbg++; Debug.Log("[L7it] playjs " + on); }
+            if (on <= 0) return;
+            if (_playT0 < 0f) { _playT0 = Time.time; _playRt = Time.realtimeSinceStartup; Debug.Log("[L7it] play on"); }
+            if (Time.time - _playLast < 0.05f) return;
+            _playLast = Time.time;
+            _playFrames++;
+            float now = Time.realtimeSinceStartup;
+            float dt = now - _playRt;
+            _playRt = now;
+            if (!_meshCensusDone && _playFrames >= 3) MeshCensus();
+            var st = Game.State;
+            Debug.Log("[L7it] play t=" + (Time.time - _playT0).ToString("F2")
+                      + " frame=" + _playFrames + " dt=" + dt.ToString("F2") + "s"
+                      + " pos=(" + transform.position.x.ToString("F2") + "," + transform.position.y.ToString("F2") + "," + transform.position.z.ToString("F2") + ")"
+                      + " day=" + (st != null ? st.day : -1)
+                      + " phase=" + (st != null ? st.phase : -1)
+                      + " chapter=" + (st != null && st.chapter != null ? st.chapter : "none")
+                      + " place=" + (st != null && st.place != null ? st.place : "none")
+                      + " words=" + (st != null && st.words != null ? st.words.Count : -1)
+                      + " traces=" + (st != null && st.traces != null ? st.traces.Count : -1));
+        }
         #endif
         public Transform Body;
         public Animator Anim;
@@ -121,6 +207,9 @@ namespace L7it
 
         public void Tick(Vector2 move, bool run, Vector2 look, float dt)
         {
+            #if !UNITY_WEBGL || UNITY_EDITOR
+            NativePlayLog();
+            #endif
             // Absolute, not toggles. A pose that a plate depends on must not be able to be left in
             // a stale state by a missed keystroke: build 12 pressed 8, F3, 1 and 2 for four plates
             // and every one of them came back on pose 1's camera, because F4 - the reset - never
