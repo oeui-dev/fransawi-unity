@@ -1069,7 +1069,14 @@ namespace L7it
             // two more bins down the street, and a crate left out
             Bin(parent, new Vector3(World.RoadHalf + 1.1f, World.SidewalkY, -52f), metal);
             Bin(parent, new Vector3(-(World.RoadHalf + 1.2f), World.SidewalkY, -26f), metal);
-            Crates(parent, new Vector3(World.RoadHalf + 1.3f, World.SidewalkY, -64f));
+            // The crates were at RoadHalf + 1.3 = x 3.50, and the facade face is at x 3.00, so the
+            // whole stack stood inside the wall: the crate plate framed a plaster panel where the
+            // crates should have been, from a camera that was correctly aimed and 2.9 m away. They
+            // now stand on the pavement against the wall's street face, which is where a crate left
+            // out on a derb actually is. The pavement is only 0.80 m wide, so a 0.50 m crate takes
+            // most of it and the stack leans 0.10 m over the kerb.
+            Crates(parent, new Vector3(WallX(0.47f), World.SidewalkY, -64f));
+            Frames();
             Debug.Log("[L7it] EnvArt dressing done");
         }
 
@@ -1492,7 +1499,18 @@ namespace L7it
             // A car under a tarp at the kerb. The only vehicle scan Poly Haven has is this one, and
             // a covered car on a derb is not a compromise - it is what the street looks like. The
             // taxi stays as it is until a real vehicle scan turns up.
-            PlaceScan(parent, "covered_car", new Vector3(World.RoadHalf + 0.95f, World.SidewalkY, -11.5f),
+            // It was at RoadHalf + 0.95 = x 3.15, which is 0.15 m past the facade face at x 3.00,
+            // and at z -11.5 that is the inside of the cafe: the lit front panel sits at x 2.98.
+            // A car parked in a wall is not a camera problem, so this is a position fix, not a shot.
+            //
+            // It now stands in the lane on the other side of the street, against the kerb opposite
+            // the cafe, where the pavement is clear: the terrace furniture is at x 1.45 on the cafe
+            // side, so a car at x -1.55 has nothing to sit inside. The road surface is y = 0, not
+            // the pavement's 0.16. The 0.65 m offset back from the kerb line is an assumption about
+            // the scan's half-width; PlaceScan now prints the bounds, so the next capture replaces
+            // it with the measured number. Plate 07 looks straight down the street from z -18, so
+            // the car lands in it at 6.5 m.
+            PlaceScan(parent, "covered_car", new Vector3(KerbX(-1, 0.65f), 0f, -11.5f),
                       8f, 1.55f, "covered car at the kerb");
 
             // the chalkboard on the pavement
@@ -1553,6 +1571,34 @@ namespace L7it
         // and is the wrong size, so every placement is fitted to a target height in metres and
         // logs the factor it used: the fit is the record, and a prop that fits at 0.03 or at 40
         // is a bug the log shows before a plate does.
+        // ---------------------------------------------------------------- placement frames
+        // Every placement in this file states its frame in the call itself. There is no bare x.
+        //
+        //   WallX(back)      metres back from the facade face, 0 at the wall, larger into the street
+        //   KerbX(side, inward)  metres into the lane from the kerb line, side -1 or +1
+        //
+        // This is a rule because the same mistake has now been made three times in one day: cafe
+        // furniture placed in the lane, a fridge placed in front of the crate it was hiding, and
+        // then the crate stack and the covered car placed at RoadHalf + offset, which put all three
+        // past the facade face and inside the buildings. Each was found by a plate, days of capture
+        // later, because the code said "plus 1.3" and nothing said what it was plus 1.3 OF. Stated
+        // as WallX/KerbX the error reads off the line, and Frames() prints the two constants the
+        // numbers are relative to so the log can be checked without opening the source.
+        static float WallX(float back) { return World.FacadeX - back; }
+
+        static float KerbX(int side, float inward)
+        {
+            return side * (World.RoadHalf - inward);
+        }
+
+        static void Frames()
+        {
+            Debug.Log("[L7it] placement frames roadHalf=" + World.RoadHalf.ToString("F2")
+                      + " facadeX=" + World.FacadeX.ToString("F2")
+                      + " sidewalkY=" + World.SidewalkY.ToString("F2")
+                      + " pavementWidth=" + (World.FacadeX - World.RoadHalf).ToString("F2"));
+        }
+
         static GameObject PlaceScan(Transform parent, string id, Vector3 pos, float yaw, float targetH, string what)
         {
             var src = Resources.Load<GameObject>("Props/" + id + "/" + id);
@@ -1594,9 +1640,21 @@ namespace L7it
                 }
             }
             PropTex.Apply(go, id);
+            // The size is the number that would have caught the crates standing inside the wall and
+            // the car parked inside it: a prop whose bounds cross the facade is buried whatever the
+            // camera does. Printed in world units, before the fit scale is applied to the height.
             Debug.Log("[L7it] scan placed " + id + " as " + what + " fit=" + fit.ToString("F3")
                       + " height=" + targetH.ToString("F2") + "m tris=" + tris
-                      + " renderers=" + rends.Length);
+                      + " renderers=" + rends.Length
+                      + " boundsMin=" + b.min.ToString("F2") + " boundsMax=" + b.max.ToString("F2")
+                      + " size=" + b.size.ToString("F2") + " at=" + pos.ToString("F2"));
+            // A prop whose bounds cross the facade line is inside a building, whatever the camera
+            // does. This is the check that would have caught the crate stack and the car on the
+            // capture that placed them instead of on the plate three captures later.
+            if (Mathf.Max(Mathf.Abs(b.min.x), Mathf.Abs(b.max.x)) > World.FacadeX)
+                Debug.LogWarning("[L7it] scan BURIED " + id + " as " + what + ": x "
+                                 + b.min.x.ToString("F2") + " to " + b.max.x.ToString("F2")
+                                 + " against facade " + World.FacadeX.ToString("F2"));
             return go;
         }
 
