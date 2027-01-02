@@ -32,13 +32,13 @@ on:
       grade_bypass:
         description: '1 writes the ungraded plate: L7IT_GRADE_BYPASS=1, every grade term neutral'
         required: false
-      playtest:
-        description: '1 = do not shoot plates; press the real keys and read the play log instead'
-        required: false
-        default: ''
         # Empty means 0, the game as it ships. This input exists because a dispatch form can only pass
         # inputs the workflow declares, so an environment variable with no input here never reaches the
         # player: the run would come back graded and nothing in the log would say the switch was ignored.
+        default: ''
+      playtest:
+        description: '1 = do not shoot plates; press the real keys and read the play log instead'
+        required: false
         default: ''
 
 concurrency:
